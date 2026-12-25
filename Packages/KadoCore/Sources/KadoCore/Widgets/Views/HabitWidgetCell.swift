@@ -94,7 +94,7 @@ public struct HabitWidgetCell: View {
 
     private func notDueRow<Tag: View>(@ViewBuilder tag: () -> Tag) -> some View {
         HStack(spacing: 8) {
-            Image(systemName: row.habit.icon)
+            HabitIconView(row.habit.icon)
                 .font(.caption)
                 .frame(width: 18)
                 .foregroundStyle(palette.foregroundSecondary)
@@ -110,7 +110,7 @@ public struct HabitWidgetCell: View {
 
     private var content: some View {
         HStack(spacing: 8) {
-            Image(systemName: row.habit.icon)
+            HabitIconView(row.habit.icon)
                 .font(.caption)
                 .frame(width: 18)
                 .foregroundStyle(palette.glyphColor(row.habit.color, status: row.status))

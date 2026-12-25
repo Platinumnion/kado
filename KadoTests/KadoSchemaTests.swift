@@ -157,4 +157,42 @@ struct KadoSchemaTests {
         #expect(habit.color == .green)
         #expect(habit.sortOrder == 0)
     }
+
+    @Test("A migrated symbol and an edited emoji survive reopening the same store")
+    func mixedIconsSurviveReopen() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("habits.store")
+        let id = UUID()
+        do {
+            let schema = Schema(versionedSchema: KadoSchemaV4.self)
+            let config = ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none)
+            let container = try ModelContainer(for: schema, configurations: config)
+            let run = KadoSchemaV4.HabitRecord(id: id, name: "Run", icon: "figure.run")
+            container.mainContext.insert(run)
+            container.mainContext.insert(KadoSchemaV4.CompletionRecord(habit: run))
+            container.mainContext.insert(KadoSchemaV4.HabitRecord(name: "Read", icon: "book.closed"))
+            try container.mainContext.save()
+        }
+
+        let schema = Schema(versionedSchema: KadoSchemaV5.self)
+        let config = ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none)
+        let emoji = "🏃🏽‍♀️"
+        do {
+            let container = try ModelContainer(for: schema, migrationPlan: KadoMigrationPlan.self, configurations: config)
+            let habits = try container.mainContext.fetch(FetchDescriptor<HabitRecord>())
+            let run = try #require(habits.first { $0.id == id })
+            #expect(run.icon == "figure.run")
+            run.icon = emoji
+            try container.mainContext.save()
+        }
+
+        let reopened = try ModelContainer(for: schema, migrationPlan: KadoMigrationPlan.self, configurations: config)
+        let habits = try reopened.mainContext.fetch(FetchDescriptor<HabitRecord>())
+        let run = try #require(habits.first { $0.id == id })
+        #expect(run.snapshot.icon == emoji)
+        #expect(run.completions?.count == 1)
+        #expect(habits.first { $0.name == "Read" }?.snapshot.icon == "book.closed")
+    }
 }

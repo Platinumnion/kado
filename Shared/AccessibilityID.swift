@@ -124,6 +124,8 @@ enum AccessibilityID {
     }
 
     enum HabitDetail {
+        static let editButton = "habitDetail.edit"
+        static let icon = "habitDetail.icon"
         /// The score card. A `Button`, so it is already a single
         /// accessibility element and this lands on a leaf. Waited on
         /// rather than a navigation title, which this screen
@@ -178,6 +180,7 @@ enum AccessibilityID {
     /// calendar and the Overview matrix present the same popover: a
     /// test that opened it from either screen reads the same ids.
     enum DayEdit {
+        static let icon = "dayEdit.icon"
         /// The "3 of 8" / "3 sur 8" text. A test reads the number
         /// off the label — the run pins English — rather than off
         /// a separate `accessibilityValue`, which would have
@@ -224,6 +227,11 @@ enum AccessibilityID {
     }
 
     enum NewHabit {
+        static let iconKind = "newHabit.iconKind"
+        static let emojiField = "newHabit.emoji"
+        static let emojiError = "newHabit.emojiError"
+        static let clearEmoji = "newHabit.clearEmoji"
+        static func symbol(_ name: String) -> String { "newHabit.symbol.\(name)" }
         /// The habit-name text field — the first row the sheet draws,
         /// so it is what says "the sheet is up".
         static let nameField = "newHabit.nameField"

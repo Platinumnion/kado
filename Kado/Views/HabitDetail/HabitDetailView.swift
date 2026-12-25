@@ -51,6 +51,7 @@ struct HabitDetailView: View {
     @Environment(\.dayBoundary) private var dayBoundary
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.habitTheme) private var habitTheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var showingEdit = false
@@ -178,6 +179,7 @@ struct HabitDetailView: View {
                     Button(String(localized: "Edit")) {
                         showingEdit = true
                     }
+                    .accessibilityIdentifier(AccessibilityID.HabitDetail.editButton)
                 }
                 ToolbarItem(placement: .secondaryAction) {
                     Button {
@@ -418,8 +420,14 @@ struct HabitDetailView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(habit.name)
-                .kadoDisplay(size: 34)
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                HabitIconView(habit.icon)
+                    .font(.title)
+                    .foregroundStyle(habit.color.color(in: habitTheme))
+                    .accessibilityIdentifier(AccessibilityID.HabitDetail.icon)
+                Text(habit.name)
+                    .kadoDisplay(size: 34)
+            }
             HStack(spacing: 12) {
                 Label(frequencyLabel, systemImage: frequencyIcon)
                 Label(typeLabel, systemImage: typeIcon)

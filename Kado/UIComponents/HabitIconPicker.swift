@@ -24,7 +24,8 @@ struct HabitIconPicker: View {
                     cell(for: icon)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(icon)
+                // Let VoiceOver use the symbol's localized description.
+                .accessibilityIdentifier(AccessibilityID.NewHabit.symbol(icon))
                 .accessibilityAddTraits(selection == icon ? [.isSelected] : [])
             }
         }
@@ -33,8 +34,9 @@ struct HabitIconPicker: View {
     private func cell(for icon: String) -> some View {
         Image(systemName: icon)
             .font(.title3)
+            .minimumScaleFactor(0.6)
             .frame(maxWidth: .infinity)
-            .frame(height: 40)
+            .frame(minHeight: 44)
             .foregroundStyle(selection == icon ? tint.onFill(in: habitTheme) : tint.onTint(in: habitTheme))
             .background {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)

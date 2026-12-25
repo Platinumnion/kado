@@ -179,7 +179,7 @@ struct HabitRowView: View {
                     )
                     .rotationEffect(.degrees(-90))
             }
-            Image(systemName: habit.icon)
+            HabitIconView(habit.icon)
                 .font(.callout.weight(.semibold))
                 .foregroundStyle(isComplete ? habit.color.onFill(in: habitTheme) : habit.color.onTint(in: habitTheme))
         }
@@ -403,6 +403,11 @@ struct HabitRowView: View {
     // MARK: - Accessibility
 
     private var accessibilityLabelText: String {
+        guard HabitIcon.usesText(habit.icon) else { return habitLabel }
+        return String(localized: "\(habitLabel), \(habit.icon)")
+    }
+
+    private var habitLabel: String {
         if isPaused { return habit.name }
         switch habit.type {
         case .binary, .negative:

@@ -36,7 +36,7 @@ struct CSVRoundTripTests {
             type: .timer(targetSeconds: 600),
             createdAt: Date(timeIntervalSince1970: 1_700_000_000),
             color: HabitColor.blue,
-            icon: "leaf",
+            icon: "🧘🏽‍♀️",
             remindersEnabled: true,
             reminderHour: 7,
             reminderMinute: 30

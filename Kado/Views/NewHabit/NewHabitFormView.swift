@@ -2,9 +2,7 @@ import SwiftData
 import SwiftUI
 import KadoCore
 
-/// Modal sheet for creating a new habit. Scoped to the four core
-/// fields (name, frequency, type) — icon, color, reminders, and
-/// createdAt editing land with later PRs.
+/// Shared creation and editing sheet. All changes stay in the draft until Save.
 struct NewHabitFormView: View {
     @Bindable var model: NewHabitFormModel
 
@@ -15,6 +13,7 @@ struct NewHabitFormView: View {
     @Environment(\.calendar) private var calendar
 
     @FocusState private var nameFocused: Bool
+    @FocusState private var emojiFocused: Bool
     @State private var saveTick: Int = 0
     @State private var showingPermissionDeniedAlert = false
 
@@ -77,12 +76,67 @@ struct NewHabitFormView: View {
     private var appearanceSection: some View {
         Section {
             HabitColorPicker(selection: $model.color)
-            HabitIconPicker(selection: $model.icon, tint: model.color)
+            Picker("Habit icon", selection: $model.iconKind) {
+                Text("Symbols").tag(NewHabitFormModel.IconKind.symbol)
+                Text("Emoji").tag(NewHabitFormModel.IconKind.emoji)
+            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier(AccessibilityID.NewHabit.iconKind)
+            .onChange(of: model.iconKind) { _, kind in
+                nameFocused = false
+                emojiFocused = kind == .emoji
+            }
+
+            switch model.iconKind {
+            case .symbol:
+                HabitIconPicker(selection: $model.symbol, tint: model.color)
+            case .emoji:
+                emojiEditor
+            }
         } header: {
             Text("Appearance")
                 .foregroundStyle(Color.kadoForegroundSecondary)
         }
         .listRowBackground(Color.kadoBackgroundSecondary)
+    }
+
+    private var emojiEditor: some View {
+        HStack {
+            TextField("Enter one emoji", text: $model.emoji)
+                .focused($emojiFocused)
+                .autocorrectionDisabled()
+                .accessibilityLabel("Habit icon")
+                .textInputAutocapitalization(.never)
+                .submitLabel(.done)
+                .accessibilityIdentifier(AccessibilityID.NewHabit.emojiField)
+                .frame(minWidth: 52)
+            if !model.emoji.isEmpty {
+                // Keep the explanation beside the field. The taller emoji
+                // keyboard can cover a second line below the focused row.
+                if !model.hasValidIcon {
+                    Text("Use a single emoji.")
+                        .font(.footnote)
+                        .foregroundStyle(Color.kadoForegroundSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .layoutPriority(1)
+                        .accessibilityIdentifier(AccessibilityID.NewHabit.emojiError)
+                        .onAppear {
+                            AccessibilityNotification.Announcement(String(localized: "Use a single emoji.")).post()
+                        }
+                }
+                Button {
+                    model.emoji = ""
+                    emojiFocused = true
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(.secondary)
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Clear emoji")
+                .accessibilityIdentifier(AccessibilityID.NewHabit.clearEmoji)
+            }
+        }
     }
 
     private var frequencySection: some View {
@@ -199,6 +253,7 @@ struct NewHabitFormView: View {
                     return
                 }
             }
+            guard model.isValid else { return }
             model.save(in: modelContext, createdAt: dayBoundary.loggingInstant(for: .now))
             saveTick += 1
             dismiss()
@@ -241,6 +296,17 @@ struct NewHabitFormView: View {
     model.reminderTime = Calendar.current.date(bySettingHour: 7, minute: 15, second: 0, of: .now)!
     return NewHabitFormView(model: model)
         .modelContainer(PreviewContainer.emptyContainer())
+}
+
+#Preview("Emoji • Dark • XXXL") {
+    let model = NewHabitFormModel()
+    model.name = "Study"
+    model.iconKind = .emoji
+    model.emoji = "👩🏽‍💻"
+    return NewHabitFormView(model: model)
+        .modelContainer(PreviewContainer.emptyContainer())
+        .preferredColorScheme(.dark)
+        .dynamicTypeSize(.xxxLarge)
 }
 
 #Preview("Dark") {

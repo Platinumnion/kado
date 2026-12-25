@@ -99,7 +99,7 @@ public struct WeeklyGridLargeView: View {
                 // already dimmed by the system, which is the whole of
                 // the hierarchy they need.
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Image(systemName: isPaused ? "pause.fill" : row.habit.icon)
+                    HabitIconView(isPaused ? "pause.fill" : row.habit.icon)
                         .font(.caption)
                         .foregroundStyle(row.habit.color.color(in: habitTheme))
                         .frame(width: 16, alignment: .center)

@@ -21,7 +21,7 @@ public struct LockRectangularView: View {
 
     private func filled(row: WidgetTodayRow) -> some View {
         HStack(alignment: .center, spacing: 8) {
-            Image(systemName: row.habit.icon)
+            HabitIconView(row.habit.icon)
                 .font(.title3)
             VStack(alignment: .leading, spacing: 2) {
                 Text(row.habit.name)

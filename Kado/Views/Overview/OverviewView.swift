@@ -201,7 +201,7 @@ struct OverviewView: View {
             ForEach(rows, id: \.habit.id) { row in
                 let isPaused = row.habit.isPaused(on: now, calendar: calendar)
                 HStack(spacing: 8) {
-                    Image(systemName: isPaused ? "pause.fill" : row.habit.icon)
+                    HabitIconView(isPaused ? "pause.fill" : row.habit.icon)
                         .font(.callout.weight(.semibold))
                         .foregroundStyle(row.habit.color.color(in: habitTheme))
                     Text(row.habit.name)

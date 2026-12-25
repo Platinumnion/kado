@@ -22,7 +22,24 @@ final class NewHabitFormModel {
     var timerTargetMinutes: Int = 10
 
     var color: HabitColor = .blue
-    var icon: String = HabitIcon.default
+    enum IconKind: Hashable {
+        case symbol, emoji
+    }
+
+    var iconKind: IconKind = .symbol
+    var symbol = HabitIcon.default
+    var emoji = ""
+    // An older device may not yet be able to shape a synced emoji.
+    // Editing another field must still round-trip that icon unchanged.
+    private var originalEmoji: String?
+
+    var icon: String { iconKind == .emoji ? emoji : symbol }
+    var hasValidIcon: Bool {
+        switch iconKind {
+        case .symbol: !symbol.isEmpty
+        case .emoji: emoji == originalEmoji || HabitIcon.isEmoji(emoji)
+        }
+    }
 
     /// Per-habit reminder toggle. When true, `save(in:)` writes the
     /// time components onto the `HabitRecord`; the scheduler derives
@@ -95,7 +112,16 @@ final class NewHabitFormModel {
             self.typeKind = .negative
         }
         self.color = record.color
-        self.icon = record.icon
+        if HabitIcon.usesText(record.icon) {
+            // Replacing an emoji requires an explicit pick. The default
+            // "circle" isn't a cell in the curated grid.
+            self.symbol = ""
+            self.iconKind = .emoji
+            self.originalEmoji = record.icon
+            self.emoji = record.icon
+        } else {
+            self.symbol = record.icon
+        }
         self.remindersEnabled = record.remindersEnabled
         self.reminderTime = Self.time(
             fromHour: record.reminderHour,
@@ -128,7 +154,7 @@ final class NewHabitFormModel {
     }
 
     var isValid: Bool {
-        guard !trimmedName.isEmpty else { return false }
+        guard !trimmedName.isEmpty, hasValidIcon else { return false }
         switch frequencyKind {
         case .daily: break
         case .daysPerWeek: guard (1...7).contains(daysPerWeek) else { return false }

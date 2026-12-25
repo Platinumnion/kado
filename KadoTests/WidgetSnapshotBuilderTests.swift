@@ -82,6 +82,30 @@ struct WidgetSnapshotBuilderTests {
         #expect(row.habit.target == 8)
     }
 
+    @Test("Symbols and emoji survive the widget snapshot codec in every row")
+    func mixedIconsRoundTrip() throws {
+        let container = try makeContainer()
+        let icons = ["book.fill", "👩🏿‍💻", "🇨🇦"]
+        for (index, icon) in icons.enumerated() {
+            container.mainContext.insert(
+                HabitRecord(name: "Habit \(index)", createdAt: TestCalendar.day(-1), icon: icon, sortOrder: index)
+            )
+        }
+        try container.mainContext.save()
+
+        let series = WidgetSnapshotBuilder.buildSeries(
+            from: container.mainContext, asOf: TestCalendar.day(0), calendar: TestCalendar.utc, horizonDays: 2
+        )
+        let data = try WidgetSnapshotStore.encode(series)
+        let decoded = try #require(WidgetSnapshotStore.decode(data))
+        #expect(decoded.days.count == 2)
+        for day in decoded.days {
+            #expect(day.habits.map(\.icon) == icons)
+            #expect(day.today.map(\.habit.icon) == icons)
+            #expect(day.matrix.map(\.habit.icon) == icons)
+        }
+    }
+
     @Test("Matrix spans the configured day window")
     func matrixWindow() throws {
         let container = try makeContainer()
