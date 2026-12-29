@@ -4,7 +4,7 @@ import XCTest
 /// Drive the real form and detail via accessibility IDs, without
 /// context menus or assumptions about compact versus split navigation.
 final class HabitDescriptionTests: KadoUITestCase {
-    private let name = "Morning walk"
+    private let habitName = "Morning walk"
     private let originalDescription = "Leave the phone at home"
 
     @MainActor
@@ -59,7 +59,7 @@ final class HabitDescriptionTests: KadoUITestCase {
         let nameField = app.textFields[AccessibilityID.NewHabit.nameField].firstMatch
         XCTAssertTrue(nameField.waitForExistence(timeout: 10))
         nameField.tap()
-        nameField.typeText(name)
+        nameField.typeText(habitName)
         let field = descriptionField(in: app)
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         field.tap()
