@@ -1,0 +1,98 @@
+name: Isolated native QA
+
+on:
+  push:
+    branches: [qa/batch-native-20261229]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-qa-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  baseline:
+    name: Baseline #147 / iOS ${{ matrix.runtime }} / ${{ matrix.device }}
+    if: github.repository == 'Platinumnion/kado'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-26
+            xcode: '26.5'
+            runtime: '26.5'
+            device: iPhone 17
+          - runner: macos-26
+            xcode: '26.5'
+            runtime: '26.5'
+            device: iPad Pro 11-inch (M5)
+          - runner: xcode-27
+            xcode: '27.0'
+            runtime: '27.0'
+            device: iPhone 17
+          - runner: xcode-27
+            xcode: '27.0'
+            runtime: '27.0'
+            device: iPad Pro 11-inch (M5)
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    env:
+      XCODE_VERSION: ${{ matrix.xcode }}
+      RUNTIME_VERSION: ${{ matrix.runtime }}
+      DEVICE_NAME: ${{ matrix.device }}
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Verify native test environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Commit: $(git rev-parse HEAD)"
+          echo "Runner: $RUNNER_OS $RUNNER_ARCH"
+          sw_vers
+          ls -d /Applications/Xcode*.app
+          test -d "/Applications/Xcode_${XCODE_VERSION}.app"
+          sudo xcode-select --switch "/Applications/Xcode_${XCODE_VERSION}.app/Contents/Developer"
+          xcodebuild -version
+          xcrun simctl list runtimes
+          xcrun simctl list devices available
+          xcrun simctl list -j devices available > "$RUNNER_TEMP/devices.json"
+          python3 -c 'import json, os; d=json.load(open(os.path.join(os.environ["RUNNER_TEMP"],"devices.json")))["devices"]; runtime="com.apple.CoreSimulator.SimRuntime.iOS-"+os.environ["RUNTIME_VERSION"].replace(".","-"); matches=[x for x in d.get(runtime,[]) if x.get("isAvailable") and x["name"]==os.environ["DEVICE_NAME"]]; assert len(matches)==1, f"Expected exactly one {runtime} {os.environ['"'"'DEVICE_NAME'"'"']}, found {matches}"; print(matches[0]["udid"])' > "$RUNNER_TEMP/device-id"
+          udid="$(cat "$RUNNER_TEMP/device-id")"
+          printf 'SIM_UDID=%s\n' "$udid" >> "$GITHUB_ENV"
+          printf 'Testing %s on iOS %s (UUID %s)\n' "$DEVICE_NAME" "$RUNTIME_VERSION" "$udid"
+          make deployment-check
+
+      - name: Build and execute focused native tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcrun simctl boot "$SIM_UDID" || xcrun simctl bootstatus "$SIM_UDID" -b
+          xcrun simctl bootstatus "$SIM_UDID" -b
+          # Keep the project's simulator signing: do not disable code signing,
+          # since CloudKit/App Group entitlements are required to launch.
+          xcodebuild test \
+            -project Kado.xcodeproj -scheme Kado \
+            -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            -derivedDataPath "$RUNNER_TEMP/kado-build" \
+            -resultBundlePath "$RUNNER_TEMP/kado-results.xcresult" \
+            -parallel-testing-enabled NO \
+            -test-timeouts-enabled YES \
+            -maximum-test-execution-time-allowance 180 \
+            -only-testing:KadoUITests/DayEditPopoverTests/testSteppingACounterDayKeepsTheDisplayInStep \
+            -only-testing:KadoUITests/DayEditPopoverTests/testSteppingATimerDayUpAndBackToZero \
+            -only-testing:KadoUITests/DayEditPopoverTests/testSteppingTodayFromTheQuickLogKeepsTheDisplayInStep \
+            -only-testing:KadoUITests/OverviewDayEditTests/testSteppingTodayFromTheOverviewPopoverKeepsTheDisplayInStep
+
+      - name: Print test summary (no artifact uploads)
+        if: always()
+        shell: bash
+        run: |
+          if [[ -d "$RUNNER_TEMP/kado-results.xcresult" ]]; then
+            xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/kado-results.xcresult" || true
+            xcrun xcresulttool get test-results tests --path "$RUNNER_TEMP/kado-results.xcresult" || true
+          fi
