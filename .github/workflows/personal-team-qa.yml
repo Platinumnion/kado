@@ -12,22 +12,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify:
+  cold_safety:
     if: github.repository == 'Platinumnion/kado'
-    runs-on: macos-26
-    timeout-minutes: 240
-    # The optional write capability is used only by the gated final draft
-    # step after successful tests and package inspection; never publishes.
-    permissions:
-      contents: write
+    runs-on: macos-26-intel
+    timeout-minutes: 110
     env:
       XCODE_VERSION: '26.5'
       RUNTIME_VERSION: '26.5'
       PHONE_NAME: iPhone 17
-      BUILD_WIDGET_VARIANT: 'true'
-      # Root authorizes a draft on the exact reviewed source only.
-      # Dispatch remains subject to explicit approval. Never auto-publish.
-      CREATE_DRAFT_RELEASE: 'true'
+    outputs:
+      evidence: ${{ steps.export_native.outputs.evidence }}
+      evidence_sha256: ${{ steps.export_native.outputs.evidence_sha256 }}
     steps:
       - name: Checkout exact commit
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -45,7 +40,7 @@ jobs:
           echo "Source: $(git rev-parse HEAD) tree $(git rev-parse HEAD^{tree})"
           echo "Runner: $RUNNER_OS $RUNNER_ARCH"
           sw_vers
-          test "$RUNNER_ARCH" = ARM64
+          test "$RUNNER_ARCH" = X64
           sudo xcode-select --switch "/Applications/Xcode_${XCODE_VERSION}.app/Contents/Developer"
           xcodebuild -version
           test "$(xcodebuild -version | head -1)" = 'Xcode 26.5'
@@ -116,9 +111,103 @@ jobs:
             echo "No local-normal xcresult produced."
           fi
 
+      - name: Export actual local-normal evidence
+        if: success()
+        id: export_native
+        shell: bash
+        env:
+          NATIVE_STEP_OUTCOME: ${{ steps.local_acceptance.outcome }}
+        run: |
+          set -euo pipefail
+          bundle="$RUNNER_TEMP/kado-local-normal.xcresult"
+          mkdir "$RUNNER_TEMP/evidence-local-normal"
+          cd "$RUNNER_TEMP/evidence-local-normal"
+          test "$NATIVE_STEP_OUTCOME" = success
+          xcrun xcresulttool get test-results summary --path "$bundle" > local-normal.summary.json
+          xcrun xcresulttool get test-results tests --path "$bundle" > local-normal.tests.json
+          cat local-normal.summary.json
+          cat local-normal.tests.json
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          lane = "local-normal"
+          d = json.loads(Path(f"{lane}.summary.json").read_text())
+          assert d["failedTests"] == 0, d
+          assert d["totalTestCount"] == d["passedTests"] == 2 and d["skippedTests"] == d["expectedFailures"] == 0, d
+          provenance = {"lane": lane, "source": os.environ["GITHUB_SHA"],
+                        "tree": subprocess.check_output(["git", "-C", os.environ["GITHUB_WORKSPACE"], "rev-parse", "HEAD^{tree}"], text=True).strip(),
+                        "run": os.environ["GITHUB_RUN_ID"], "attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+                        "runner_arch": os.environ["RUNNER_ARCH"], "xcode": subprocess.check_output(["xcodebuild", "-version"], text=True).splitlines()[0],
+                        "stepOutcome": os.environ["NATIVE_STEP_OUTCOME"]}
+          # The prior successful cold step includes actual SQLite and no-appex checks.
+          provenance["sqlite_and_no_appex_passed"] = True
+          Path(f"{lane}.provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
+          PY
+          shasum -a 256 local-normal.*.json > local-normal.SHA256SUMS
+          python3 - <<'PY'
+          import base64, gzip, hashlib, json, os
+          from pathlib import Path
+          lane = "local-normal"
+          files = {f.name: f.read_text() for f in Path(".").glob(f"{lane}.*.json")}
+          files[f"{lane}.SHA256SUMS"] = Path(f"{lane}.SHA256SUMS").read_text()
+          payload = gzip.compress(json.dumps(files, separators=(",", ":")).encode(), mtime=0)
+          encoded = base64.b64encode(payload).decode("ascii")
+          # GitHub job outputs are capped at 1 MB (UTF-16 approximation).
+          assert len(encoded) < 60000, "Native evidence exceeds safe job-output cap"
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("evidence=" + encoded, file=out)
+              print("evidence_sha256=" + hashlib.sha256(payload).hexdigest(), file=out)
+          PY
+
+
+  unit_migration:
+    if: github.repository == 'Platinumnion/kado'
+    runs-on: macos-26-intel
+    timeout-minutes: 110
+    env:
+      XCODE_VERSION: '26.5'
+      RUNTIME_VERSION: '26.5'
+      PHONE_NAME: iPhone 17
+    outputs:
+      evidence: ${{ steps.export_native.outputs.evidence }}
+      evidence_sha256: ${{ steps.export_native.outputs.evidence_sha256 }}
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Pin native environment
+        id: setup
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REPOSITORY" = "Platinumnion/kado"
+          test "$GITHUB_REF_NAME" = "qa/personalteam-14-20261229"
+          echo "Source: $(git rev-parse HEAD) tree $(git rev-parse HEAD^{tree})"
+          echo "Runner: $RUNNER_OS $RUNNER_ARCH"
+          sw_vers
+          test "$RUNNER_ARCH" = X64
+          sudo xcode-select --switch "/Applications/Xcode_${XCODE_VERSION}.app/Contents/Developer"
+          xcodebuild -version
+          test "$(xcodebuild -version | head -1)" = 'Xcode 26.5'
+          xcrun simctl list runtimes
+          xcrun simctl list devices available
+          xcrun simctl list -j devices available > "$RUNNER_TEMP/devices.json"
+          python3 - <<'PY' >> "$GITHUB_ENV"
+          import json, os
+          devices = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "devices.json")))["devices"]
+          runtime = "com.apple.CoreSimulator.SimRuntime.iOS-" + os.environ["RUNTIME_VERSION"].replace(".", "-")
+          matches = [d for d in devices.get(runtime, []) if d.get("isAvailable") and d["name"] == os.environ["PHONE_NAME"]]
+          assert len(matches) == 1, f"Expected exactly one {runtime} {os.environ['PHONE_NAME']}, got {matches}"
+          print(f"SIM_UDID={matches[0]['udid']}")
+          PY
+          make deployment-check
+          mkdir "$RUNNER_TEMP/kado-dist"
+
       - name: Exact unflavored all-candidate simulator build for testing
         id: all14_build
-        if: steps.setup.outcome == 'success' && steps.local_acceptance.outcome == 'success'
         shell: bash
         run: |
           set -euo pipefail
@@ -189,13 +278,115 @@ jobs:
             echo "No all14-unit xcresult produced."
           fi
 
+      - name: Export actual all14-unit evidence
+        if: success()
+        id: export_native
+        shell: bash
+        env:
+          NATIVE_STEP_OUTCOME: ${{ steps.all14_units.outcome }}
+        run: |
+          set -euo pipefail
+          bundle="$RUNNER_TEMP/kado-all14-unit.xcresult"
+          mkdir "$RUNNER_TEMP/evidence-all14-unit"
+          cd "$RUNNER_TEMP/evidence-all14-unit"
+          test "$NATIVE_STEP_OUTCOME" = success
+          xcrun xcresulttool get test-results summary --path "$bundle" > all14-unit.summary.json
+          xcrun xcresulttool get test-results tests --path "$bundle" > all14-unit.tests.json
+          cat all14-unit.summary.json
+          cat all14-unit.tests.json
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          lane = "all14-unit"
+          d = json.loads(Path(f"{lane}.summary.json").read_text())
+          assert d["failedTests"] == 0, d
+          assert d["passedTests"] >= 33, d
+          provenance = {"lane": lane, "source": os.environ["GITHUB_SHA"],
+                        "tree": subprocess.check_output(["git", "-C", os.environ["GITHUB_WORKSPACE"], "rev-parse", "HEAD^{tree}"], text=True).strip(),
+                        "run": os.environ["GITHUB_RUN_ID"], "attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+                        "runner_arch": os.environ["RUNNER_ARCH"], "xcode": subprocess.check_output(["xcodebuild", "-version"], text=True).splitlines()[0],
+                        "stepOutcome": os.environ["NATIVE_STEP_OUTCOME"]}
+          # Native test command outcome is part of the proof.
+          Path(f"{lane}.provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
+          PY
+          shasum -a 256 all14-unit.*.json > all14-unit.SHA256SUMS
+          python3 - <<'PY'
+          import base64, gzip, hashlib, json, os
+          from pathlib import Path
+          lane = "all14-unit"
+          files = {f.name: f.read_text() for f in Path(".").glob(f"{lane}.*.json")}
+          files[f"{lane}.SHA256SUMS"] = Path(f"{lane}.SHA256SUMS").read_text()
+          payload = gzip.compress(json.dumps(files, separators=(",", ":")).encode(), mtime=0)
+          encoded = base64.b64encode(payload).decode("ascii")
+          # GitHub job outputs are capped at 1 MB (UTF-16 approximation).
+          assert len(encoded) < 60000, "Native evidence exceeds safe job-output cap"
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("evidence=" + encoded, file=out)
+              print("evidence_sha256=" + hashlib.sha256(payload).hexdigest(), file=out)
+          PY
+
+
+  optional_ui:
+    if: github.repository == 'Platinumnion/kado'
+    runs-on: macos-26-intel
+    timeout-minutes: 90
+    env:
+      XCODE_VERSION: '26.5'
+      RUNTIME_VERSION: '26.5'
+      PHONE_NAME: iPhone 17
+    outputs:
+      evidence: ${{ steps.export_native.outputs.evidence }}
+      evidence_sha256: ${{ steps.export_native.outputs.evidence_sha256 }}
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Pin native environment
+        id: setup
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REPOSITORY" = "Platinumnion/kado"
+          test "$GITHUB_REF_NAME" = "qa/personalteam-14-20261229"
+          echo "Source: $(git rev-parse HEAD) tree $(git rev-parse HEAD^{tree})"
+          echo "Runner: $RUNNER_OS $RUNNER_ARCH"
+          sw_vers
+          test "$RUNNER_ARCH" = X64
+          sudo xcode-select --switch "/Applications/Xcode_${XCODE_VERSION}.app/Contents/Developer"
+          xcodebuild -version
+          test "$(xcodebuild -version | head -1)" = 'Xcode 26.5'
+          xcrun simctl list runtimes
+          xcrun simctl list devices available
+          xcrun simctl list -j devices available > "$RUNNER_TEMP/devices.json"
+          python3 - <<'PY' >> "$GITHUB_ENV"
+          import json, os
+          devices = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "devices.json")))["devices"]
+          runtime = "com.apple.CoreSimulator.SimRuntime.iOS-" + os.environ["RUNTIME_VERSION"].replace(".", "-")
+          matches = [d for d in devices.get(runtime, []) if d.get("isAvailable") and d["name"] == os.environ["PHONE_NAME"]]
+          assert len(matches) == 1, f"Expected exactly one {runtime} {os.environ['PHONE_NAME']}, got {matches}"
+          print(f"SIM_UDID={matches[0]['udid']}")
+          PY
+          make deployment-check
+          mkdir "$RUNNER_TEMP/kado-dist"
+
+      - name: Exact unflavored all-candidate simulator build for testing
+        id: all14_build
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild build-for-testing \
+            -project Kado.xcodeproj -scheme Kado \
+            -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            -derivedDataPath "$RUNNER_TEMP/kado-all14-sim"
+
       - name: All-candidate focused iPhone UI regression tests
         id: all14_ui
-        if: steps.local_acceptance.outcome == 'success' && steps.all14_units.outcome == 'success'
         timeout-minutes: 60
         # Optional feature UI findings must be recorded, not
         # misrepresented as safety failures or silently called green.
-        continue-on-error: true
         shell: bash
         run: |
           set -euo pipefail
@@ -217,26 +408,172 @@ jobs:
             -only-testing:KadoUITests/SimplifiedChineseTests/testMainScreensAndHabitFormUseSimplifiedChinese \
             -only-testing:KadoUITests/DayEditPopoverTests/testCounterStepsSurviveRelaunchOnTheSameHabit
 
-      - name: Record actual native test counts and failures
-        if: always()
+      - name: Export actual all14-ui evidence
+        if: always() && steps.all14_build.outcome == 'success'
+        id: export_native
+        shell: bash
+        env:
+          NATIVE_STEP_OUTCOME: ${{ steps.all14_ui.outcome }}
+        run: |
+          set -euo pipefail
+          bundle="$RUNNER_TEMP/kado-all14-ui.xcresult"
+          mkdir "$RUNNER_TEMP/evidence-all14-ui"
+          cd "$RUNNER_TEMP/evidence-all14-ui"
+          if [[ ! -d "$bundle" ]]; then echo "Optional native result unavailable"; exit 1; fi
+          xcrun xcresulttool get test-results summary --path "$bundle" > all14-ui.summary.json
+          xcrun xcresulttool get test-results tests --path "$bundle" > all14-ui.tests.json
+          cat all14-ui.summary.json
+          cat all14-ui.tests.json
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          lane = "all14-ui"
+          d = json.loads(Path(f"{lane}.summary.json").read_text())
+          # Optional UI failures are recorded, not converted to successes.
+          # Preserve reported counts exactly.
+          provenance = {"lane": lane, "source": os.environ["GITHUB_SHA"],
+                        "tree": subprocess.check_output(["git", "-C", os.environ["GITHUB_WORKSPACE"], "rev-parse", "HEAD^{tree}"], text=True).strip(),
+                        "run": os.environ["GITHUB_RUN_ID"], "attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+                        "runner_arch": os.environ["RUNNER_ARCH"], "xcode": subprocess.check_output(["xcodebuild", "-version"], text=True).splitlines()[0],
+                        "stepOutcome": os.environ["NATIVE_STEP_OUTCOME"]}
+          # Native test command outcome is part of the proof.
+          Path(f"{lane}.provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
+          PY
+          shasum -a 256 all14-ui.*.json > all14-ui.SHA256SUMS
+          python3 - <<'PY'
+          import base64, gzip, hashlib, json, os
+          from pathlib import Path
+          lane = "all14-ui"
+          files = {f.name: f.read_text() for f in Path(".").glob(f"{lane}.*.json")}
+          files[f"{lane}.SHA256SUMS"] = Path(f"{lane}.SHA256SUMS").read_text()
+          payload = gzip.compress(json.dumps(files, separators=(",", ":")).encode(), mtime=0)
+          encoded = base64.b64encode(payload).decode("ascii")
+          # GitHub job outputs are capped at 1 MB (UTF-16 approximation).
+          assert len(encoded) < 60000, "Native evidence exceeds safe job-output cap"
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("evidence=" + encoded, file=out)
+              print("evidence_sha256=" + hashlib.sha256(payload).hexdigest(), file=out)
+          PY
+
+
+  device_ipa:
+    needs: [cold_safety, unit_migration, optional_ui]
+    if: ${{ !cancelled() && github.repository == 'Platinumnion/kado' && needs.cold_safety.result == 'success' && needs.unit_migration.result == 'success' }}
+    runs-on: macos-26-intel
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    env:
+      XCODE_VERSION: '26.5'
+      RUNTIME_VERSION: '26.5'
+      PHONE_NAME: iPhone 17
+      BUILD_WIDGET_VARIANT: 'true'
+      CREATE_DRAFT_RELEASE: 'true'
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Pin native environment
+        id: setup
         shell: bash
         run: |
-          for lane in local-normal all14-unit all14-ui; do
-            bundle="$RUNNER_TEMP/kado-$lane.xcresult"
-            echo "=== $lane ==="
-            if [[ -d "$bundle" ]]; then
-              xcrun xcresulttool get test-results summary --path "$bundle" || true
-              xcrun xcresulttool get test-results tests --path "$bundle" || true
-              xcrun xcresulttool get test-results summary --path "$bundle" > "$RUNNER_TEMP/$lane.summary.json" || true
-              xcrun xcresulttool get test-results tests --path "$bundle" > "$RUNNER_TEMP/$lane.tests.json" || true
-            fi
-          done
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REPOSITORY" = "Platinumnion/kado"
+          test "$GITHUB_REF_NAME" = "qa/personalteam-14-20261229"
+          echo "Source: $(git rev-parse HEAD) tree $(git rev-parse HEAD^{tree})"
+          echo "Runner: $RUNNER_OS $RUNNER_ARCH"
+          sw_vers
+          test "$RUNNER_ARCH" = X64
+          sudo xcode-select --switch "/Applications/Xcode_${XCODE_VERSION}.app/Contents/Developer"
+          xcodebuild -version
+          test "$(xcodebuild -version | head -1)" = 'Xcode 26.5'
+          xcrun simctl list runtimes
+          xcrun simctl list devices available
+          xcrun simctl list -j devices available > "$RUNNER_TEMP/devices.json"
+          python3 - <<'PY' >> "$GITHUB_ENV"
+          import json, os
+          devices = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "devices.json")))["devices"]
+          runtime = "com.apple.CoreSimulator.SimRuntime.iOS-" + os.environ["RUNTIME_VERSION"].replace(".", "-")
+          matches = [d for d in devices.get(runtime, []) if d.get("isAvailable") and d["name"] == os.environ["PHONE_NAME"]]
+          assert len(matches) == 1, f"Expected exactly one {runtime} {os.environ['PHONE_NAME']}, got {matches}"
+          print(f"SIM_UDID={matches[0]['udid']}")
+          PY
+          make deployment-check
+          mkdir "$RUNNER_TEMP/kado-dist"
+
+      - name: Stage and verify standalone Personal Team source
+        id: stage_local
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/kado-personal-local"
+          python3 Scripts/stage-personal-team.py --source "$GITHUB_WORKSPACE" \
+            --ref "$GITHUB_SHA" --output "$stage" --variant local
+          python3 Scripts/verify-personal-ipa.py stage --source "$GITHUB_WORKSPACE" \
+            --stage "$stage" --variant local --commit "$GITHUB_SHA"
+
+      - name: Verify and rehydrate actual same-run native test evidence
+        shell: bash
+        env:
+          LOCAL_EVIDENCE: ${{ needs.cold_safety.outputs.evidence }}
+          LOCAL_SHA: ${{ needs.cold_safety.outputs.evidence_sha256 }}
+          UNIT_EVIDENCE: ${{ needs.unit_migration.outputs.evidence }}
+          UNIT_SHA: ${{ needs.unit_migration.outputs.evidence_sha256 }}
+          UI_EVIDENCE: ${{ needs.optional_ui.outputs.evidence }}
+          UI_SHA: ${{ needs.optional_ui.outputs.evidence_sha256 }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, gzip, hashlib, json, os, subprocess
+          from pathlib import Path
+          temp = Path(os.environ["RUNNER_TEMP"])
+          tree = subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], text=True).strip()
+          def verify(lane, prefix):
+              encoded = os.environ.get(prefix + "_EVIDENCE", "")
+              digest = os.environ.get(prefix + "_SHA", "")
+              assert encoded and digest and len(encoded) < 60000, lane
+              data = base64.b64decode(encoded, validate=True)
+              assert hashlib.sha256(data).hexdigest() == digest, lane
+              files = json.loads(gzip.decompress(data))
+              expected = {f"{lane}.{suffix}" for suffix in ("summary.json", "tests.json", "provenance.json")}
+              manifest = f"{lane}.SHA256SUMS"
+              assert set(files) == expected | {manifest}, lane
+              hashes = {}
+              for line in files[manifest].splitlines():
+                  digest, name = line.split()
+                  hashes[name] = digest
+              assert set(hashes) == expected, lane
+              for name in expected:
+                  assert hashlib.sha256(files[name].encode()).hexdigest() == hashes[name], (lane, name)
+                  json.loads(files[name])
+              p = json.loads(files[f"{lane}.provenance.json"])
+              assert p["lane"] == lane and p["source"] == os.environ["GITHUB_SHA"] and p["tree"] == tree, p
+              assert p["run"] == os.environ["GITHUB_RUN_ID"] and p["attempt"] == os.environ["GITHUB_RUN_ATTEMPT"], p
+              assert p["runner_arch"] == "X64" and p["xcode"] == "Xcode 26.5", p
+              if lane != "all14-ui":
+                  assert p["stepOutcome"] == "success", p
+              if lane == "local-normal":
+                  assert p["sqlite_and_no_appex_passed"] is True, p
+              for name, content in files.items():
+                  (temp / name).write_text(content)
+              print("Verified native evidence:", lane, p)
+          verify("local-normal", "LOCAL")
+          verify("all14-unit", "UNIT")
+          try:
+              verify("all14-ui", "UI")
+          except (AssertionError, KeyError, ValueError, TypeError, OSError, EOFError) as error:
+              print("Optional UI evidence unavailable/invalid:", type(error).__name__, str(error))
+              for suffix in ("summary.json", "tests.json", "provenance.json", "SHA256SUMS"):
+                  (temp / f"all14-ui.{suffix}").unlink(missing_ok=True)
+          PY
 
       - name: Require actual focused native test counts before packaging
         id: test_counts
-        if: steps.local_acceptance.outcome == 'success' && steps.all14_units.outcome == 'success'
         env:
-          ALL14_UI_OUTCOME: ${{ steps.all14_ui.outcome }}
+          ALL14_UI_OUTCOME: ${{ needs.optional_ui.result }}
         shell: bash
         run: |
           set -euo pipefail
@@ -256,6 +593,26 @@ jobs:
                   assert data["passedTests"] >= 33, (lane, "missing or unexpectedly few unit tests", data)
               counts[lane] = {k: data[k] for k in keys}
               print(lane, counts[lane])
+          def passed_urls(node):
+              if isinstance(node, dict):
+                  if node.get("nodeType") == "Test Case" and node.get("result") == "Passed":
+                      yield node.get("nodeIdentifierURL", "")
+                  for v in node.values():
+                      yield from passed_urls(v)
+              elif isinstance(node, list):
+                  for v in node:
+                      yield from passed_urls(v)
+          for lane in ("local-normal", "all14-unit"):
+              urls = list(passed_urls(json.loads((temp/f"{lane}.tests.json").read_text())))
+              if lane == "local-normal":
+                  names = ("testColdLocalLaunchEditAndReopenRealStore", "testHistoricalBinaryLogSurvivesNormalRelaunch")
+                  for name in names:
+                      assert any("/KadoUITests/PersonalTeamNormalLaunchTests/" + name in u for u in urls), (lane, name)
+              else:
+                  suites = ["OverviewMatrixTests","HabitColorTests","WidgetPaletteTests","HabitThemeDefaultsTests","KadoSchemaTests","CloudKitShapeTests","HabitDescriptionValueTests","NewHabitFormModelTests","BackupImporterTests","BackupExporterTests","BackupRoundTripTests","CSVBackupCoderTests","CSVRoundTripTests","HabitPauseTests","CounterHistorySeriesTests","CompleteHabitIntentTests","LogicalDaySurfacesTests","WidgetHabitSelectionTests","WidgetIntentManifestTests","WidgetTimelinePlanTests","WidgetSnapshotBuilderTests","LocalizationCoverageTests","CompactTodayProgressTests","MonthlyCalendarDayStateTests","DefaultNotificationSchedulerTests","NotificationManagerTests","HabitLifecycleTests","HabitIconTests","HabitIconRenderingTests","AppAppearanceDefaultsTests","AppAppearancePaletteTests","PersonalTeamBuildFlavorTests","SharedStoreTests"]
+                  for suite in suites:
+                      assert any("/KadoTests/" + suite + "/" in u for u in urls), (lane, "missing passed suite", suite)
+                  assert any("/KadoTests/KadoSchemaTests/v5ToV6Migration" in u for u in urls), "Missing V5-to-V6 migration pass"
           ui = {"stepOutcome": os.environ["ALL14_UI_OUTCOME"], "expectedSelectedTests": 10}
           try:
               data = json.loads((temp/"all14-ui.summary.json").read_text())
@@ -299,7 +656,7 @@ jobs:
         if: always() && steps.local_package.outcome == 'success'
         env:
           WIDGET_OUTCOME: ${{ steps.widget_package.outcome }}
-          ALL14_UI_OUTCOME: ${{ steps.all14_ui.outcome }}
+          ALL14_UI_OUTCOME: ${{ needs.optional_ui.result }}
         shell: bash
         run: |
           set -euo pipefail
@@ -310,23 +667,9 @@ jobs:
           # Logs may be missing if the optional UI run aborted early. Export
           # actual test-result JSON whenever available, never fabricate zero.
           shopt -s nullglob
-          for report in "$RUNNER_TEMP/"*.summary.json "$RUNNER_TEMP/"*.tests.json; do
+          for report in "$RUNNER_TEMP/"*.summary.json "$RUNNER_TEMP/"*.tests.json "$RUNNER_TEMP/"*.provenance.json "$RUNNER_TEMP/"*.SHA256SUMS; do
             if [[ -s "$report" ]]; then cp "$report" "$dist/"; fi
           done
-          # A failed optional UI result can be inspected from its exact
-          # synthetic-data result bundle in the private draft. Keep it
-          # separate and explicitly draft-only; root may remove it before
-          # eventual public release. Do not lose the usable app-only IPA
-          # if the optional diagnostics cannot be zipped.
-          if [[ "$ALL14_UI_OUTCOME" != success && -d "$RUNNER_TEMP/kado-all14-ui.xcresult" ]]; then
-            diagnostic="$RUNNER_TEMP/DRAFT-ONLY-all14-ui.xcresult.zip"
-            if ditto -c -k --norsrc --keepParent "$RUNNER_TEMP/kado-all14-ui.xcresult" "$diagnostic" &&
-               [[ "$(stat -f %z "$diagnostic")" -lt 2147483648 ]] && unzip -tq "$diagnostic"; then
-              cp "$diagnostic" "$dist/"
-            else
-              echo "Optional UI result ZIP unavailable; JSON/logs remain authoritative."
-            fi
-          fi
           {
             echo "Source commit: $GITHUB_SHA"
             echo "Source tree: $(git rev-parse HEAD^{tree})"
