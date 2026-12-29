@@ -97,6 +97,8 @@ enum AccessibilityID {
         /// "Archiver" on the French simulator.
         static let archiveButton = "today.archive"
         static let archiveConfirmButton = "today.archive.confirm"
+        static let deleteButton = "today.delete"
+        static let deleteConfirmButton = "today.delete.confirm"
     }
 
     /// The counter-log and timer-log sheets (`CounterLogSheet`,
@@ -124,16 +126,22 @@ enum AccessibilityID {
     }
 
     enum HabitDetail {
+        static let editButton = "habitDetail.edit"
+        static let icon = "habitDetail.icon"
         /// The score card. A `Button`, so it is already a single
         /// accessibility element and this lands on a leaf. Waited on
         /// rather than a navigation title, which this screen
         /// deliberately leaves empty.
         static let scoreCard = "habitDetail.scoreCard"
+        static let descriptionText = "habitDetail.description"
         /// The monthly calendar's ‹ arrow. Its label is localized, and
         /// the screenshot run steps back a month so the calendar it
         /// photographs is a whole one — a capture taken on the 5th
         /// otherwise shows five filled days and twenty-five empty.
         static let previousMonthButton = "habitDetail.previousMonth"
+        static let counterHistoryTitle = "habitDetail.counterHistory.title"
+        static let counterHistoryEmpty = "habitDetail.counterHistory.empty"
+        static let counterHistoryTotal = "habitDetail.counterHistory.total"
         /// One cell of the monthly calendar, by day-of-month. The cell
         /// collapses to a single element already, so this lands on a
         /// leaf. Unique only within the month on screen — a test that
@@ -165,9 +173,8 @@ enum AccessibilityID {
         /// Identified rather than matched on its label, which is
         /// "Supprimer" on the French simulator.
         static let historyDeleteButton = "habitDetail.history.delete"
-        /// The archived detail's toolbar: Unarchive replaces Edit as
-        /// the primary action, Delete sits in the overflow menu, and
-        /// the dialog Delete opens has its own destructive button.
+        /// Unarchive is only available for archived habits; Delete and
+        /// its separate confirmation are available in either state.
         static let unarchiveButton = "habitDetail.unarchive"
         static let deleteButton = "habitDetail.delete"
         static let deleteConfirmButton = "habitDetail.delete.confirm"
@@ -178,6 +185,7 @@ enum AccessibilityID {
     /// calendar and the Overview matrix present the same popover: a
     /// test that opened it from either screen reads the same ids.
     enum DayEdit {
+        static let icon = "dayEdit.icon"
         /// The "3 of 8" / "3 sur 8" text. A test reads the number
         /// off the label — the run pins English — rather than off
         /// a separate `accessibilityValue`, which would have
@@ -204,6 +212,7 @@ enum AccessibilityID {
     }
 
     enum Overview {
+        static let sortMenu = "overview.sortMenu"
         /// One habit's label in the matrix's overlay column, keyed by
         /// the habit's `UUID` for the same reason `Today.row` is:
         /// names are localized and user-editable.
@@ -224,9 +233,15 @@ enum AccessibilityID {
     }
 
     enum NewHabit {
+        static let iconKind = "newHabit.iconKind"
+        static let emojiField = "newHabit.emoji"
+        static let emojiError = "newHabit.emojiError"
+        static let clearEmoji = "newHabit.clearEmoji"
+        static func symbol(_ name: String) -> String { "newHabit.symbol.\(name)" }
         /// The habit-name text field — the first row the sheet draws,
         /// so it is what says "the sheet is up".
         static let nameField = "newHabit.nameField"
+        static let descriptionField = "newHabit.descriptionField"
         /// The sheet's Cancel button. Same reason as
         /// `Today.newHabitButton`: "Cancel" is "Annuler" on the French
         /// simulator, and the suite has to close the sheet on both.
@@ -249,6 +264,10 @@ enum AccessibilityID {
         /// Same reason: "Day starts at" on one simulator, "La journée
         /// commence à" on the other.
         static let dayStartPicker = "settings.dayStart.picker"
+        /// One row of the app chrome picker.
+        static func appAppearanceRow(_ rawValue: String) -> String {
+            "settings.appAppearance.\(rawValue)"
+        }
         /// One row of the Habit colours picker, per theme: "Classic"
         /// on one simulator, "Classique" on the other. Takes the
         /// theme's raw value: the UI suite doesn't link `KadoCore`.
@@ -263,6 +282,7 @@ enum AccessibilityID {
         /// The row that pushes the Appearance screen (habit colours,
         /// app icon).
         static let appearanceRow = "settings.appearance"
+        static let counterCalendarTargetToggle = "settings.counterCalendar.requiresTarget"
         /// The row that pushes the Archived habits list. A
         /// `NavigationLink` in a `Form` is one element already, so this
         /// lands on a leaf.

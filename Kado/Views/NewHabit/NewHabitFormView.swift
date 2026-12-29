@@ -2,10 +2,9 @@ import SwiftData
 import SwiftUI
 import KadoCore
 
-/// Modal sheet for creating a new habit. Scoped to the four core
-/// fields (name, frequency, type) — icon, color, reminders, and
-/// createdAt editing land with later PRs.
+/// Shared creation and editing sheet. All changes stay in the draft until Save.
 struct NewHabitFormView: View {
+    @Environment(\.appAppearance) private var appAppearance
     @Bindable var model: NewHabitFormModel
 
     @Environment(\.modelContext) private var modelContext
@@ -15,6 +14,7 @@ struct NewHabitFormView: View {
     @Environment(\.calendar) private var calendar
 
     @FocusState private var nameFocused: Bool
+    @FocusState private var emojiFocused: Bool
     @State private var saveTick: Int = 0
     @State private var showingPermissionDeniedAlert = false
 
@@ -28,7 +28,7 @@ struct NewHabitFormView: View {
                 reminderSection
             }
             .scrollContentBackground(.hidden)
-            .background(Color.kadoBackground.ignoresSafeArea())
+            .background(appAppearance.background.ignoresSafeArea())
             .navigationTitle(model.isEditing
                 ? String(localized: "Edit Habit")
                 : String(localized: "New Habit"))
@@ -70,19 +70,77 @@ struct NewHabitFormView: View {
                 .focused($nameFocused)
                 .submitLabel(.done)
                 .accessibilityIdentifier(AccessibilityID.NewHabit.nameField)
+            TextField(String(localized: "Habit description (optional)"), text: $model.habitDescription, axis: .vertical)
+                .lineLimit(2...5)
+                .accessibilityIdentifier(AccessibilityID.NewHabit.descriptionField)
         }
-        .listRowBackground(Color.kadoBackgroundSecondary)
+        .listRowBackground(appAppearance.backgroundSecondary)
     }
 
     private var appearanceSection: some View {
         Section {
             HabitColorPicker(selection: $model.color)
-            HabitIconPicker(selection: $model.icon, tint: model.color)
+            Picker("Habit icon", selection: $model.iconKind) {
+                Text("Symbols").tag(NewHabitFormModel.IconKind.symbol)
+                Text("Emoji").tag(NewHabitFormModel.IconKind.emoji)
+            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier(AccessibilityID.NewHabit.iconKind)
+            .onChange(of: model.iconKind) { _, kind in
+                nameFocused = false
+                emojiFocused = kind == .emoji
+            }
+
+            switch model.iconKind {
+            case .symbol:
+                HabitIconPicker(selection: $model.symbol, tint: model.color)
+            case .emoji:
+                emojiEditor
+            }
         } header: {
             Text("Appearance")
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
         }
-        .listRowBackground(Color.kadoBackgroundSecondary)
+        .listRowBackground(appAppearance.backgroundSecondary)
+    }
+
+    private var emojiEditor: some View {
+        HStack {
+            TextField("Enter one emoji", text: $model.emoji)
+                .focused($emojiFocused)
+                .autocorrectionDisabled()
+                .accessibilityLabel("Habit icon")
+                .textInputAutocapitalization(.never)
+                .submitLabel(.done)
+                .accessibilityIdentifier(AccessibilityID.NewHabit.emojiField)
+                .frame(minWidth: 52)
+            if !model.emoji.isEmpty {
+                // Keep the explanation beside the field. The taller emoji
+                // keyboard can cover a second line below the focused row.
+                if !model.hasValidIcon {
+                    Text("Use a single emoji.")
+                        .font(.footnote)
+                        .foregroundStyle(appAppearance.foregroundSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .layoutPriority(1)
+                        .accessibilityIdentifier(AccessibilityID.NewHabit.emojiError)
+                        .onAppear {
+                            AccessibilityNotification.Announcement(String(localized: "Use a single emoji.")).post()
+                        }
+                }
+                Button {
+                    model.emoji = ""
+                    emojiFocused = true
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(.secondary)
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Clear emoji")
+                .accessibilityIdentifier(AccessibilityID.NewHabit.clearEmoji)
+            }
+        }
     }
 
     private var frequencySection: some View {
@@ -115,9 +173,9 @@ struct NewHabitFormView: View {
             }
         } header: {
             Text("Frequency")
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
         }
-        .listRowBackground(Color.kadoBackgroundSecondary)
+        .listRowBackground(appAppearance.backgroundSecondary)
     }
 
     private var typeSection: some View {
@@ -148,9 +206,9 @@ struct NewHabitFormView: View {
             }
         } header: {
             Text("Type")
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
         }
-        .listRowBackground(Color.kadoBackgroundSecondary)
+        .listRowBackground(appAppearance.backgroundSecondary)
     }
 
     private var reminderSection: some View {
@@ -165,14 +223,14 @@ struct NewHabitFormView: View {
             }
         } header: {
             Text("Reminder")
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
         } footer: {
             if model.remindersEnabled {
                 Text(String(localized: "Fires on \(frequencyFooter)"))
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .foregroundStyle(appAppearance.foregroundSecondary)
             }
         }
-        .listRowBackground(Color.kadoBackgroundSecondary)
+        .listRowBackground(appAppearance.backgroundSecondary)
     }
 
     private var frequencyFooter: String {
@@ -199,6 +257,7 @@ struct NewHabitFormView: View {
                     return
                 }
             }
+            guard model.isValid else { return }
             model.save(in: modelContext, createdAt: dayBoundary.loggingInstant(for: .now))
             saveTick += 1
             dismiss()
@@ -228,6 +287,7 @@ struct NewHabitFormView: View {
 #Preview("Pre-filled specific days") {
     let model = NewHabitFormModel()
     model.name = "Gym"
+    model.habitDescription = "Warm up, then light weights.\nFocus on form."
     model.frequencyKind = .specificDays
     model.specificDays = [.monday, .wednesday, .friday]
     return NewHabitFormView(model: model)
@@ -243,9 +303,21 @@ struct NewHabitFormView: View {
         .modelContainer(PreviewContainer.emptyContainer())
 }
 
+#Preview("Emoji • Dark • XXXL") {
+    let model = NewHabitFormModel()
+    model.name = "Study"
+    model.iconKind = .emoji
+    model.emoji = "👩🏽‍💻"
+    return NewHabitFormView(model: model)
+        .modelContainer(PreviewContainer.emptyContainer())
+        .preferredColorScheme(.dark)
+        .dynamicTypeSize(.xxxLarge)
+}
+
 #Preview("Dark") {
     let model = NewHabitFormModel()
     model.name = "Gym"
+    model.habitDescription = "Warm up, then light weights.\nFocus on form."
     model.frequencyKind = .specificDays
     model.specificDays = [.monday, .wednesday, .friday]
     return NewHabitFormView(model: model)

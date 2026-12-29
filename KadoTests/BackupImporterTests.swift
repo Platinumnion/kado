@@ -248,4 +248,35 @@ struct BackupImporterTests {
         let fetched = try container.mainContext.fetch(FetchDescriptor<HabitRecord>())
         #expect(fetched.first?.archivedAt == archivedAt)
     }
+
+    @Test("Old JSON/CSV imports preserve a description; explicit new empty fields clear it")
+    func descriptionMerge() throws {
+        let context = container.mainContext
+        let record = HabitRecord(name: "Read", habitDescription: "Keep me")
+        context.insert(record)
+        try context.save()
+        let legacy = document([sampleHabit(id: record.id)])
+        let exporter = DefaultBackupExporter(appVersion: "test")
+        let csv = CSVBackupCoder()
+
+        _ = try importer().apply(importer().parse(data: exporter.encode(legacy)), to: context)
+        #expect(record.habitDescription == "Keep me")
+        _ = try importer().apply(csv.decode(csv.encode(legacy)), to: context)
+        #expect(record.habitDescription == "Keep me")
+
+        var updated = legacy
+        updated.habits[0].habitDescription = "New instructions"
+        _ = try importer().apply(importer().parse(data: exporter.encode(updated)), to: context)
+        #expect(record.habitDescription == "New instructions")
+        updated.habits[0].habitDescription = ""
+        _ = try importer().apply(csv.decode(csv.encode(updated)), to: context)
+        #expect(record.habitDescription == nil)
+
+        updated.habits[0].habitDescription = "Again"
+        _ = try importer().apply(csv.decode(csv.encode(updated)), to: context)
+        #expect(record.habitDescription == "Again")
+        updated.habits[0].habitDescription = ""
+        _ = try importer().apply(importer().parse(data: exporter.encode(updated)), to: context)
+        #expect(record.habitDescription == nil)
+    }
 }

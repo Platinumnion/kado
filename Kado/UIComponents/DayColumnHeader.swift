@@ -6,6 +6,7 @@ import KadoCore
 /// localized single-letter symbols, already covered by
 /// `Weekday.localizedShort`.
 struct DayColumnHeader: View {
+    @Environment(\.appAppearance) private var appAppearance
     let date: Date
     var width: CGFloat = 32
     @Environment(\.calendar) private var calendar
@@ -15,10 +16,10 @@ struct DayColumnHeader: View {
         VStack(spacing: 2) {
             Text(weekdayLetter)
                 .font(.caption2.weight(.semibold))
-                .foregroundStyle(Color.kadoForegroundTertiary)
+                .foregroundStyle(appAppearance.foregroundTertiary)
             Text("\(calendar.component(.day, from: date))")
                 .font(.caption.weight(.semibold).monospacedDigit())
-                .foregroundStyle(isToday ? Color.accentColor : .primary)
+                .foregroundStyle(isToday ? appAppearance.controlAccent : .primary)
         }
         .frame(width: width)
         .accessibilityElement(children: .combine)

@@ -17,7 +17,7 @@ nonisolated public enum DevModeDefaults {
     /// extension. Returns `.standard` when the App Group suite can't
     /// be opened so the app still launches.
     nonisolated(unsafe) public static let sharedDefaults: UserDefaults = {
-        UserDefaults(suiteName: SharedStore.appGroupID) ?? .standard
+        SharedStore.sharedDefaults()
     }()
 
     /// Copy values from one UserDefaults instance to another for the

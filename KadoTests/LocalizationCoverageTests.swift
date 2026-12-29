@@ -3,7 +3,7 @@ import Testing
 
 /// Guards against the "added an English key but forgot to translate it"
 /// regression. Walks every shipped `Localizable.xcstrings` and
-/// asserts every user-facing entry has a non-empty French
+/// asserts every user-facing entry has a non-empty shipped
 /// translation — accepting either a plain `stringUnit` or ICU
 /// `variations.plural` wrapper. Orphan keys (empty string,
 /// developer-only entries not user-facing) can be skipped by adding
@@ -26,7 +26,7 @@ struct LocalizationCoverageTests {
         "",
     ]
 
-    private static let supportedLanguages: [String] = ["fr"]
+    private static let supportedLanguages: [String] = ["fr", "zh-Hans"]
 
     private static let catalogPaths: [String] = [
         "Kado/Resources/Localizable.xcstrings",
@@ -38,6 +38,63 @@ struct LocalizationCoverageTests {
         for path in Self.catalogPaths {
             try verifyCoverage(catalogRelativePath: path)
         }
+    }
+
+    @Test("Simplified Chinese preserves argument types, positions and plural forms")
+    func simplifiedChineseFormats() throws {
+        var seen: [String: String] = [:]
+        for path in Self.catalogPaths {
+            let data = try loadCatalogData(relativePath: path)
+            let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+            let strings = try #require(json?["strings"] as? [String: [String: Any]])
+            for (key, entry) in strings where !Self.keysExempt.contains(key) {
+                let localizations = try #require(entry["localizations"] as? [String: [String: Any]])
+                let zh = try #require(localizations["zh-Hans"])
+                let expectsPlural = localizations.filter { $0.key != "zh-Hans" }.values.contains {
+                    $0["variations"] != nil
+                }
+                let unit: [String: Any]
+                if expectsPlural {
+                    let variations = try #require(zh["variations"] as? [String: Any])
+                    let plural = try #require(variations["plural"] as? [String: [String: Any]])
+                    // Chinese has one CLDR cardinal plural category: other.
+                    #expect(Set(plural.keys) == ["other"], "Unexpected plural forms for \(key)")
+                    let other = try #require(plural["other"])
+                    unit = try #require(other["stringUnit"] as? [String: Any])
+                } else {
+                    #expect(zh["variations"] == nil, "Unexpected plural shell for \(key)")
+                    unit = try #require(zh["stringUnit"] as? [String: Any])
+                }
+                let value = try #require(unit["value"] as? String)
+                #expect(try formatArguments(key) == formatArguments(value), "Format mismatch for \(key)")
+                if let previous = seen[key] {
+                    #expect(value == previous, "App/widget translation differs for \(key)")
+                }
+                seen[key] = value
+            }
+        }
+    }
+
+    /// The current catalogs use only %@ and %lld (optionally positional), plus
+    /// %% for an escaped percent. Normalize implicit positions to explicit ones
+    /// so a translation can change word order without changing argument types.
+    private func formatArguments(_ string: String) throws -> [String] {
+        let regex = try NSRegularExpression(pattern: #"%([1-9][0-9]*\$)?(lld|@|%)"#)
+        let range = NSRange(string.startIndex..<string.endIndex, in: string)
+        var next = 1
+        return regex.matches(in: string, range: range).compactMap { match in
+            guard let typeRange = Range(match.range(at: 2), in: string) else { return nil }
+            let type = String(string[typeRange])
+            if type == "%" { return "percent-escape" }
+            let index: String
+            if let indexRange = Range(match.range(at: 1), in: string) {
+                index = String(string[indexRange].dropLast())
+            } else {
+                index = String(next)
+                next += 1
+            }
+            return "\(index):\(type)"
+        }.sorted()
     }
 
     // MARK: - Helpers

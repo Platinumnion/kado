@@ -9,6 +9,7 @@ import KadoCore
 /// container swap can't trap them (issue #63); this is what they show
 /// when the lookup comes back empty.
 struct HabitUnavailableView: View {
+    @Environment(\.appAppearance) private var appAppearance
     var body: some View {
         ContentUnavailableView {
             Label("Habit unavailable", systemImage: "questionmark.circle")
@@ -16,7 +17,7 @@ struct HabitUnavailableView: View {
             Text("This habit is no longer available.")
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.kadoBackground.ignoresSafeArea())
+        .background(appAppearance.background.ignoresSafeArea())
     }
 }
 

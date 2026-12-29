@@ -8,6 +8,7 @@ import KadoCore
 /// appears once something is in it would not have told them either.
 /// The badge carries the count, so the answer is there without a push.
 struct ArchivedSection: View {
+    @Environment(\.appAppearance) private var appAppearance
     @Query(filter: #Predicate<HabitRecord> { $0.archivedAt != nil })
     private var archivedHabits: [HabitRecord]
 
@@ -20,10 +21,10 @@ struct ArchivedSection: View {
                     .badge(archivedHabits.count)
             }
             .accessibilityIdentifier(AccessibilityID.Settings.archivedRow)
-            .listRowBackground(Color.kadoBackgroundSecondary)
+            .listRowBackground(appAppearance.backgroundSecondary)
         } header: {
             Text("Habits")
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
         }
     }
 }

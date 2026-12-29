@@ -62,6 +62,26 @@ enum PreviewSnapshots {
         )
     }()
 
+    /// More than the medium family's eight slots, with completed
+    /// habits at the beginning. An outstanding-only preview must
+    /// backfill the rows that would normally be beyond the limit.
+    static let outstandingDemo: WidgetSnapshot = {
+        let today = makeTodayRows() + (1...7).map { number in
+            WidgetTodayRow(
+                habit: WidgetHabit(
+                    id: UUID(), name: "Habit \(number)", color: .green,
+                    icon: "circle", typeKind: .binary, target: nil
+                ),
+                status: .none, progress: 0, valueToday: nil, streak: 0, scorePercent: 0
+            )
+        }
+        return WidgetSnapshot(
+            generatedAt: .now, habits: today.map(\.habit), today: today,
+            totalDueToday: today.count, completedToday: today.filter(\.isDone).count,
+            matrix: [], matrixDays: []
+        )
+    }()
+
     /// `populated` with every row finished — the closed ring on the
     /// day-progress widget, and the small widget's grid with nothing
     /// left to tap.
@@ -85,6 +105,31 @@ enum PreviewSnapshots {
             completedToday: today.count,
             matrix: matrix,
             matrixDays: days
+        )
+    }
+
+    /// More habits than the compact widget can fit, with the day's
+    /// numerator still counting the completed habits in the hidden set.
+    static var compactOverflow: WidgetSnapshot {
+        let base = populated.today
+        let extra = (1...6).map { index in
+            WidgetTodayRow(
+                habit: WidgetHabit(
+                    id: UUID(), name: "Habit \(index)", color: .green,
+                    icon: "leaf.fill", typeKind: .binary, target: nil
+                ),
+                status: .complete,
+                progress: 1,
+                valueToday: 1,
+                streak: 1,
+                scorePercent: 100
+            )
+        }
+        let rows = base + extra
+        return WidgetSnapshot(
+            generatedAt: .now, habits: rows.map(\.habit), today: rows,
+            totalDueToday: rows.count, completedToday: rows.filter(\.isDone).count,
+            matrix: [], matrixDays: []
         )
     }
 

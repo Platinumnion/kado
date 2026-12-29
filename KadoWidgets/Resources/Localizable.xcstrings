@@ -16,6 +16,12 @@
             "state" : "translated",
             "value" : "%lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld"
+          }
         }
       }
     },
@@ -33,6 +39,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld / %2$lld faites"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已完成 %1$lld / %2$lld"
+          }
+        }
+      }
+    },
+    "%lld more habits" : {
+      "comment" : "Additional habits not shown on the compact Today widget.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld more habits"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld habitudes de plus"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "另有 %lld 项习惯"
           }
         }
       }
@@ -52,6 +88,12 @@
             "state" : "translated",
             "value" : "%1$lld sur %2$lld faites aujourd'hui"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天已完成 %1$lld / %2$lld 项"
+          }
         }
       }
     },
@@ -69,6 +111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld habitudes sur %2$lld faites aujourd'hui"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天已完成 %1$lld / %2$lld 项习惯"
           }
         }
       }
@@ -88,6 +136,12 @@
             "state" : "translated",
             "value" : "%lld %%"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld%%"
+          }
         }
       }
     },
@@ -105,6 +159,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lldj"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld 天"
+          }
+        }
+      }
+    },
+    "+%lld" : {
+      "comment" : "Number of additional habits not shown, with leading plus sign.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "+%lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "+%lld"
           }
         }
       }
@@ -124,6 +208,36 @@
             "state" : "translated",
             "value" : "Tout est fait"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "全部完成"
+          }
+        }
+      }
+    },
+    "All picked habits done" : {
+      "comment" : "Empty state when all due habits in the outstanding-only pick are complete.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All picked habits done"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Toutes les habitudes choisies sont faites"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "所选习惯全部完成"
+          }
         }
       }
     },
@@ -141,6 +255,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisir des habitudes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "选择习惯"
           }
         }
       }
@@ -160,6 +280,12 @@
             "state" : "translated",
             "value" : "Choisis les habitudes affichées par ce widget. Laisse vide pour toutes les afficher."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "选择此小组件要显示的习惯。不选择则显示全部。"
+          }
         }
       }
     },
@@ -176,6 +302,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Progression du jour"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "每日进度"
           }
         }
       }
@@ -195,6 +327,12 @@
             "state" : "translated",
             "value" : "fait"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已完成"
+          }
         }
       }
     },
@@ -212,6 +350,12 @@
             "state" : "translated",
             "value" : "Habitude"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "习惯"
+          }
         }
       }
     },
@@ -228,6 +372,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Progression de l'habitude"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "习惯进度"
           }
         }
       }
@@ -247,22 +397,34 @@
             "state" : "translated",
             "value" : "Habitudes"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "习惯"
+          }
         }
       }
     },
-    "Habits due today with a completion summary. Pick up to 8." : {
+    "Habits due today with a completion summary. Shows up to 8 at a time." : {
       "comment" : "Medium home widget description, shown in the widget gallery.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Habits due today with a completion summary. Pick up to 8."
+            "value" : "Habits due today with a completion summary. Shows up to 8 at a time."
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Habitudes prévues aujourd'hui avec un résumé de progression. Choisis-en jusqu'à 8."
+            "state" : "needs_review",
+            "value" : "Les habitudes du jour avec leur progression. Affiche jusqu’à 8 habitudes à la fois."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "展示今天需要完成的习惯和完成概况，最多同时显示 8 项。"
           }
         }
       }
@@ -280,6 +442,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Combien d'habitudes du jour sont faites, en anneau."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "以圆环显示今天习惯的完成情况。"
+          }
+        }
+      }
+    },
+    "In progress" : {
+      "comment" : "Compact Today widget accessibility label for a partly completed habit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In progress"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En cours"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "进行中"
           }
         }
       }
@@ -299,6 +491,12 @@
             "state" : "translated",
             "value" : "Aucune habitude prévue aujourd'hui"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天没有安排习惯"
+          }
         }
       }
     },
@@ -316,6 +514,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune habitude pour l'instant"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "还没有习惯"
           }
         }
       }
@@ -335,6 +539,12 @@
             "state" : "translated",
             "value" : "Aucune habitude choisie à afficher"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "没有可显示的已选习惯"
+          }
         }
       }
     },
@@ -352,6 +562,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "non fait"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未完成"
           }
         }
       }
@@ -371,6 +587,12 @@
             "state" : "translated",
             "value" : "Pas aujourd'hui"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天未安排"
+          }
         }
       }
     },
@@ -387,6 +609,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Résumé en une ligne des habitudes du jour."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "用一行概览今天的习惯。"
+          }
+        }
+      }
+    },
+    "Outstanding only" : {
+      "comment" : "Today widget edit sheet toggle to hide completed or not-due habits.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outstanding only"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Habitudes à faire uniquement"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "仅显示未完成项"
           }
         }
       }
@@ -406,6 +658,12 @@
             "state" : "translated",
             "value" : "Choisir une habitude"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "选择一项习惯"
+          }
         }
       }
     },
@@ -423,6 +681,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisir une habitude"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "选择习惯"
           }
         }
       }
@@ -442,22 +706,34 @@
             "state" : "translated",
             "value" : "Choisis l'habitude affichée par ce widget."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "选择此小组件要显示的习惯。"
+          }
         }
       }
     },
-    "Quick tap-to-complete for the habits due today. Pick up to 5." : {
+    "Quick tap-to-complete for the habits due today. Shows up to 5 at a time." : {
       "comment" : "Small home widget description, shown in the widget gallery.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quick tap-to-complete for the habits due today. Pick up to 5."
+            "value" : "Quick tap-to-complete for the habits due today. Shows up to 5 at a time."
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Valide rapidement les habitudes du jour d'un tap. Choisis-en jusqu'à 5."
+            "state" : "needs_review",
+            "value" : "Coche rapidement tes habitudes du jour. Affiche jusqu’à 5 habitudes à la fois."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "轻点即可快速完成今天的习惯，最多同时显示 5 项。"
           }
         }
       }
@@ -477,6 +753,36 @@
             "state" : "translated",
             "value" : "Score %lld pour cent"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "评分百分之 %lld"
+          }
+        }
+      }
+    },
+    "See progress and status icons for all of today's habits, without picking them." : {
+      "comment" : "Description of compact unconfigured Today home-screen widget.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See progress and status icons for all of today's habits, without picking them."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Consulte la progression et les icônes de toutes les habitudes du jour, sans les sélectionner."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无需选择习惯，即可查看今天所有习惯的进度和状态图标。"
+          }
         }
       }
     },
@@ -493,6 +799,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Affiche une habitude sur l'écran verrouillé."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在锁定屏幕显示一项习惯。"
           }
         }
       }
@@ -512,6 +824,12 @@
             "state" : "translated",
             "value" : "Série %1$lld, score %2$lld pour cent"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "连续 %1$lld 天，评分百分之 %2$lld"
+          }
         }
       }
     },
@@ -529,6 +847,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Touche pour choisir une habitude"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "轻点选择习惯"
           }
         }
       }
@@ -548,6 +872,12 @@
             "state" : "translated",
             "value" : "Cette semaine"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本周"
+          }
         }
       }
     },
@@ -564,6 +894,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette semaine"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本周"
           }
         }
       }
@@ -582,6 +918,36 @@
             "state" : "translated",
             "value" : "Aujourd'hui"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天"
+          }
+        }
+      }
+    },
+    "Today at a glance" : {
+      "comment" : "Name of compact unconfigured Today home-screen widget.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today at a glance"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aujourd’hui en bref"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今日概览"
+          }
         }
       }
     },
@@ -598,6 +964,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd'hui · Progression"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天 · 进度"
           }
         }
       }
@@ -616,6 +988,12 @@
             "state" : "translated",
             "value" : "Résumé du jour"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今日概览"
+          }
         }
       }
     },
@@ -633,6 +1011,12 @@
             "state" : "translated",
             "value" : "Progression d'une habitude du jour en anneau."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "以圆环显示一项习惯今天的进度。"
+          }
         }
       }
     },
@@ -649,6 +1033,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ta grille d'habitudes sur les sept derniers jours. Choisis-en jusqu'à 5."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "显示最近七天的习惯网格。最多可选 5 项。"
           }
         }
       }

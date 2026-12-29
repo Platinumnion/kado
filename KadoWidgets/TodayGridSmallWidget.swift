@@ -18,11 +18,12 @@ struct TodayGridSmallWidget: Widget {
         ) { entry in
             TodayGridSmallView(entry: entry)
                 .environment(\.habitTheme, HabitThemeDefaults.renderedTheme())
-                .containerBackground(for: .widget) { Color.kadoBackgroundSecondary }
+                .environment(\.appAppearance, AppAppearanceDefaults.appearance())
+                .containerBackground(for: .widget) { AppAppearanceDefaults.appearance().backgroundSecondary }
                 .widgetURL(URL(string: "kado://today"))
         }
         .configurationDisplayName(Text("Today"))
-        .description(Text("Quick tap-to-complete for the habits due today. Pick up to 5."))
+        .description(Text("Quick tap-to-complete for the habits due today. Shows up to 5 at a time."))
         .supportedFamilies([.systemSmall])
     }
 }
@@ -63,4 +64,19 @@ struct TodayGridSmallWidget: Widget {
     TodayGridSmallWidget()
 } timeline: {
     SelectedSnapshotEntry(date: .now, snapshot: .empty, habitIDs: [])
+}
+
+#Preview("Outstanding only", as: .systemSmall) {
+    TodayGridSmallWidget()
+} timeline: {
+    SelectedSnapshotEntry(date: .now, snapshot: PreviewSnapshots.outstandingDemo,
+                          habitIDs: [], outstandingOnly: true)
+}
+
+#Preview("Outstanding pick, all done", as: .systemSmall) {
+    TodayGridSmallWidget()
+} timeline: {
+    SelectedSnapshotEntry(date: .now, snapshot: PreviewSnapshots.populated,
+                          habitIDs: Array(PreviewSnapshots.populated.today.prefix(2)).map(\.habit.id),
+                          outstandingOnly: true)
 }

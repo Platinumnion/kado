@@ -4,7 +4,7 @@ import Foundation
 ///
 /// One place rather than a `private let limit` per view, because each
 /// number is also written down, in words, in that widget's localized
-/// gallery description ("Pick up to 5.") — the line the edit sheet
+/// gallery description (which states the visible capacity) — the line the edit sheet
 /// shows above the picker. The picker itself is not capped (see
 /// `SelectHabitsIntent`), so these limits are what the tile applies
 /// to a pick that runs over.
@@ -35,8 +35,18 @@ public enum WidgetHabitSelection {
     public static func todayRows(
         from snapshot: WidgetSnapshot,
         selecting ids: [UUID],
-        limit: Int
+        limit: Int,
+        outstandingOnly: Bool = false
     ) -> [WidgetTodayRow] {
+        if outstandingOnly {
+            // Resolve the *entire* pick before filtering. The first
+            // completed habits must not consume the available slots.
+            // Keep the existing completion predicate (including clean
+            // negative habits and partially met counter/timer targets).
+            let outstanding = todayRows(from: snapshot, selecting: ids, limit: .max)
+                .filter { $0.isDueToday && !$0.isDone }
+            return Array(outstanding.prefix(max(limit, 0)))
+        }
         guard !ids.isEmpty else {
             return pick(snapshot.today, ids: [], limit: limit, id: \.habit.id)
         }
@@ -78,16 +88,21 @@ public enum WidgetHabitSelection {
     /// actually wants. With a pick it counts only what the tile
     /// shows *and owes*: "2 / 9 done" over three visible rows is a
     /// summary of something the user can't see, and a picked habit
-    /// that isn't due today is not owed.
+    /// that isn't due today is not owed. In outstanding-only mode the
+    /// summary instead follows the whole due pick, including completed
+    /// and overflow rows: hiding a tick must not shrink or reset the
+    /// total as the next unfinished row fills its slot.
     public static func progress(
         from snapshot: WidgetSnapshot,
         selecting ids: [UUID],
-        limit: Int
+        limit: Int,
+        outstandingOnly: Bool = false
     ) -> (completed: Int, total: Int) {
         guard !ids.isEmpty else {
             return (snapshot.completedToday, snapshot.totalDueToday)
         }
-        let due = todayRows(from: snapshot, selecting: ids, limit: limit).filter(\.isDueToday)
+        let due = todayRows(from: snapshot, selecting: ids, limit: outstandingOnly ? .max : limit)
+            .filter(\.isDueToday)
         // `isDone`, not `status == .complete`: for a negative habit that
         // is a slip, and the whole-day tally above was built by the
         // same rule.

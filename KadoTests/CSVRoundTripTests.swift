@@ -36,10 +36,11 @@ struct CSVRoundTripTests {
             type: .timer(targetSeconds: 600),
             createdAt: Date(timeIntervalSince1970: 1_700_000_000),
             color: HabitColor.blue,
-            icon: "leaf",
+            icon: "🧘🏽‍♀️",
             remindersEnabled: true,
             reminderHour: 7,
-            reminderMinute: 30
+            reminderMinute: 30,
+            habitDescription: "Context, \"quoted\"\nÀ faire après le café ☕"
         )
         let counter = HabitRecord(
             name: "Water",
@@ -82,7 +83,8 @@ struct CSVRoundTripTests {
             type: .binary,
             createdAt: Date(timeIntervalSince1970: 1_700_400_000),
             color: HabitColor.orange,
-            icon: "star"
+            icon: "star",
+            habitDescription: "No completions yet"
         )
 
         for record in [timer, counter, binary, negative, archived, untouched] {

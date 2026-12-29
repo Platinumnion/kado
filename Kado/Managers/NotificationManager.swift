@@ -13,7 +13,7 @@ import KadoCore
 ///   delegate on `UNUserNotificationCenter.current()`.
 /// - When the user taps **Complete**, the manager reaches the live
 ///   SwiftData container via `ActiveContainer.shared.get()` — the
-///   same path `CompleteHabitIntent` uses — and toggles today via
+///   same path `CompleteHabitIntent` uses — and completes today via
 ///   `CompletionToggler`.
 /// - After any mutation, it rebuilds the widget snapshot and asks
 ///   the scheduler to `rescheduleAll` so the now-completed day's
@@ -107,10 +107,26 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping @Sendable (UNNotificationPresentationOptions) -> Void
     ) {
-        // Show the banner even while the app is foregrounded —
-        // otherwise the user dismisses it without seeing why their
-        // own reminder fired.
-        completionHandler([.banner, .sound])
+        // iOS handles local reminders itself when the app is suspended.
+        // While foregrounded, recheck a potentially stale request against
+        // the live store before showing the banner.
+        guard notification.request.identifier.hasPrefix(DefaultNotificationScheduler.identifierPrefix),
+              let habitID = (notification.request.content.userInfo["habitID"] as? String)
+                .flatMap(UUID.init(uuidString:))
+        else {
+            completionHandler([.banner, .sound])
+            return
+        }
+        let scheduledComponents = (notification.request.trigger as? UNCalendarNotificationTrigger)?.dateComponents
+        let deliveredAt = notification.date
+        Task { @MainActor in
+            let calendar = WeekStartDefaults.calendar()
+            let fireDate = scheduledComponents.flatMap { calendar.date(from: $0) } ?? deliveredAt
+            let shouldPresent = self.shouldPresentReminder(
+                habitID: habitID, fireDate: fireDate, calendar: calendar
+            )
+            completionHandler(shouldPresent ? [.banner, .sound] : [])
+        }
     }
 
     nonisolated func userNotificationCenter(
@@ -138,6 +154,22 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
+    private func shouldPresentReminder(habitID: UUID, fireDate: Date, calendar: Calendar) -> Bool {
+        // A fetch failure is not proof of completion; keep the banner.
+        guard let container = try? ActiveContainer.shared.get(),
+              let records = try? container.mainContext.fetch(FetchDescriptor<HabitRecord>())
+        else { return true }
+        guard let record = records.first(where: { $0.id == habitID }) else { return false }
+        let habit = record.snapshot
+        let completions = record.completions?.compactMap(\.snapshot) ?? []
+        return DefaultFrequencyEvaluator(calendar: calendar).isOutstanding(
+            habit: habit, on: fireDate, completions: completions
+        ) && ReminderOccurrencePolicy.needsAttention(
+            habit: habit, completions: completions,
+            fireDate: fireDate, boundary: DayStartDefaults.boundary(calendar: calendar)
+        )
+    }
+
     // MARK: - Complete handling
 
     private func handleComplete(habitID: UUID) async {
@@ -147,11 +179,12 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         guard record.archivedAt == nil else { return }
         // Reuse the intent's pure core so binary/negative vs
         // counter/timer semantics stay in lockstep. Counter/timer
-        // habits can't be meaningfully toggled from a banner — the
+        // habits need numeric input, which the banner can't supply — the
         // user still gets to tap the banner to open the app.
         // The reminder fires on wall-clock time, but the tick it
         // applies lands on the logical day — so a 1am banner completes
-        // the day Today is still showing.
+        // the day Today is still showing. A stale/repeated Complete
+        // action must not undo today's completion.
         _ = try? CompleteHabitIntent.apply(
             habitID: habitID,
             in: context,

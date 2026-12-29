@@ -12,6 +12,7 @@ import KadoCore
 /// `RoundedRectangle` instead made it visibly narrower and squarer —
 /// `KadoRadius.card` is 10pt against the list's ~30pt.
 struct TodayNoticeCard: View {
+    @Environment(\.appAppearance) private var appAppearance
     let systemImage: String
     let message: LocalizedStringKey
     let primaryTitle: LocalizedStringKey
@@ -24,7 +25,7 @@ struct TodayNoticeCard: View {
         HStack(alignment: .top, spacing: KadoSpace.s3) {
             Image(systemName: systemImage)
                 .font(.subheadline)
-                .foregroundStyle(Color.kadoAccent)
+                .foregroundStyle(appAppearance.accent)
                 // The glyph repeats what the copy already says; leaving
                 // it in the VoiceOver order would only add noise.
                 .accessibilityHidden(true)
@@ -32,7 +33,7 @@ struct TodayNoticeCard: View {
             VStack(alignment: .leading, spacing: KadoSpace.s3) {
                 Text(message)
                     .font(.footnote)
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .foregroundStyle(appAppearance.foregroundSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 
                 actions
@@ -52,7 +53,7 @@ struct TodayNoticeCard: View {
             Button(action: onPrimary) {
                 Text(primaryTitle)
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color.kadoAccent)
+                    .foregroundStyle(appAppearance.accent)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier(primaryIdentifier)
@@ -60,7 +61,7 @@ struct TodayNoticeCard: View {
             Button(action: onHide) {
                 Text("Not now")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .foregroundStyle(appAppearance.foregroundSecondary)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier(hideIdentifier)
@@ -73,8 +74,8 @@ extension View {
     /// `List`: the accent tint and the list's own corners from the row
     /// background, no separator, and zero insets because the card
     /// brings its own padding.
-    func todayNoticeCardRow() -> some View {
-        listRowBackground(Color.kadoAccentTint)
+    func todayNoticeCardRow(appearance: AppAppearance = .kado) -> some View {
+        listRowBackground(appearance.accentTint)
             .listRowSeparator(.hidden)
             .listRowInsets(EdgeInsets())
     }

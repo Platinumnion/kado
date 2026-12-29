@@ -36,9 +36,12 @@ public struct WidgetPalette {
     /// `HabitThemeDefaults`.
     public let theme: HabitTheme
 
-    public init(renderingMode: WidgetRenderingMode, theme: HabitTheme) {
+    public let appearance: AppAppearance
+
+    public init(renderingMode: WidgetRenderingMode, theme: HabitTheme, appearance: AppAppearance = .kado) {
         self.renderingMode = renderingMode
         self.theme = theme
+        self.appearance = appearance
     }
 
     /// `true` when the system, not Kadō, chooses the colours.
@@ -50,7 +53,7 @@ public struct WidgetPalette {
     /// first. Pair with `.widgetAccentable()` so the system puts it in
     /// the prominent group rather than the dimmed one.
     public var foreground: Color {
-        isTinted ? .primary : .kadoForeground
+        isTinted ? .primary : appearance.foreground
     }
 
     /// Supporting text: the "3 / 8 done" counter, weekday letters,
@@ -65,7 +68,7 @@ public struct WidgetPalette {
     /// the weekly widget's weekday stripe, where today's letter is
     /// told apart from the other six by alpha alone.
     public var foregroundSecondary: Color {
-        isTinted ? .primary.opacity(0.75) : .kadoForegroundSecondary
+        isTinted ? .primary.opacity(0.75) : appearance.foregroundSecondary
     }
 
     /// The streak flame in the weekly widget's per-row metrics.
@@ -77,7 +80,7 @@ public struct WidgetPalette {
     /// arrives the same colour), so it collapses onto the secondary
     /// text it sits beside and keeps the row to one weight.
     public var streakAccent: Color {
-        isTinted ? foregroundSecondary : HabitColor.orange.color(in: theme)
+        isTinted ? foregroundSecondary : HabitColor.orange.accent(in: theme)
     }
 
     // MARK: - Fills
@@ -86,7 +89,7 @@ public struct WidgetPalette {
     /// medium widgets. Opaque paper in full colour; a wash under the
     /// tint that still reads as a pill behind its label.
     public var restingFill: Color {
-        isTinted ? .primary.opacity(0.14) : .kadoHairline
+        isTinted ? .primary.opacity(0.14) : appearance.hairline
     }
 
     /// The fill for a day the habit was never due, in the weekly
@@ -99,7 +102,7 @@ public struct WidgetPalette {
     /// missed — the tint having erased the hue that told them apart in
     /// full colour.
     public var notDueFill: Color {
-        isTinted ? .primary.opacity(0.08) : .kadoHairline
+        isTinted ? .primary.opacity(0.08) : appearance.hairline
     }
 
     /// The 1pt ring around a never-due day, one paper step darker than
@@ -108,7 +111,7 @@ public struct WidgetPalette {
     /// floor in full colour. Under the tint it stays under that floor
     /// too, so a ringed empty tile never outweighs a missed one.
     public var notDueRing: Color {
-        isTinted ? .primary.opacity(0.14) : .kadoDivider
+        isTinted ? .primary.opacity(0.14) : appearance.divider
     }
 
     /// Fill for a habit row, given its status for today.
@@ -147,7 +150,12 @@ public struct WidgetPalette {
     /// 3:1 on the lifted dark-mode bases.
     public func glyphColor(_ color: HabitColor, status: WidgetStatus) -> Color {
         guard isTinted else {
-            return status == .complete ? color.onFill(in: theme) : color.color(in: theme)
+            if status == .complete { return color.onFill(in: theme) }
+            // Pastel's light bases need the hue-matched accent on
+            // resting paper. On a partial fill the ink itself can be
+            // too close to the pale hue, especially in dark mode.
+            if theme == .pastel && status == .partial { return .kadoForeground }
+            return color.accent(in: theme)
         }
         return .primary
     }
@@ -163,7 +171,7 @@ public struct WidgetPalette {
     /// `habitFill` staying translucent underneath.
     public func labelColor(_ color: HabitColor, status: WidgetStatus) -> Color {
         guard isTinted else {
-            return status == .complete ? color.onFill(in: theme) : .kadoForeground
+            return status == .complete ? color.onFill(in: theme) : appearance.foreground
         }
         return .primary
     }

@@ -1,0 +1,8 @@
+# Implementation and verification plan
+
+- Add tests for filter-before-limit, picked order, duplicate/stale/not-due IDs, completion semantics, full selected denominator, completed pick vs no due pick, next logical-day snapshot, and default behavior.
+- Add a default-off `Outstanding only` setting to the existing small and medium Today widget configuration. Keep weekly configuration and summaries unchanged; never apply filtering to historical matrix rows.
+- Filter all chosen, due-or-logged rows before taking the existing family capacity; use all selected due rows for the outstanding-mode progress summary. Scope the completed-pick empty state so it does not assert that every habit in the app is done.
+- Update both localized catalogs and the Today widget gallery copy to state visible capacity, not a selection cap. French copy is provisional and requires native review.
+- Keep the existing view grid and colors, add preview fixtures with overflow and a completed pick, and a focused SpringBoard test based on authored seed data.
+- Run unit coverage, localization and deployment checks, check compiled AppIntents metadata, and run a real Home Screen test. On iOS 18 and 27.x where available, verify existing configured picks survive upgrade, the toggle defaults off, the checklist remains a checklist, weekly does not expose the toggle, partial counter/timer remains, and logging/refilling works after snapshot reload. Confirm day rollover, all-done and stale/no-due pick states, and full-color/Clear/Tinted render on both Today sizes. Existing simulator signing caveat applies; test a signed build if the pick fails to decode. See `docs/plans/2026-09/widget-habit-selection/research.md`.

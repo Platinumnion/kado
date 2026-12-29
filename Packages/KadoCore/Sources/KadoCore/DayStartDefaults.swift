@@ -34,7 +34,7 @@ nonisolated public enum DayStartDefaults {
     /// extension. Returns `.standard` when the App Group suite can't
     /// be opened so the app still launches.
     nonisolated(unsafe) public static let sharedDefaults: UserDefaults = {
-        UserDefaults(suiteName: SharedStore.appGroupID) ?? .standard
+        SharedStore.sharedDefaults()
     }()
 
     /// Reads the stored hour, clamped into ``allowedHours``. An unset

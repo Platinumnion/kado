@@ -21,7 +21,7 @@ public struct LockCircularView: View {
 
     private func filled(row: WidgetTodayRow) -> some View {
         Gauge(value: row.progress) {
-            Image(systemName: row.habit.icon)
+            HabitIconView(row.habit.icon)
         } currentValueLabel: {
             currentLabel(for: row)
         }

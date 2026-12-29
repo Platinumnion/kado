@@ -69,6 +69,7 @@ struct DayCompletionCelebrationModifier: ViewModifier {
 /// The confetti canvas, edge to edge, with the caption pinned under
 /// the top safe area. Neither takes touches.
 private struct CelebrationOverlay: View {
+    @Environment(\.appAppearance) private var appAppearance
     let startedAt: Date
     let reduceMotion: Bool
 
@@ -97,11 +98,11 @@ private struct CelebrationOverlay: View {
     private var caption: some View {
         Label("All done for today", systemImage: "checkmark.seal.fill")
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(Color.kadoForeground)
+            .foregroundStyle(appAppearance.foreground)
             .padding(.vertical, KadoSpace.s2)
             .padding(.horizontal, KadoSpace.s4)
-            .background(Color.kadoAccentTint, in: Capsule())
-            .overlay(Capsule().strokeBorder(Color.kadoHairline))
+            .background(appAppearance.accentTint, in: Capsule())
+            .overlay(Capsule().strokeBorder(appAppearance.hairline))
             // One element, so the identifier lands on a leaf and
             // VoiceOver reads icon and text as a single phrase.
             .accessibilityElement(children: .combine)

@@ -23,6 +23,7 @@ import KadoCore
 /// second query, is the shape that left the detail screen stale
 /// (issues #80, #124).
 struct CompletionHistoryList: View {
+    @Environment(\.appAppearance) private var appAppearance
     let habitType: HabitType
     let completions: [Completion]
     /// `nil` renders the list read-only.
@@ -44,12 +45,12 @@ struct CompletionHistoryList: View {
             if sortedCompletions.isEmpty {
                 Text("No history yet.")
                     .font(.subheadline)
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .foregroundStyle(appAppearance.foregroundSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding()
                     .background(
                         RoundedRectangle(cornerRadius: KadoRadius.card)
-                            .fill(Color.kadoBackgroundSecondary)
+                            .fill(appAppearance.backgroundSecondary)
                     )
             } else {
                 LazyVStack(spacing: 0) {
@@ -62,7 +63,7 @@ struct CompletionHistoryList: View {
                 }
                 .background(
                     RoundedRectangle(cornerRadius: KadoRadius.card)
-                        .fill(Color.kadoBackgroundSecondary)
+                        .fill(appAppearance.backgroundSecondary)
                 )
                 if onDelete != nil {
                     // Same job as the Today list's footer: the one
@@ -115,11 +116,11 @@ struct CompletionHistoryList: View {
                     .foregroundStyle(.primary)
                 Text(absoluteDate(for: completion.date))
                     .font(.caption)
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .foregroundStyle(appAppearance.foregroundSecondary)
                 if let note = completion.note, !note.isEmpty {
                     Label(note, systemImage: "note.text")
                         .font(.caption)
-                        .foregroundStyle(Color.kadoForegroundSecondary)
+                        .foregroundStyle(appAppearance.foregroundSecondary)
                         .lineLimit(2)
                         .padding(.top, 2)
                         .accessibilityLabel(String(localized: "Note: \(note)"))
@@ -129,7 +130,7 @@ struct CompletionHistoryList: View {
             if completion.value > 0 {
                 Text(valueLabel(for: completion))
                     .font(.callout.monospacedDigit())
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .foregroundStyle(appAppearance.foregroundSecondary)
             }
         }
         .padding(.horizontal, 16)

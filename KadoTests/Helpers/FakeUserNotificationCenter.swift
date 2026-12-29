@@ -13,6 +13,9 @@ import KadoCore
 /// are disallowed from async contexts under Swift 6 mode.
 final class FakeUserNotificationCenter: UserNotificationCenterProtocol, @unchecked Sendable {
     private(set) var pending: [UNNotificationRequest] = []
+    private(set) var removalRequests: [[String]] = []
+    private(set) var addedIdentifiers: [String] = []
+    var onPendingRead: (@Sendable () -> Void)?
     private(set) var registeredCategories: Set<UNNotificationCategory> = []
     private(set) var authorizationRequests: [UNAuthorizationOptions] = []
 
@@ -21,17 +24,20 @@ final class FakeUserNotificationCenter: UserNotificationCenterProtocol, @uncheck
     var stubbedStatusAfterRequest: UNAuthorizationStatus = .authorized
 
     func add(_ request: UNNotificationRequest) async throws {
+        addedIdentifiers.append(request.identifier)
         pending.removeAll { $0.identifier == request.identifier }
         pending.append(request)
     }
 
     func removePendingNotificationRequests(withIdentifiers identifiers: [String]) async {
+        removalRequests.append(identifiers)
         let drop = Set(identifiers)
         pending.removeAll { drop.contains($0.identifier) }
     }
 
     func pendingNotificationRequests() async -> [UNNotificationRequest] {
-        pending
+        onPendingRead?()
+        return pending
     }
 
     func setNotificationCategories(_ categories: Set<UNNotificationCategory>) async {

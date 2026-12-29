@@ -26,6 +26,7 @@ import KadoCore
 /// hue at an opacity, so the row matches the handoff's tint table and
 /// mixes in Oklab rather than sRGB.
 struct HabitRowView: View {
+    @Environment(\.appAppearance) private var appAppearance
     @Environment(\.habitTheme) private var habitTheme
     let habit: Habit
     let state: HabitRowState
@@ -45,6 +46,7 @@ struct HabitRowView: View {
     var onOpenDetail: (() -> Void)? = nil
     var onEdit: (() -> Void)? = nil
     var onArchive: (() -> Void)? = nil
+    var onDelete: (() -> Void)? = nil
     var onManagePause: (() -> Void)? = nil
     var isPaused = false
     var hasUpcomingPause = false
@@ -64,7 +66,7 @@ struct HabitRowView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(habit.name)
                     .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(Color.kadoForeground)
+                    .foregroundStyle(appAppearance.foreground)
                     .lineLimit(1)
                     .truncationMode(.tail)
                 metricsLine
@@ -73,7 +75,7 @@ struct HabitRowView: View {
             if isPaused {
                 Label("Paused", systemImage: "pause.fill")
                     .font(.caption)
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .foregroundStyle(appAppearance.foregroundSecondary)
             } else {
                 trailingControl
             }
@@ -128,6 +130,9 @@ struct HabitRowView: View {
         if let onArchive {
             Button(String(localized: "Archive"), action: onArchive)
         }
+        if let onDelete {
+            Button(String(localized: "Delete"), role: .destructive, action: onDelete)
+        }
     }
 
     @ViewBuilder
@@ -159,6 +164,12 @@ struct HabitRowView: View {
             }
             .accessibilityIdentifier(AccessibilityID.Today.archiveButton)
         }
+        if let onDelete {
+            Button(role: .destructive, action: onDelete) {
+                Label("Delete", systemImage: "trash")
+            }
+            .accessibilityIdentifier(AccessibilityID.Today.deleteButton)
+        }
     }
 
     // MARK: - Leading badge
@@ -174,12 +185,12 @@ struct HabitRowView: View {
                 Circle()
                     .trim(from: 0, to: state.progress)
                     .stroke(
-                        habit.color.color(in: habitTheme),
+                        habit.color.accent(in: habitTheme),
                         style: StrokeStyle(lineWidth: 2, lineCap: .round)
                     )
                     .rotationEffect(.degrees(-90))
             }
-            Image(systemName: habit.icon)
+            HabitIconView(habit.icon)
                 .font(.callout.weight(.semibold))
                 .foregroundStyle(isComplete ? habit.color.onFill(in: habitTheme) : habit.color.onTint(in: habitTheme))
         }
@@ -335,8 +346,8 @@ struct HabitRowView: View {
             Image(systemName: "minus")
                 .font(.callout.weight(.semibold))
                 .frame(width: 28, height: 28)
-                .background(Circle().fill(Color.kadoPaper200))
-                .foregroundStyle(canDecrement ? Color.kadoForeground : Color.kadoForegroundSecondary)
+                .background(Circle().fill(appAppearance.hairline))
+                .foregroundStyle(canDecrement ? appAppearance.foreground : appAppearance.foregroundSecondary)
         }
         .buttonStyle(.borderless)
         .disabled(!canDecrement)
@@ -369,7 +380,7 @@ struct HabitRowView: View {
     private func countLabel(_ text: Text) -> some View {
         text
             .font(.callout.weight(.semibold).monospacedDigit())
-            .foregroundStyle(isComplete ? habit.color.color(in: habitTheme) : Color.kadoForeground)
+            .foregroundStyle(isComplete ? habit.color.accent(in: habitTheme) : appAppearance.foreground)
             // A count is one short token; it must never split into
             // `35 / m` across lines at large Dynamic Type.
             .fixedSize(horizontal: true, vertical: false)
@@ -403,6 +414,11 @@ struct HabitRowView: View {
     // MARK: - Accessibility
 
     private var accessibilityLabelText: String {
+        guard HabitIcon.usesText(habit.icon) else { return habitLabel }
+        return String(localized: "\(habitLabel), \(habit.icon)")
+    }
+
+    private var habitLabel: String {
         if isPaused { return habit.name }
         switch habit.type {
         case .binary, .negative:

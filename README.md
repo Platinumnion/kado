@@ -102,12 +102,13 @@ algorithm to native iOS — MIT, free, no account, no subscription.
   region's first day of the week, or the one you pick in Settings.
 - **Archived habits** — Settings lists them; unarchive one with its
   history intact, or delete it for good.
-- **Widgets** — Home Screen (small / medium / large), each showing
-  the habits you pick in Edit Widget (up to 5 or 8, in your order), and
-  Lock Screen (rectangular / circular / inline, plus a Daily Progress
-  ring). Quick-complete via `AppIntent`; widgets roll over to the new
-  day on their own and stay legible under the Clear and Tinted Home
-  Screen appearances.
+- **Widgets** — Home Screen (small / medium / large), with habits
+  picked in Edit Widget (up to 5 or 8, in your order), plus a small
+  Today at a glance tile that automatically summarises the entire day.
+  Lock Screen widgets include rectangular, circular and inline views
+  and a Daily Progress ring. Quick-complete via `AppIntent` on the
+  interactive tiles; widgets roll over to the new day on their own
+  and stay legible under the Clear and Tinted Home Screen appearances.
 - **Siri and Shortcuts** — complete a habit, log a value, or ask for a
   score and streak, hands-free. Also available as Home Screen actions
   and Shortcuts automations.
@@ -120,8 +121,8 @@ algorithm to native iOS — MIT, free, no account, no subscription.
   both formats, round-trip tested. Open a CSV backup in Numbers or
   Excel, edit it, bring it back in.
 - **Appearance** — choose the colours your habits wear: Kadō or
-  Classic for free, and four more palettes (Muted, Vivid, Autumn,
-  Monochrome sage) plus seven alternate app icons with the Supporter
+  Classic for free, and five more palettes (Muted, Vivid, Autumn,
+  Monochrome sage, Pastel) plus seven alternate app icons with the Supporter
   pack. Widgets follow the palette.
 - **Supporter pack and Tip Jar** — a one-time, Family Sharing-enabled
   purchase that unlocks the extra palettes and icons, and a Tip Jar

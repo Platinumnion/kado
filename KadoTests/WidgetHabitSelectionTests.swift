@@ -329,6 +329,143 @@ struct WidgetHabitSelectionTests {
         #expect(decoded.habit.name == "A")
     }
 
+    // MARK: - Outstanding-only mode
+
+    @Test("Outstanding mode filters before capacity and keeps source order")
+    func outstandingRowsFillFreedSlots() {
+        let (snap, habits) = fixture()
+        let rows = habits.enumerated().map { index, habit in
+            index < 2
+                ? WidgetTodayRow(habit: habit, status: .complete, progress: 1,
+                                 valueToday: 1, streak: 1, scorePercent: 100)
+                : todayRow(habit)
+        }
+        let mixed = WidgetSnapshot(
+            generatedAt: .now, habits: habits, today: rows,
+            totalDueToday: 5, completedToday: 2, matrix: snap.matrix, matrixDays: []
+        )
+        #expect(WidgetHabitSelection.todayRows(from: mixed, selecting: [], limit: 2)
+            .map(\.habit.name) == ["A", "B"])
+        #expect(WidgetHabitSelection.todayRows(from: mixed, selecting: [], limit: 2, outstandingOnly: true)
+            .map(\.habit.name) == ["C", "D"])
+        #expect(WidgetHabitSelection.todayRows(from: mixed, selecting: [], limit: 0, outstandingOnly: true).isEmpty)
+        #expect(WidgetHabitSelection.todayRows(from: mixed, selecting: [], limit: -1, outstandingOnly: true).isEmpty)
+    }
+
+    @Test("Outstanding mode keeps the pick order and excludes finished, stale, and not-due picks")
+    func outstandingRowsRespectSelection() {
+        let (snap, habits) = fixture()
+        let done = WidgetTodayRow(habit: habits[0], status: .complete, progress: 1,
+                                  valueToday: 1, streak: 1, scorePercent: 100)
+        let mixed = WidgetSnapshot(
+            generatedAt: .now, habits: habits,
+            today: [done] + [habits[1], habits[2], habits[3]].map(todayRow),
+            totalDueToday: 4, completedToday: 1, matrix: snap.matrix, matrixDays: []
+        )
+        let ids = [habits[4].id, UUID(), habits[0].id, habits[3].id, habits[3].id, habits[1].id]
+        let entry = SelectedSnapshotEntry(date: .now, snapshot: mixed, habitIDs: ids, outstandingOnly: true)
+        #expect(entry.todayRows(limit: 2).map(\.habit.name) == ["D", "B"])
+        #expect(!entry.isFilteredOut(limit: 2))
+        #expect(entry.matrixRows(limit: 2).map(\.habit.name) == ["E", "A"], "weekly matrix must not be filtered")
+        #expect(entry.progress(limit: 2).completed == 1)
+        #expect(entry.progress(limit: 2).total == 3, "include all due picks, even hidden completed rows")
+    }
+
+    @Test("Outstanding mode follows binary, counter, timer and negative completion semantics")
+    func outstandingRowsUseIsDone() {
+        let cases: [(String, WidgetHabitTypeKind, WidgetStatus, Double)] = [
+            ("Binary done", .binary, .complete, 1),
+            ("Binary open", .binary, .none, 0),
+            ("Counter partial", .counter, .partial, 0.5),
+            ("Counter done", .counter, .complete, 1),
+            ("Timer partial", .timer, .partial, 0.5),
+            ("Timer done", .timer, .complete, 1),
+            ("Negative clean", .negative, .none, 0),
+            ("Negative slip", .negative, .complete, 1),
+        ]
+        let rows = cases.map { name, kind, status, progress in
+            WidgetTodayRow(
+                habit: WidgetHabit(id: UUID(), name: name, color: .blue, icon: "circle",
+                                   typeKind: kind, target: nil),
+                status: status, progress: progress, valueToday: nil, streak: 0, scorePercent: 0
+            )
+        }
+        let snap = WidgetSnapshot(
+            generatedAt: .now, habits: rows.map(\.habit), today: rows,
+            totalDueToday: rows.count, completedToday: 4, matrix: [], matrixDays: []
+        )
+        let entry = SelectedSnapshotEntry(date: .now, snapshot: snap, habitIDs: [], outstandingOnly: true)
+        #expect(entry.todayRows(limit: 8).map(\.habit.name) ==
+                ["Binary open", "Counter partial", "Timer partial", "Negative slip"])
+        #expect(entry.progress(limit: 2).completed == 4)
+        #expect(entry.progress(limit: 2).total == 8)
+    }
+
+    @Test("Outstanding-only empty states distinguish no due picks from completed picks")
+    func outstandingEmptyStates() {
+        let (snap, habits) = fixture()
+        let done = WidgetTodayRow(habit: habits[0], status: .complete, progress: 1,
+                                  valueToday: 1, streak: 1, scorePercent: 100)
+        let mixed = WidgetSnapshot(
+            generatedAt: .now, habits: habits, today: [done, todayRow(habits[1])],
+            totalDueToday: 2, completedToday: 1, matrix: snap.matrix, matrixDays: []
+        )
+        let completePick = SelectedSnapshotEntry(date: .now, snapshot: mixed,
+                                                habitIDs: [habits[0].id], outstandingOnly: true)
+        #expect(completePick.todayRows(limit: 5).isEmpty)
+        #expect(completePick.allPickedHabitsDone(limit: 5))
+        #expect(!completePick.isFilteredOut(limit: 5))
+        #expect(!completePick.hasNothingDue(limit: 5))
+        let noDuePick = SelectedSnapshotEntry(date: .now, snapshot: mixed,
+                                             habitIDs: [habits[2].id, UUID()], outstandingOnly: true)
+        #expect(noDuePick.todayRows(limit: 5).isEmpty)
+        #expect(noDuePick.isFilteredOut(limit: 5))
+        #expect(!noDuePick.allPickedHabitsDone(limit: 5))
+        #expect(noDuePick.hasNothingDue(limit: 5))
+        let allDone = WidgetSnapshot(
+            generatedAt: .now, habits: [done.habit], today: [done],
+            totalDueToday: 1, completedToday: 1, matrix: [], matrixDays: []
+        )
+        let noPick = SelectedSnapshotEntry(date: .now, snapshot: allDone, habitIDs: [], outstandingOnly: true)
+        #expect(noPick.todayRows(limit: 5).isEmpty)
+        #expect(!noPick.isFilteredOut(limit: 5))
+        #expect(!noPick.allPickedHabitsDone(limit: 5))
+        #expect(noPick.progress(limit: 5).completed == 1)
+    }
+
+    @Test("A new logical day fills the tile again from that day's snapshot")
+    func outstandingModeResetsWithNextSnapshot() {
+        let (tomorrow, habits) = fixture()
+        let completedRows = habits.map {
+            WidgetTodayRow(habit: $0, status: .complete, progress: 1,
+                           valueToday: 1, streak: 1, scorePercent: 100)
+        }
+        let priorDay = Calendar.current.date(byAdding: .day, value: -1, to: tomorrow.logicalDay)!
+        let completedDay = WidgetSnapshot(
+            generatedAt: .now, habits: habits, today: completedRows,
+            totalDueToday: habits.count, completedToday: habits.count,
+            matrix: [], matrixDays: [], logicalDay: priorDay
+        )
+        let ids = [habits[1].id, habits[0].id]
+        let first = SelectedSnapshotEntry(date: completedDay.logicalDay, snapshot: completedDay,
+                                          habitIDs: ids, outstandingOnly: true)
+        let next = SelectedSnapshotEntry(date: tomorrow.logicalDay, snapshot: tomorrow,
+                                         habitIDs: ids, outstandingOnly: true)
+        #expect(first.todayRows(limit: 5).isEmpty)
+        #expect(next.todayRows(limit: 5).map(\.habit.name) == ["B", "A"])
+        #expect(next.progress(limit: 5).completed == 0)
+    }
+
+    @Test("Existing widget configuration defaults to all selected habits")
+    func outstandingModeIsOffByDefault() {
+        let (snap, _) = fixture()
+        let entry = SelectedSnapshotEntry(date: .now, snapshot: snap, habitIDs: [])
+        #expect(!entry.outstandingOnly)
+        #expect(!SelectHabitsIntent().outstandingOnly)
+        #expect(!SelectHabitsIntent(habits: nil).outstandingOnly)
+        #expect(SelectHabitsIntent(habits: nil, outstandingOnly: true).outstandingOnly)
+    }
+
     // MARK: - Resolving a stored pick
 
     /// `HabitEntityQuery.entities(for:)` is how AppIntents rebuilds a

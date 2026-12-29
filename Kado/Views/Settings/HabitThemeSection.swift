@@ -32,6 +32,7 @@ struct HabitThemeSection: View {
 /// The section itself, over a plain binding so previews can drive it
 /// without touching the shared `UserDefaults` suite.
 private struct HabitThemePicker: View {
+    @Environment(\.appAppearance) private var appAppearance
     @Binding var theme: HabitTheme
     let isSupporter: Bool
     let onLockedPick: () -> Void
@@ -77,7 +78,7 @@ private struct HabitThemePicker: View {
             }
         } header: {
             Text("Habit colours")
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
         } footer: {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Recolours every habit, here and in widgets. Each habit keeps its colour; the theme decides how it looks.")
@@ -85,10 +86,10 @@ private struct HabitThemePicker: View {
                     Text("Themes with a lock come with the Supporter pack.")
                 }
             }
-            .foregroundStyle(Color.kadoForegroundSecondary)
+            .foregroundStyle(appAppearance.foregroundSecondary)
             .fixedSize(horizontal: false, vertical: true)
         }
-        .listRowBackground(Color.kadoBackgroundSecondary)
+        .listRowBackground(appAppearance.backgroundSecondary)
     }
 }
 
@@ -97,6 +98,7 @@ private struct HabitThemePicker: View {
 /// its slots — that's what someone deciding on the pack wants to see —
 /// with a lock where the checkmark would go.
 private struct HabitThemeRow: View {
+    @Environment(\.appAppearance) private var appAppearance
     let theme: HabitTheme
     let isSelected: Bool
     let isLocked: Bool
@@ -105,7 +107,7 @@ private struct HabitThemeRow: View {
         HStack {
             VStack(alignment: .leading, spacing: 8) {
                 Text(theme.name)
-                    .foregroundStyle(Color.kadoForeground)
+                    .foregroundStyle(appAppearance.foreground)
                 HStack(spacing: 6) {
                     ForEach(HabitColor.allCases, id: \.self) { color in
                         Circle()
@@ -120,10 +122,10 @@ private struct HabitThemeRow: View {
             if isSelected {
                 Image(systemName: "checkmark")
                     .fontWeight(.semibold)
-                    .foregroundStyle(Color.kadoAccent)
+                    .foregroundStyle(appAppearance.accent)
             } else if isLocked {
                 Image(systemName: "lock.fill")
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .foregroundStyle(appAppearance.foregroundSecondary)
             }
         }
         .padding(.vertical, 2)
@@ -142,6 +144,7 @@ extension HabitTheme {
         case .vivid: "Vivid"
         case .autumn: "Autumn"
         case .monochromeSage: "Monochrome sage"
+        case .pastel: "Pastel"
         }
     }
 }

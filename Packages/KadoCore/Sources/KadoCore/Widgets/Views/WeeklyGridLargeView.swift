@@ -15,6 +15,7 @@ public struct WeeklyGridLargeView: View {
 
     @Environment(\.widgetRenderingMode) private var renderingMode
     @Environment(\.habitTheme) private var habitTheme
+    @Environment(\.appAppearance) private var appAppearance
 
     private static let cellSpacing: CGFloat = 4
 
@@ -27,7 +28,7 @@ public struct WeeklyGridLargeView: View {
     }
 
     private var palette: WidgetPalette {
-        WidgetPalette(renderingMode: renderingMode, theme: habitTheme)
+        WidgetPalette(renderingMode: renderingMode, theme: habitTheme, appearance: appAppearance)
     }
 
     public var body: some View {
@@ -99,9 +100,9 @@ public struct WeeklyGridLargeView: View {
                 // already dimmed by the system, which is the whole of
                 // the hierarchy they need.
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Image(systemName: isPaused ? "pause.fill" : row.habit.icon)
+                    HabitIconView(isPaused ? "pause.fill" : row.habit.icon)
                         .font(.caption)
-                        .foregroundStyle(row.habit.color.color(in: habitTheme))
+                        .foregroundStyle(row.habit.color.accent(in: habitTheme))
                         .frame(width: 16, alignment: .center)
                     Text(row.habit.name)
                         .font(.caption.weight(.medium))
@@ -193,9 +194,10 @@ struct WidgetMatrixCell: View {
 
     @Environment(\.widgetRenderingMode) private var renderingMode
     @Environment(\.habitTheme) private var habitTheme
+    @Environment(\.appAppearance) private var appAppearance
 
     private var palette: WidgetPalette {
-        WidgetPalette(renderingMode: renderingMode, theme: habitTheme)
+        WidgetPalette(renderingMode: renderingMode, theme: habitTheme, appearance: appAppearance)
     }
 
     var body: some View {

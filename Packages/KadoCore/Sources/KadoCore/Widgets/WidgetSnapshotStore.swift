@@ -6,8 +6,15 @@ public enum WidgetSnapshotStore {
     /// Location of the on-disk snapshot file inside the App Group
     /// container. Nil when the entitlement isn't active.
     public static func url() -> URL? {
-        guard let base = SharedStore.appGroupContainerURL() else { return nil }
-        let dir = base.appendingPathComponent("Library/Application Support", isDirectory: true)
+        let dir: URL
+        if BuildFlavor.current == .personalLocal {
+            // Here the app is the only target; retain a private snapshot
+            // for in-app/Shortcuts readers without ever using App Groups.
+            dir = URL.applicationSupportDirectory
+        } else {
+            guard let base = SharedStore.appGroupContainerURL() else { return nil }
+            dir = base.appendingPathComponent("Library/Application Support", isDirectory: true)
+        }
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir.appendingPathComponent("widget-snapshot.json")
     }

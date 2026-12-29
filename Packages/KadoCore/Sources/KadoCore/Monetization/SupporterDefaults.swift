@@ -17,14 +17,15 @@ nonisolated public enum SupporterDefaults {
     public static let key = "kado.isSupporter"
 
     nonisolated(unsafe) public static let sharedDefaults: UserDefaults = {
-        UserDefaults(suiteName: SharedStore.appGroupID) ?? .standard
+        SharedStore.sharedDefaults()
     }()
 
     public static func isSupporter(in defaults: UserDefaults = sharedDefaults) -> Bool {
-        defaults.bool(forKey: key)
+        guard !BuildFlavor.current.isPersonalTeam else { return false }
+        return defaults.bool(forKey: key)
     }
 
     public static func setSupporter(_ isSupporter: Bool, in defaults: UserDefaults = sharedDefaults) {
-        defaults.set(isSupporter, forKey: key)
+        defaults.set(BuildFlavor.current.isPersonalTeam ? false : isSupporter, forKey: key)
     }
 }

@@ -23,6 +23,8 @@ public final class ActiveContainer {
 
     private init() {}
 
+    private enum QAContainerError: Error { case notReady }
+
     /// Called by the app side after constructing a container. Safe
     /// to call repeatedly; the most recent value wins.
     public func set(_ container: ModelContainer) {
@@ -33,6 +35,9 @@ public final class ActiveContainer {
     /// first access if the app hasn't primed the cache yet.
     public func get() throws -> ModelContainer {
         if let container { return container }
+        // QA intents must not open another container before the app
+        // selects its live (including dev-mode) store. Fail closed.
+        guard !BuildFlavor.current.isPersonalTeam else { throw QAContainerError.notReady }
         let built = try SharedStore.productionContainer()
         self.container = built
         return built

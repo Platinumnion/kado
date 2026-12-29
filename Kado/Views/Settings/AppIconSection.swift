@@ -75,6 +75,7 @@ struct AppIconSection: View {
 /// The section itself, over plain values so previews can drive it
 /// without touching `UserDefaults` or the Home Screen.
 private struct AppIconPicker: View {
+    @Environment(\.appAppearance) private var appAppearance
     let selection: AppIcon
     let isSupporter: Bool
     let isApplying: Bool
@@ -102,7 +103,7 @@ private struct AppIconPicker: View {
             }
         } header: {
             Text("App icon")
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
         } footer: {
             VStack(alignment: .leading, spacing: 4) {
                 Text("The icon on your Home Screen. Each one follows Light, Dark and Tinted.")
@@ -110,10 +111,10 @@ private struct AppIconPicker: View {
                     Text("Icons with a lock come with the Supporter pack.")
                 }
             }
-            .foregroundStyle(Color.kadoForegroundSecondary)
+            .foregroundStyle(appAppearance.foregroundSecondary)
             .fixedSize(horizontal: false, vertical: true)
         }
-        .listRowBackground(Color.kadoBackgroundSecondary)
+        .listRowBackground(appAppearance.backgroundSecondary)
     }
 }
 
@@ -122,6 +123,7 @@ private struct AppIconPicker: View {
 /// someone deciding on the pack wants to see — with a lock where the
 /// checkmark would go.
 private struct AppIconRow: View {
+    @Environment(\.appAppearance) private var appAppearance
     let icon: AppIcon
     let isSelected: Bool
     let isLocked: Bool
@@ -144,19 +146,19 @@ private struct AppIconRow: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: icon.displayName)
-                    .foregroundStyle(Color.kadoForeground)
+                    .foregroundStyle(appAppearance.foreground)
                 Text(icon.subtitle)
                     .font(.subheadline)
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .foregroundStyle(appAppearance.foregroundSecondary)
             }
             Spacer(minLength: 8)
             if isSelected {
                 Image(systemName: "checkmark")
                     .fontWeight(.semibold)
-                    .foregroundStyle(Color.kadoAccent)
+                    .foregroundStyle(appAppearance.accent)
             } else if isLocked {
                 Image(systemName: "lock.fill")
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .foregroundStyle(appAppearance.foregroundSecondary)
             }
         }
         .padding(.vertical, 2)

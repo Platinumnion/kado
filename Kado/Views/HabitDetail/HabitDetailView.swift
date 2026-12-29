@@ -4,11 +4,8 @@ import KadoCore
 
 /// Detail screen for a single habit. Shows score, streak, frequency,
 /// type, and a current-month completion grid. Toolbar actions open
-/// the edit sheet and present an archive confirmation dialog. Once
-/// the habit is archived the screen is read-only and the toolbar
-/// offers **Unarchive** and a confirmed **Delete** instead — the
-/// only place besides Settings › Archived habits that deletes, by
-/// design (issue #99).
+/// the edit sheet or offer Archive and a confirmed Delete. Archived
+/// habits stay read-only, with Unarchive and Delete in the toolbar.
 ///
 /// Renders from value-type snapshots and never stores a
 /// `HabitRecord`. `HabitDetailLoader` re-resolving the id on every
@@ -36,6 +33,7 @@ import KadoCore
 /// resolved from in the mutation, is `OverviewView`'s and `TodayView`'s
 /// shape and holds on both runtimes; don't add a query here.
 struct HabitDetailView: View {
+    @Environment(\.appAppearance) private var appAppearance
     let habit: Habit
     let completions: [Completion]
 
@@ -51,12 +49,13 @@ struct HabitDetailView: View {
     @Environment(\.dayBoundary) private var dayBoundary
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.habitTheme) private var habitTheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var showingEdit = false
     @State private var showingPause = false
     @State private var showingArchiveConfirmation = false
-    @State private var showingDeleteConfirmation = false
+    @State private var confirmingDeletion: HabitDeletionTarget?
     @State private var showingTimerSheet = false
     @State private var showingScoreInfo = false
     @State private var editingDay: Date? = nil
@@ -138,6 +137,17 @@ struct HabitDetailView: View {
                         .presentationCompactAdaptation(.popover)
                     }
                 )
+                if case .counter = habit.type {
+                    let month = displayedMonth ?? today
+                    CounterHistoryChart(
+                        series: CounterHistorySeries(
+                            habitID: habit.id, completions: completions,
+                            month: month, today: today, calendar: calendar
+                        ),
+                        month: month,
+                        habitColor: habit.color
+                    )
+                }
                 CompletionHistoryList(
                     habitType: habit.type,
                     completions: completions,
@@ -147,7 +157,7 @@ struct HabitDetailView: View {
             .padding()
         }
         .scrollContentBackground(.hidden)
-        .background(Color.kadoBackground.ignoresSafeArea())
+        .background(appAppearance.background.ignoresSafeArea())
         .quickLogFeedback(quickLog)
         .onAppear { if displayedMonth == nil { displayedMonth = today } }
         .navigationTitle("")
@@ -163,21 +173,12 @@ struct HabitDetailView: View {
                     }
                     .accessibilityIdentifier(AccessibilityID.HabitDetail.unarchiveButton)
                 }
-                ToolbarItem(placement: .secondaryAction) {
-                    Button(
-                        String(localized: "Delete"),
-                        systemImage: "trash",
-                        role: .destructive
-                    ) {
-                        showingDeleteConfirmation = true
-                    }
-                    .accessibilityIdentifier(AccessibilityID.HabitDetail.deleteButton)
-                }
             } else {
                 ToolbarItem(placement: .primaryAction) {
                     Button(String(localized: "Edit")) {
                         showingEdit = true
                     }
+                    .accessibilityIdentifier(AccessibilityID.HabitDetail.editButton)
                 }
                 ToolbarItem(placement: .secondaryAction) {
                     Button {
@@ -202,6 +203,12 @@ struct HabitDetailView: View {
                         showingArchiveConfirmation = true
                     }
                 }
+            }
+            ToolbarItem(placement: .secondaryAction) {
+                Button(String(localized: "Delete"), systemImage: "trash", role: .destructive) {
+                    confirmingDeletion = HabitDeletionTarget(id: habit.id, name: habit.name)
+                }
+                .accessibilityIdentifier(AccessibilityID.HabitDetail.deleteButton)
             }
         }
         .sheet(isPresented: $showingEdit) {
@@ -233,19 +240,11 @@ struct HabitDetailView: View {
         } message: {
             Text("Archived habits leave Today but keep their history. You can find them in Settings › Archived habits.")
         }
-        .confirmationDialog(
-            Text("Delete “\(habit.name)”?"),
-            isPresented: $showingDeleteConfirmation,
-            titleVisibility: .visible
-        ) {
-            Button(String(localized: "Delete"), role: .destructive) {
-                delete()
-            }
-            .accessibilityIdentifier(AccessibilityID.HabitDetail.deleteConfirmButton)
-            Button(String(localized: "Cancel"), role: .cancel) {}
-        } message: {
-            Text("This permanently deletes the habit and all of its history. This can’t be undone.")
-        }
+        .confirmHabitDeletion(
+            $confirmingDeletion,
+            confirmID: AccessibilityID.HabitDetail.deleteConfirmButton,
+            perform: delete
+        )
     }
 
     /// The instant to stamp on anything logged right now — see the
@@ -270,10 +269,8 @@ struct HabitDetailView: View {
         dismiss()
     }
 
-    /// Pops before the loader can re-resolve an id that no longer
-    /// exists and swap this screen for `HabitUnavailableView`.
-    private func delete() {
-        guard let record else { return }
+    private func delete(_ id: UUID) {
+        guard let record, record.id == id else { return }
         HabitLifecycle().delete(record, in: modelContext)
         WidgetReloader.reloadAll(using: modelContext)
         dismiss()
@@ -302,9 +299,9 @@ struct HabitDetailView: View {
                     .padding()
                     .background(
                         RoundedRectangle(cornerRadius: 12)
-                            .fill(Color.accentColor.opacity(0.15))
+                            .fill(appAppearance.controlAccent.opacity(0.15))
                     )
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(appAppearance.controlAccent)
             }
             .buttonStyle(.plain)
             .disabled(isArchived)
@@ -418,19 +415,32 @@ struct HabitDetailView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(habit.name)
-                .kadoDisplay(size: 34)
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                HabitIconView(habit.icon)
+                    .font(.title)
+                    .foregroundStyle(habit.color.accent(in: habitTheme))
+                    .accessibilityIdentifier(AccessibilityID.HabitDetail.icon)
+                Text(habit.name)
+                    .kadoDisplay(size: 34, appearance: appAppearance)
+            }
+            if let description = habit.habitDescription {
+                Text(verbatim: description)
+                    .font(.body)
+                    .foregroundStyle(appAppearance.foregroundSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier(AccessibilityID.HabitDetail.descriptionText)
+            }
             HStack(spacing: 12) {
                 Label(frequencyLabel, systemImage: frequencyIcon)
                 Label(typeLabel, systemImage: typeIcon)
             }
             .font(.subheadline)
-            .foregroundStyle(Color.kadoForegroundSecondary)
+            .foregroundStyle(appAppearance.foregroundSecondary)
 
             if let trackingSince = trackingSinceLabel {
                 Label(trackingSince, systemImage: "calendar")
                     .font(.caption)
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .foregroundStyle(appAppearance.foregroundSecondary)
                     .padding(.top, 2)
             }
 
@@ -440,9 +450,9 @@ struct HabitDetailView: View {
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(
-                        Capsule().fill(Color.kadoHairline)
+                        Capsule().fill(appAppearance.hairline)
                     )
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .foregroundStyle(appAppearance.foregroundSecondary)
                     .padding(.top, 4)
             }
         }
@@ -482,10 +492,10 @@ struct HabitDetailView: View {
                 HStack(spacing: 4) {
                     Label("Score", systemImage: "chart.line.uptrend.xyaxis")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(Color.kadoForegroundSecondary)
+                        .foregroundStyle(appAppearance.foregroundSecondary)
                     Image(systemName: "info.circle")
                         .font(.caption)
-                        .foregroundStyle(Color.kadoForegroundSecondary)
+                        .foregroundStyle(appAppearance.foregroundSecondary)
                         .accessibilityHidden(true)
                 }
                 Text(scorePercent)
@@ -496,7 +506,7 @@ struct HabitDetailView: View {
             .padding()
             .background(
                 RoundedRectangle(cornerRadius: KadoRadius.card)
-                    .fill(Color.kadoBackgroundSecondary)
+                    .fill(appAppearance.backgroundSecondary)
             )
         }
         .buttonStyle(.plain)
@@ -513,7 +523,7 @@ struct HabitDetailView: View {
         VStack(alignment: .leading, spacing: 6) {
             Label(title, systemImage: systemImage)
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
             Text(value)
                 .font(.title2.weight(.bold))
                 .foregroundStyle(.primary)
@@ -529,7 +539,7 @@ struct HabitDetailView: View {
         .padding()
         .background(
             RoundedRectangle(cornerRadius: KadoRadius.card)
-                .fill(Color.kadoBackgroundSecondary)
+                .fill(appAppearance.backgroundSecondary)
         )
     }
 
@@ -667,4 +677,18 @@ private struct HabitDetailPreviewWrapper: View {
     }
     .modelContainer(PreviewContainer.shared)
     .preferredColorScheme(.dark)
+}
+
+#Preview("Description — dark, large text") {
+    NavigationStack {
+        HabitDetailView(
+            habit: Habit(name: "Morning walk", frequency: .daily, type: .binary,
+                         createdAt: .now, habitDescription: "Take the quiet route through the park.\nLeave the phone at home."),
+            completions: [],
+            resolveRecord: { nil }
+        )
+    }
+    .modelContainer(PreviewContainer.emptyContainer())
+    .preferredColorScheme(.dark)
+    .environment(\.dynamicTypeSize, .xxxLarge)
 }

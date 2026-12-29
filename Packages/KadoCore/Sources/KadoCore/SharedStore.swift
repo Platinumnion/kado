@@ -21,14 +21,45 @@ nonisolated public enum SharedStore {
 
     /// App Group container root if the entitlement is active.
     public static func appGroupContainerURL() -> URL? {
-        FileManager.default.containerURL(
-            forSecurityApplicationGroupIdentifier: appGroupID
+        if BuildFlavor.current.isPersonalTeam {
+            guard let group = personalWidgetGroupID else { return nil }
+            return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)
+        }
+        return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupID)
+    }
+
+    /// The test build can use only its isolated group, never the original
+    /// app's group (even if a signer supplies extra entitlements).
+    /// Refuse ambiguous mappings rather than split app/widget datasets.
+    public static var personalWidgetGroupID: String? {
+        guard BuildFlavor.current.includesPersonalWidgets else { return nil }
+        let reported = Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] ?? []
+        let candidates = BuildFlavor.personalWidgetGroupCandidates(
+            reported: reported, bundleID: Bundle.main.bundleIdentifier
         )
+        let accessible = candidates.filter {
+            FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) != nil
+        }
+        guard accessible.count == 1 else { return nil }
+        return accessible.first
+    }
+
+    public static func sharedDefaults() -> UserDefaults {
+        if BuildFlavor.current.isPersonalTeam {
+            guard let group = personalWidgetGroupID else { return .standard }
+            return UserDefaults(suiteName: group) ?? .standard
+        }
+        return UserDefaults(suiteName: appGroupID) ?? .standard
     }
 
     /// Target location for the production SQLite inside the App
     /// Group container. Nil when the entitlement isn't active.
     public static func productionStoreURL() -> URL? {
+        // Even in the widget-enabled QA build the database belongs only
+        // to the app's private sandbox. Widgets receive JSON, not SQLite.
+        if BuildFlavor.current.isPersonalTeam {
+            return URL.applicationSupportDirectory.appendingPathComponent("KadoPersonalTeam.sqlite")
+        }
         guard let base = appGroupContainerURL() else { return nil }
         return base
             .appendingPathComponent("Library/Application Support", isDirectory: true)
@@ -48,6 +79,9 @@ nonisolated public enum SharedStore {
     /// the app's own Application Support directory when the App
     /// Group entitlement isn't yet active.
     public static func devStoreURL() -> URL {
+        if BuildFlavor.current.isPersonalTeam {
+            return URL.applicationSupportDirectory.appendingPathComponent("KadoPersonalTeamDev.sqlite")
+        }
         if let base = appGroupContainerURL() {
             return base
                 .appendingPathComponent("Library/Application Support", isDirectory: true)
@@ -94,10 +128,23 @@ nonisolated public enum SharedStore {
     /// SQLite read-only traps at the first fetch because the
     /// on-disk metadata references a container the process can't
     /// reach.
+    private enum PersonalTeamStoreError: Error { case invalidHost }
+
     public static func productionContainer() throws -> ModelContainer {
-        let schema = Schema(versionedSchema: KadoSchemaV5.self)
+        let schema = Schema(versionedSchema: KadoSchemaV6.self)
         let configuration: ModelConfiguration
-        if let target = productionStoreURL() {
+        if BuildFlavor.current.isPersonalTeam {
+            // Fail closed rather than let an extension open its own
+            // empty store or a wrongly re-signed app touch real data.
+            guard Bundle.main.bundleURL.pathExtension == "app",
+                  Bundle.main.bundleIdentifier != "dev.scastiel.kado",
+                  let target = productionStoreURL()
+            else { throw PersonalTeamStoreError.invalidHost }
+            try FileManager.default.createDirectory(
+                at: target.deletingLastPathComponent(), withIntermediateDirectories: true
+            )
+            configuration = ModelConfiguration(schema: schema, url: target, cloudKitDatabase: .none)
+        } else if let target = productionStoreURL() {
             migrateLegacyStoreIfNeeded(from: legacyStoreURL(), to: target)
             configuration = ModelConfiguration(
                 schema: schema,

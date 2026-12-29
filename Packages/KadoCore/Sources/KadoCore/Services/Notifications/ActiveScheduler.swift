@@ -1,5 +1,4 @@
 import Foundation
-import KadoCore
 
 /// Process-wide handle on the current notification scheduler, mirrored
 /// on `ActiveContainer.shared` for the same reason: static call sites
@@ -10,16 +9,16 @@ import KadoCore
 /// replace the scheduler (its state is in `UNUserNotificationCenter`,
 /// not in the container), so we leave the instance alone.
 @MainActor
-final class ActiveScheduler {
-    static let shared = ActiveScheduler()
+public final class ActiveScheduler {
+    public static let shared = ActiveScheduler()
 
     private(set) var scheduler: (any NotificationScheduling)?
 
-    func set(_ scheduler: any NotificationScheduling) {
+    public func set(_ scheduler: any NotificationScheduling) {
         self.scheduler = scheduler
     }
 
-    func get() -> (any NotificationScheduling)? {
+    public func get() -> (any NotificationScheduling)? {
         scheduler
     }
 }

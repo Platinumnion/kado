@@ -133,4 +133,17 @@ struct BackupExporterTests {
             Issue.record("expected all three top-level keys to be present")
         }
     }
+
+    @Test("Current backup includes descriptions and explicit empty fields")
+    func exportsDescriptionPresence() throws {
+        let context = container.mainContext
+        let absent = HabitRecord(name: "No context")
+        let described = HabitRecord(name: "Read", habitDescription: "At bedtime")
+        context.insert(absent)
+        context.insert(described)
+        try context.save()
+        let current = try exporter().export(from: context)
+        #expect(current.habits.first(where: { $0.id == absent.id })?.habitDescription == "")
+        #expect(current.habits.first(where: { $0.id == described.id })?.habitDescription == "At bedtime")
+    }
 }

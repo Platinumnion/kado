@@ -2,6 +2,7 @@ import OSLog
 import SwiftData
 import SwiftUI
 import KadoCore
+import WidgetKit
 
 @main
 struct KadoApp: App {
@@ -12,6 +13,8 @@ struct KadoApp: App {
     private var weekStart: WeekStart = WeekStartDefaults.defaultValue
     @AppStorage(HabitThemeDefaults.key, store: HabitThemeDefaults.sharedDefaults)
     private var habitTheme: HabitTheme = HabitThemeDefaults.defaultValue
+    @AppStorage(AppAppearanceDefaults.key, store: AppAppearanceDefaults.sharedDefaults)
+    private var appAppearance: AppAppearance = AppAppearanceDefaults.defaultValue
     @AppStorage(AppIconDefaults.key) private var appIcon: AppIcon = AppIconDefaults.defaultValue
     @Environment(\.scenePhase) private var scenePhase
 
@@ -19,7 +22,7 @@ struct KadoApp: App {
     @State private var cloudAccountStatus: any CloudAccountStatusObserving = Self.makeCloudAccountStatus()
     @State private var notificationScheduler: any NotificationScheduling
     @State private var notificationManager: NotificationManager
-    @State private var tipJarStore = DefaultTipJarStore(tipNudge: DefaultTipNudgeService())
+    @State private var tipJarStore: any TipJarStoring = Self.makeTipJarStore()
     @State private var supporterPack: any SupporterPackStoring = Self.makeSupporterPack()
     @State private var appIconApplier = AppIconApplier(switcher: LiveAppIconSwitcher())
 
@@ -96,6 +99,7 @@ struct KadoApp: App {
     /// for one, a signed-in account with healthy sync, since a test run
     /// has no CloudKit to sign in to.
     private static func makeCloudAccountStatus() -> any CloudAccountStatusObserving {
+        if BuildFlavor.current.isPersonalTeam { return PersonalTeamCloudStatus() }
         #if DEBUG
         if UITestSupport.reportsICloudAvailable {
             return MockCloudAccountStatusObserver(status: .available, syncHealth: .healthy)
@@ -107,6 +111,7 @@ struct KadoApp: App {
     /// StoreKit's store — or, on a UI test run that asked to own the
     /// pack, a mock that does, since a test run can't buy it.
     private static func makeSupporterPack() -> any SupporterPackStoring {
+        if BuildFlavor.current.isPersonalTeam { return PersonalTeamSupporterStore() }
         #if DEBUG
         if UITestSupport.forcesSupporter {
             return MockSupporterPackStore(isSupporter: true)
@@ -115,22 +120,28 @@ struct KadoApp: App {
         return DefaultSupporterPackStore()
     }
 
+    private static func makeTipJarStore() -> any TipJarStoring {
+        if BuildFlavor.current.isPersonalTeam { return PersonalTeamTipJar() }
+        return DefaultTipJarStore(tipNudge: DefaultTipNudgeService())
+    }
+
     init() {
+        precondition(!BuildFlavor.current.isPersonalTeam || Bundle.main.bundleIdentifier != "dev.scastiel.kado",
+                     "The Personal Team QA build must not use the official Kadō identifier.")
         #if DEBUG
         // Before anything opens a `ModelContainer`: a run that asked for
         // a clean slate needs the store files gone first.
-        UITestSupport.applyLaunchArguments()
+        if !BuildFlavor.current.isPersonalTeam { UITestSupport.applyLaunchArguments() }
         #endif
         DevModeDefaults.migrateFromStandardIfNeeded()
         KadoFont.register()
-        // The scheduler's reminder copy quotes a streak, and a
-        // days-per-week streak is counted in calendar weeks — so it
-        // needs the user's week, not the region's. Read from
-        // `UserDefaults` rather than `@AppStorage`: `init` runs before
-        // any property wrapper is readable.
+        // Resolve current week/day preferences at reconciliation time:
+        // the app may have changed time zones or its rollover while the
+        // scheduler instance stays alive.
         let scheduler = DefaultNotificationScheduler(
             center: LiveUserNotificationCenter(),
-            calendar: WeekStartDefaults.calendar()
+            calendarProvider: { WeekStartDefaults.calendar() },
+            dayStartHour: { DayStartDefaults.hour() }
         )
         _notificationScheduler = State(initialValue: scheduler)
         _notificationManager = State(initialValue: NotificationManager(scheduler: scheduler))
@@ -175,6 +186,7 @@ struct KadoApp: App {
                 // mounted container is the *dev* one and the store that
                 // needs rows is the one they will swap to.
                 .task {
+                    guard !BuildFlavor.current.isPersonalTeam else { return }
                     UITestSupport.seedProductionIfRequested(
                         using: devModeController.productionContainerForUITests()
                     )
@@ -197,6 +209,11 @@ struct KadoApp: App {
         .environment(\.today, boundary.startOfDay(for: clockMark))
         .environment(\.dayBoundary, boundary)
         .environment(\.habitTheme, renderedHabitTheme)
+        .environment(\.appAppearance, appAppearance)
+        .onChange(of: appAppearance) { _, _ in
+            // No habit data changed: redraw existing widget timelines only.
+            WidgetCenter.shared.reloadAllTimelines()
+        }
         .onChange(of: scenePhase) { _, newPhase in
             // Reconciles the pending set every time the app comes
             // to the foreground — handles clock-drift, day-rollover,

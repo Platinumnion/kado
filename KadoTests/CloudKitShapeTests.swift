@@ -25,6 +25,7 @@ struct CloudKitShapeTests {
             ("V3", Schema(versionedSchema: KadoSchemaV3.self)),
             ("V4", Schema(versionedSchema: KadoSchemaV4.self)),
             ("V5", Schema(versionedSchema: KadoSchemaV5.self)),
+            ("V6", Schema(versionedSchema: KadoSchemaV6.self)),
         ]
     }
 
@@ -60,6 +61,7 @@ struct CloudKitShapeTests {
     func habitRecordHasAllDefaults() {
         let record = HabitRecord()
         #expect(record.name == "")
+        #expect(record.habitDescription == nil)
         #expect(record.frequency == .daily)
         #expect(record.type == .binary)
         #expect(record.archivedAt == nil)

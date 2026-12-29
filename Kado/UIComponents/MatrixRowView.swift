@@ -51,9 +51,9 @@ struct HabitRowLabel: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: habit.icon)
+            HabitIconView(habit.icon)
                 .font(.callout.weight(.semibold))
-                .foregroundStyle(habit.color.color(in: habitTheme))
+                .foregroundStyle(habit.color.accent(in: habitTheme))
                 .frame(width: 24)
             Text(habit.name)
                 .font(.subheadline)

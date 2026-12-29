@@ -9,6 +9,7 @@ import KadoCore
 /// Journal, and Streaks. v1.0 adds About, themes, biometrics, and
 /// export sections below this one.
 struct SettingsView: View {
+    @Environment(\.appAppearance) private var appAppearance
     var body: some View {
         NavigationStack {
             Form {
@@ -19,13 +20,17 @@ struct SettingsView: View {
                 NotificationsSection()
                 ArchivedSection()
                 BackupSection()
-                SupportSection()
-                TipJarSection()
+                if BuildFlavor.current.isPersonalTeam {
+                    PersonalTeamSettingsSection()
+                } else {
+                    SupportSection()
+                    TipJarSection()
+                }
                 DevModeSection()
                 wordmarkFooter
             }
             .scrollContentBackground(.hidden)
-            .background(Color.kadoBackground.ignoresSafeArea())
+            .background(appAppearance.background.ignoresSafeArea())
             .navigationTitle("Settings")
         }
     }
@@ -43,7 +48,7 @@ struct SettingsView: View {
             Text(verbatim: "稼 働 · in operation")
                 .font(.system(size: 13, design: .serif))
                 .tracking(2.0)
-                .foregroundStyle(Color.kadoForegroundTertiary)
+                .foregroundStyle(appAppearance.foregroundTertiary)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.vertical, 24)
                 .accessibilityLabel(String(localized: "Kadō — in operation"))

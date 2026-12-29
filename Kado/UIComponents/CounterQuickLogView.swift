@@ -8,6 +8,7 @@ import KadoCore
 /// value is written (`QuickLogEvent`), so it can't fire for a value
 /// that moved for some other reason.
 struct CounterQuickLogView: View {
+    @Environment(\.appAppearance) private var appAppearance
     let target: Double
     let todayValue: Double
     let onIncrement: () -> Void
@@ -23,9 +24,9 @@ struct CounterQuickLogView: View {
                     .font(.title2.weight(.semibold))
                     .frame(width: 44, height: 44)
                     .background(
-                        Circle().fill(Color.kadoPaper200)
+                        Circle().fill(appAppearance.hairline)
                     )
-                    .foregroundStyle(canDecrement ? Color.kadoForeground : Color.kadoForegroundSecondary)
+                    .foregroundStyle(canDecrement ? appAppearance.foreground : appAppearance.foregroundSecondary)
             }
             .buttonStyle(.plain)
             .disabled(!canDecrement)
@@ -35,11 +36,11 @@ struct CounterQuickLogView: View {
                 Text("\(Int(todayValue))")
                     .font(.system(size: 36, weight: .bold, design: .rounded))
                     .monospacedDigit()
-                    .foregroundStyle(targetReached ? Color.accentColor : Color.primary)
+                    .foregroundStyle(targetReached ? appAppearance.controlAccent : Color.primary)
                     .accessibilityIdentifier(AccessibilityID.HabitDetail.quickLogValue)
                 Text(String(localized: "of \(Int(target))"))
                     .font(.caption)
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .foregroundStyle(appAppearance.foregroundSecondary)
             }
             .frame(maxWidth: .infinity)
 
@@ -48,9 +49,9 @@ struct CounterQuickLogView: View {
                     .font(.title2.weight(.semibold))
                     .frame(width: 44, height: 44)
                     .background(
-                        Circle().fill(Color.accentColor.opacity(0.15))
+                        Circle().fill(appAppearance.controlAccent.opacity(0.15))
                     )
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(appAppearance.controlAccent)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(String(localized: "Increment"))
@@ -59,7 +60,7 @@ struct CounterQuickLogView: View {
         .padding()
         .background(
             RoundedRectangle(cornerRadius: KadoRadius.card)
-                .fill(Color.kadoBackgroundSecondary)
+                .fill(appAppearance.backgroundSecondary)
         )
     }
 }

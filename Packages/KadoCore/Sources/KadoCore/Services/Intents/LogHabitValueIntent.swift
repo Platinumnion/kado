@@ -81,6 +81,7 @@ public struct LogHabitValueIntent: AppIntent {
         )
         if case .logged = outcome {
             WidgetSnapshotBuilder.rebuildAndWrite(using: container.mainContext)
+            await RemindersSync.rescheduleAll(using: container.mainContext)?.value
         }
         return .result(dialog: Self.dialog(for: outcome, habitName: habit.name))
     }

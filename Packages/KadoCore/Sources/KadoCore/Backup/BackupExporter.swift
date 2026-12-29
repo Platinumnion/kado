@@ -91,7 +91,8 @@ public struct DefaultBackupExporter: BackupExporting {
             reminderHour: habit.reminderHour,
             reminderMinute: habit.reminderMinute,
             pauses: habit.pauses.isEmpty ? nil : habit.pauses,
-            completions: completions
+            completions: completions,
+            habitDescription: habit.habitDescription ?? ""
         )
     }
 }

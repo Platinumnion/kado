@@ -304,7 +304,7 @@ struct NewHabitFormModelTests {
         let model = NewHabitFormModel()
         model.name = "Run"
         model.color = .mint
-        model.icon = "figure.run"
+        model.symbol = "figure.run"
 
         let record = model.build()
         #expect(record.color == .mint)
@@ -323,6 +323,66 @@ struct NewHabitFormModelTests {
         let model = NewHabitFormModel(editing: record)
         #expect(model.color == .purple)
         #expect(model.icon == "book.fill")
+    }
+
+    @Test("Switching icon kind preserves both drafts and validates only the active one")
+    func iconDrafts() {
+        let model = NewHabitFormModel()
+        model.name = "Study"
+        model.symbol = "book.fill"
+        model.iconKind = .emoji
+        for invalid in ["", "book.fill", "A", "👍🏽🌱"] {
+            model.emoji = invalid
+            #expect(!model.isValid)
+        }
+        model.iconKind = .symbol
+        #expect(model.isValid)
+        #expect(model.build().icon == "book.fill")
+        model.iconKind = .emoji
+        model.emoji = "👩🏽‍💻"
+        #expect(model.isValid)
+        #expect(model.build().icon == "👩🏽‍💻")
+        model.iconKind = .symbol
+        #expect(model.icon == "book.fill")
+        model.iconKind = .emoji
+        #expect(model.icon == "👩🏽‍💻")
+    }
+
+    @Test("Editing an icon keeps the original habit untouched until Save")
+    func editIcon() throws {
+        let container = try ModelContainer(
+            for: HabitRecord.self, CompletionRecord.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = container.mainContext
+        let record = HabitRecord(name: "Read", color: .purple, icon: "books.vertical")
+        context.insert(record)
+        try context.save()
+        let edit = NewHabitFormModel(editing: record)
+        #expect(edit.iconKind == .symbol)
+        #expect(edit.symbol == "books.vertical")
+        edit.iconKind = .emoji
+        edit.emoji = record.icon
+        #expect(!edit.isValid)
+        edit.emoji = "🇫🇷"
+        #expect(edit.isValid)
+        #expect(record.icon == "books.vertical")
+        let updated = edit.save(in: context)
+        #expect(updated === record)
+        #expect(updated.icon == "🇫🇷")
+
+        let next = NewHabitFormModel(editing: record)
+        #expect(next.iconKind == .emoji)
+        #expect(next.emoji == "🇫🇷")
+        next.iconKind = .symbol
+        #expect(!next.isValid)
+        next.symbol = "book.fill"
+        #expect(next.isValid)
+        #expect(record.icon == "🇫🇷")
+        next.save(in: context)
+        #expect(record.icon == "book.fill")
+        #expect(record.color == .purple)
+        #expect(try context.fetchCount(FetchDescriptor<HabitRecord>()) == 1)
     }
 
     // MARK: - Reminders
@@ -416,10 +476,53 @@ struct NewHabitFormModelTests {
 
         let model = NewHabitFormModel(editing: original)
         model.color = .teal
-        model.icon = "figure.pool.swim"
+        model.symbol = "figure.pool.swim"
         _ = model.save(in: container.mainContext)
 
         #expect(original.color == .teal)
         #expect(original.icon == "figure.pool.swim")
+    }
+
+    @Test("Description is optional, whitespace-only is absent, multiline text is retained")
+    func optionalDescription() {
+        let model = NewHabitFormModel()
+        model.name = "Walk"
+        #expect(model.isValid)
+        #expect(model.build().habitDescription == nil)
+        model.habitDescription = "  \n\t "
+        #expect(model.isValid)
+        #expect(model.build().habitDescription == nil)
+        model.habitDescription = "Ten minutes\nAfter work."
+        #expect(model.build().habitDescription == "Ten minutes\nAfter work.")
+    }
+
+    @Test("Editing preserves the existing record and history; the draft can clear a description")
+    func editingDescription() throws {
+        let container = try ModelContainer(
+            for: HabitRecord.self, CompletionRecord.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = container.mainContext
+        let record = HabitRecord(name: "Read", sortOrder: 4, habitDescription: "Original")
+        context.insert(record)
+        let completion = CompletionRecord(note: "Per-day note", habit: record)
+        context.insert(completion)
+        try context.save()
+
+        let model = NewHabitFormModel(editing: record)
+        #expect(model.habitDescription == "Original")
+        model.habitDescription = "New context"
+        #expect(record.habitDescription == "Original", "An unsaved draft must not mutate the record")
+        let edited = model.save(in: context)
+        #expect(edited.id == record.id)
+        #expect(edited.habitDescription == "New context")
+
+        model.habitDescription = ""
+        _ = model.save(in: context)
+        #expect(record.habitDescription == nil)
+        #expect(record.snapshot.habitDescription == nil)
+        #expect(record.sortOrder == 4)
+        #expect(record.completions?.first?.id == completion.id)
+        #expect(record.completions?.first?.note == "Per-day note")
     }
 }

@@ -97,6 +97,8 @@ nonisolated enum UITestSupport {
         /// theme renders as Kadō, which is right for a user and useless
         /// for photographing one.
         static let supporter = "-uiTestSupporter"
+        /// Start in a chrome appearance, followed by its raw value.
+        static let appAppearance = "-uiTestAppAppearance"
         /// Start in a habit colour theme. Followed by its raw value.
         /// Written into the suite from inside the app, like everything
         /// here a user can change later — see the note at the top of
@@ -137,7 +139,7 @@ nonisolated enum UITestSupport {
 
     /// Whether the app is being driven by the UI suite.
     static var isRunningUITests: Bool {
-        ProcessInfo.processInfo.arguments.contains(Argument.uiTestRun)
+        !BuildFlavor.current.isPersonalTeam && ProcessInfo.processInfo.arguments.contains(Argument.uiTestRun)
     }
 
     /// Call before anything opens a `ModelContainer` or reads the
@@ -147,6 +149,10 @@ nonisolated enum UITestSupport {
         let arguments = ProcessInfo.processInfo.arguments
         if arguments.contains(Argument.resetState) {
             resetState()
+            UserDefaults.standard.removeObject(forKey: OverviewSortOrder.preferenceKey)
+            // Default calendar display for a fresh test, but preserve
+            // it when a test relaunches the same disposable store.
+            UserDefaults.standard.removeObject(forKey: CounterCalendarDefaults.key)
         }
         // Written unconditionally, so a run never inherits the flag the
         // last one left in the shared suite.
@@ -178,6 +184,16 @@ nonisolated enum UITestSupport {
            arguments.indices.contains(index + 1),
            let theme = HabitTheme(rawValue: arguments[index + 1]) {
             HabitThemeDefaults.setTheme(theme)
+        }
+        // Reset the chrome choice only when the suite asked for a clean slate.
+        // A terminate/relaunch test without a reset can assert persistence.
+        if arguments.contains(Argument.resetState) {
+            AppAppearanceDefaults.sharedDefaults.removeObject(forKey: AppAppearanceDefaults.key)
+        }
+        if let index = arguments.firstIndex(of: Argument.appAppearance),
+           arguments.indices.contains(index + 1),
+           let appearance = AppAppearance(rawValue: arguments[index + 1]) {
+            AppAppearanceDefaults.setAppearance(appearance)
         }
         // The app icon pick, likewise. A run that left one behind would
         // have the next run's launch reconcile the Home Screen icon —
@@ -262,7 +278,7 @@ nonisolated enum UITestSupport {
     /// with it is unchanged.
     static func productionContainerOverride() -> ModelContainer? {
         guard isRunningUITests else { return nil }
-        let schema = Schema(versionedSchema: KadoSchemaV5.self)
+        let schema = Schema(versionedSchema: KadoSchemaV6.self)
         let configuration = ModelConfiguration(
             schema: schema,
             url: productionStoreURL(),

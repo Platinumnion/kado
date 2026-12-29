@@ -25,13 +25,14 @@ final class HomeScreenWidgetTests: KadoUITestCase {
     /// Which page of Kadō's widget gallery each family sits on — the
     /// order `KadoWidgetsBundle` declares them in.
     private enum Family: Int, CustomStringConvertible {
-        case small = 0, medium, large
+        case small = 0, medium, large, compact
 
         var description: String {
             switch self {
             case .small: "small"
             case .medium: "medium"
             case .large: "large"
+            case .compact: "compact"
             }
         }
 
@@ -42,7 +43,7 @@ final class HomeScreenWidgetTests: KadoUITestCase {
         func matches(_ frame: CGRect) -> Bool {
             let wide = frame.width > frame.height * 1.5
             switch self {
-            case .small: return !wide && frame.width < 250
+            case .small, .compact: return !wide && frame.width < 250
             case .medium: return wide
             case .large: return !wide && frame.width >= 250
             }
@@ -73,6 +74,70 @@ final class HomeScreenWidgetTests: KadoUITestCase {
     @MainActor
     func testLargeWidgetDrawsThePick() throws {
         try placePickAndCheck(.large)
+    }
+
+    /// The authored screenshot seed has Morning meditation done,
+    /// Read unlogged and Drink water partially complete today. Use it
+    /// rather than relying on the simulator's day of the week.
+    @MainActor
+    func testMediumWidgetOutstandingOnlyHonorsPick() throws {
+        let app = launchApp(seedProduction: true, seedForScreenshots: true)
+        waitForTodayRows(in: app)
+        goHome()
+        removeKadoWidgets()
+        placeWidget(.medium)
+        let tile = try placedTile(.medium)
+
+        // Existing widget default is unchanged: completed and partial
+        // rows are present before enabling the new setting.
+        XCTAssertTrue(waitFor(tile, toShow: "Morning meditation"))
+        XCTAssertTrue(waitFor(tile, toShow: "Read"))
+        XCTAssertTrue(waitFor(tile, toShow: "Drink water"))
+
+        editWidget(tile)
+        pick(["Read", "Morning meditation", "Drink water"])
+        let toggle = springboard.switches["Outstanding only"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 20), "The Today widget's outstanding-only control is missing.")
+        XCTAssertEqual(toggle.value as? String, "0", "Existing widgets default to the old behavior.")
+        toggle.tap()
+        XCTAssertEqual(toggle.value as? String, "1")
+        commitEdit()
+
+        let configured = try placedTile(.medium)
+        XCTAssertTrue(waitFor(configured, toHide: "Morning meditation", timeout: 30))
+        XCTAssertTrue(waitFor(configured, toShow: "Read"))
+        XCTAssertTrue(waitFor(configured, toShow: "Drink water"), "A partial counter is still outstanding.")
+        let visible = habitNames(on: configured).filter { ["Read", "Morning meditation", "Drink water"].contains($0) }
+        XCTAssertEqual(visible, ["Read", "Drink water"])
+        capture(springboard, "outstanding only medium")
+        removeKadoWidgets()
+    }
+
+    /// A fourth, static small tile. Unlike the configured widgets it
+    /// should expose a whole-day summary and habit glyph names without
+    /// an Edit Widget parameter sheet; tapping opens the Today tab.
+    @MainActor
+    func testCompactTodayWidgetNeedsNoSelection() throws {
+        let app = launchApp(seedProduction: true)
+        waitForTodayRows(in: app)
+        goHome()
+        removeKadoWidgets()
+        placeWidget(.compact)
+        let tile = try placedTile(.compact)
+        XCTAssertTrue(waitFor(tile, toShow: unpicked))
+        XCTAssertTrue(
+            habitNames(on: tile).contains { $0.contains("habits done today") },
+            "Compact widget should expose its total, not just individual habit icons."
+        )
+        capture(springboard, "compact Today")
+        tile.press(forDuration: 1.5)
+        XCTAssertTrue(springboard.buttons["Remove Widget"].waitForExistence(timeout: 5))
+        XCTAssertFalse(springboard.buttons["Edit Widget"].exists)
+        springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.1)).tap()
+        tile.tap()
+        waitForTodayRows(in: app)
+        goHome()
+        removeKadoWidgets()
     }
 
     // MARK: - The scenario

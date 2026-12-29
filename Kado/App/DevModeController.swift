@@ -92,7 +92,7 @@ final class DevModeController {
     }
 
     private func makeDevContainer() throws -> ModelContainer {
-        let schema = Schema(versionedSchema: KadoSchemaV5.self)
+        let schema = Schema(versionedSchema: KadoSchemaV6.self)
         let configuration = ModelConfiguration(
             schema: schema,
             url: devStoreURL,
@@ -127,7 +127,7 @@ final class DevModeController {
 
     nonisolated static var defaultDevStoreURL: URL {
         #if DEBUG
-        if UITestSupport.isRunningUITests { return UITestSupport.devStoreURL() }
+        if !BuildFlavor.current.isPersonalTeam && UITestSupport.isRunningUITests { return UITestSupport.devStoreURL() }
         #endif
         return SharedStore.devStoreURL()
     }
@@ -136,7 +136,7 @@ final class DevModeController {
         #if DEBUG
         // A UI test gets a local-only stand-in, so a run can never write
         // demo habits into a real iCloud account. See `UITestSupport`.
-        if let override = UITestSupport.productionContainerOverride() { return override }
+        if !BuildFlavor.current.isPersonalTeam, let override = UITestSupport.productionContainerOverride() { return override }
         #endif
         do {
             return try SharedStore.productionContainer()

@@ -12,6 +12,7 @@ import KadoCore
 /// flips the toggle by accident doesn't see their habits disappear
 /// without warning. Subsequent activations skip the alert.
 struct DevModeSection: View {
+    @Environment(\.appAppearance) private var appAppearance
     @AppStorage(DevModeDefaults.key, store: DevModeDefaults.sharedDefaults) private var isDevMode = false
     @AppStorage(DevModeDefaults.hasConfirmedKey, store: DevModeDefaults.sharedDefaults) private var hasConfirmed = false
     @State private var showingConfirmation = false
@@ -24,7 +25,7 @@ struct DevModeSection: View {
                         .font(.body)
                     Text("Use a demo dataset instead of your own data.")
                         .font(.footnote)
-                        .foregroundStyle(Color.kadoForegroundSecondary)
+                        .foregroundStyle(appAppearance.foregroundSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -38,12 +39,12 @@ struct DevModeSection: View {
             }
         } header: {
             Text("Developer")
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
         } footer: {
             Text("Replaces your data with a demo dataset. Your real data is safe and returns when you turn this off. Edits made while dev mode is on are discarded the next time you turn it on.")
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
         }
-        .listRowBackground(Color.kadoBackgroundSecondary)
+        .listRowBackground(appAppearance.backgroundSecondary)
         .alert("Enable dev mode?", isPresented: $showingConfirmation) {
             Button("Cancel", role: .cancel) { }
             Button("Enable", role: .destructive) {

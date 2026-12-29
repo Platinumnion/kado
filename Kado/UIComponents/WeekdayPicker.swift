@@ -8,6 +8,7 @@ import KadoCore
 /// Week), so the row reads in the same direction as the calendar grid
 /// on a habit's screen.
 struct WeekdayPicker: View {
+    @Environment(\.appAppearance) private var appAppearance
     @Binding var selection: Set<Weekday>
     @Environment(\.calendar) private var calendar
 
@@ -36,10 +37,10 @@ struct WeekdayPicker: View {
                 .font(.callout.weight(.medium))
                 .frame(maxWidth: .infinity)
                 .frame(height: 36)
-                .foregroundStyle(isSelected ? Color.white : Color.kadoForeground)
+                .foregroundStyle(isSelected ? appAppearance.onSelectedAccent : appAppearance.foreground)
                 .background(
                     Capsule()
-                        .fill(isSelected ? Color.accentColor : Color.kadoHairline)
+                        .fill(isSelected ? appAppearance.controlAccent : appAppearance.hairline)
                 )
         }
         .buttonStyle(.plain)

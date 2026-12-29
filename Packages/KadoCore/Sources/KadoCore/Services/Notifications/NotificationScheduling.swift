@@ -2,8 +2,8 @@ import Foundation
 import UserNotifications
 
 /// Schedules local reminder notifications for habits. Keeps the
-/// pending set coherent with SwiftData state by clearing and
-/// re-registering on every lifecycle / mutation hook.
+/// pending set coherent with SwiftData state by reconciling on
+/// every lifecycle / mutation hook.
 ///
 /// Implementations must be idempotent: calling `rescheduleAll` twice
 /// in a row produces the same pending set as calling it once.

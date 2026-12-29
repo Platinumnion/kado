@@ -1,4 +1,5 @@
 import StoreKit
+import KadoCore
 import SwiftUI
 
 struct ReviewPromptModifier: ViewModifier {
@@ -9,7 +10,7 @@ struct ReviewPromptModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onChange(of: scenePhase) { _, newPhase in
-                guard newPhase == .active else { return }
+                guard newPhase == .active && !BuildFlavor.current.isPersonalTeam else { return }
                 if reviewPromptService.recordSession() {
                     requestReview()
                 }

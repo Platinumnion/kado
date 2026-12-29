@@ -18,6 +18,10 @@ public struct HabitBackup: Hashable, Codable, Sendable {
     public var pauses: [HabitPause]?
     public var completions: [CompletionBackup]
 
+    /// nil means an older backup did not contain this field; an empty
+    /// string means a current backup explicitly has no description.
+    public var habitDescription: String?
+
     public init(
         id: UUID,
         name: String,
@@ -31,7 +35,8 @@ public struct HabitBackup: Hashable, Codable, Sendable {
         reminderHour: Int,
         reminderMinute: Int,
         pauses: [HabitPause]? = nil,
-        completions: [CompletionBackup]
+        completions: [CompletionBackup],
+        habitDescription: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -46,6 +51,7 @@ public struct HabitBackup: Hashable, Codable, Sendable {
         self.reminderMinute = reminderMinute
         self.pauses = pauses
         self.completions = completions
+        self.habitDescription = habitDescription
     }
 }
 
@@ -71,7 +77,8 @@ public extension HabitBackup {
             completions: completions
                 .filter { $0.habitID == habit.id }
                 .sorted { $0.date < $1.date }
-                .map(CompletionBackup.init(completion:))
+                .map(CompletionBackup.init(completion:)),
+            habitDescription: habit.habitDescription ?? ""
         )
     }
 
@@ -90,7 +97,8 @@ public extension HabitBackup {
             remindersEnabled: remindersEnabled,
             reminderHour: reminderHour,
             reminderMinute: reminderMinute,
-            pauses: pauses ?? []
+            pauses: pauses ?? [],
+            habitDescription: Habit.normalizedDescription(habitDescription)
         )
     }
 

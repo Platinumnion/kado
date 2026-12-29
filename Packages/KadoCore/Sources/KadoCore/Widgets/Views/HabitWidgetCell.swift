@@ -29,13 +29,14 @@ public struct HabitWidgetCell: View {
 
     @Environment(\.widgetRenderingMode) private var renderingMode
     @Environment(\.habitTheme) private var habitTheme
+    @Environment(\.appAppearance) private var appAppearance
 
     public init(row: WidgetTodayRow) {
         self.row = row
     }
 
     private var palette: WidgetPalette {
-        WidgetPalette(renderingMode: renderingMode, theme: habitTheme)
+        WidgetPalette(renderingMode: renderingMode, theme: habitTheme, appearance: appAppearance)
     }
 
     public var body: some View {
@@ -44,7 +45,10 @@ public struct HabitWidgetCell: View {
         } else {
             switch row.habit.typeKind {
             case .binary, .negative:
-                Button(intent: CompleteHabitIntent(habit: HabitEntity(widgetHabit: row.habit))) {
+                Button(intent: CompleteHabitIntent(
+                    habit: HabitEntity(widgetHabit: row.habit),
+                    toggleCompletion: true
+                )) {
                     content
                 }
                 .buttonStyle(.plain)
@@ -94,7 +98,7 @@ public struct HabitWidgetCell: View {
 
     private func notDueRow<Tag: View>(@ViewBuilder tag: () -> Tag) -> some View {
         HStack(spacing: 8) {
-            Image(systemName: row.habit.icon)
+            HabitIconView(row.habit.icon)
                 .font(.caption)
                 .frame(width: 18)
                 .foregroundStyle(palette.foregroundSecondary)
@@ -110,7 +114,7 @@ public struct HabitWidgetCell: View {
 
     private var content: some View {
         HStack(spacing: 8) {
-            Image(systemName: row.habit.icon)
+            HabitIconView(row.habit.icon)
                 .font(.caption)
                 .frame(width: 18)
                 .foregroundStyle(palette.glyphColor(row.habit.color, status: row.status))

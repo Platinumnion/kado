@@ -23,6 +23,7 @@ struct DayStartSection: View {
 /// The section itself, over a plain binding so previews can drive it
 /// without touching the shared `UserDefaults` suite.
 private struct DayStartPicker: View {
+    @Environment(\.appAppearance) private var appAppearance
     @Binding var hour: Int
 
     var body: some View {
@@ -42,13 +43,13 @@ private struct DayStartPicker: View {
             .accessibilityIdentifier(AccessibilityID.Settings.dayStartPicker)
         } header: {
             Text("Day")
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
         } footer: {
             Text(footer)
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .listRowBackground(Color.kadoBackgroundSecondary)
+        .listRowBackground(appAppearance.backgroundSecondary)
     }
 
     /// Two footers rather than one: at midnight there is no window to
@@ -71,6 +72,7 @@ private struct DayStartPicker: View {
 /// `TipJarView`). Selecting a row writes the hour and pops, the way
 /// the system picker does.
 private struct DayStartHourList: View {
+    @Environment(\.appAppearance) private var appAppearance
     @Binding var hour: Int
     @Environment(\.dismiss) private var dismiss
 
@@ -83,22 +85,22 @@ private struct DayStartHourList: View {
                 } label: {
                     HStack {
                         Text(DayStartHourLabel.text(for: candidate))
-                            .foregroundStyle(Color.kadoForeground)
+                            .foregroundStyle(appAppearance.foreground)
                         Spacer()
                         if candidate == hour {
                             Image(systemName: "checkmark")
                                 .fontWeight(.semibold)
-                                .foregroundStyle(Color.kadoAccent)
+                                .foregroundStyle(appAppearance.accent)
                                 .accessibilityHidden(true)
                         }
                     }
                 }
                 .accessibilityAddTraits(candidate == hour ? .isSelected : [])
-                .listRowBackground(Color.kadoBackgroundSecondary)
+                .listRowBackground(appAppearance.backgroundSecondary)
             }
         }
         .scrollContentBackground(.hidden)
-        .background(Color.kadoBackground.ignoresSafeArea())
+        .background(appAppearance.background.ignoresSafeArea())
         .navigationTitle("Day starts at")
     }
 }
