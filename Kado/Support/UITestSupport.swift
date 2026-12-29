@@ -147,6 +147,7 @@ nonisolated enum UITestSupport {
         let arguments = ProcessInfo.processInfo.arguments
         if arguments.contains(Argument.resetState) {
             resetState()
+            UserDefaults.standard.removeObject(forKey: OverviewSortOrder.preferenceKey)
         }
         // Written unconditionally, so a run never inherits the flag the
         // last one left in the shared suite.

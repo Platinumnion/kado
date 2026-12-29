@@ -98,6 +98,25 @@ public enum DayCell: Equatable, Sendable {
 /// Turns habits + completions + a day range into matrix rows.
 /// Stateless; the View computes a fresh matrix per render.
 public enum OverviewMatrix {
+    /// Reorders already-computed rows by the score percent displayed in
+    /// Overview. Swift's stable sort preserves manual order for equal
+    /// percentages. An open editor retains row identities, not stale
+    /// values; rows that arrive in the meantime are appended by score.
+    public static func sortedByScore(
+        _ rows: [MatrixRow],
+        scorePercent: [UUID: Int],
+        retaining order: [UUID]? = nil
+    ) -> [MatrixRow] {
+        let sorted = rows.sorted {
+            (scorePercent[$0.habit.id] ?? 0) > (scorePercent[$1.habit.id] ?? 0)
+        }
+        guard let order else { return sorted }
+        let position = Dictionary(uniqueKeysWithValues: order.enumerated().map { ($0.element, $0.offset) })
+        return sorted.sorted {
+            (position[$0.habit.id] ?? Int.max) < (position[$1.habit.id] ?? Int.max)
+        }
+    }
+
     public static func compute(
         habits: [Habit],
         completions: [Completion],

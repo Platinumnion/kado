@@ -204,6 +204,7 @@ enum AccessibilityID {
     }
 
     enum Overview {
+        static let sortMenu = "overview.sortMenu"
         /// One habit's label in the matrix's overlay column, keyed by
         /// the habit's `UUID` for the same reason `Today.row` is:
         /// names are localized and user-editable.

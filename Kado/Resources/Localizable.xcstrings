@@ -2250,6 +2250,23 @@
         }
       }
     },
+    "Highest score first" : {
+      "comment" : "Overview sort option: highest visible score first.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Highest score first"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Score décroissant"
+          }
+        }
+      }
+    },
     "History" : {
       "comment" : "Section header above the list of past completions on the habit detail screen.",
       "localizations" : {
@@ -2875,6 +2892,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ligne mal formée"
+          }
+        }
+      }
+    },
+    "Manual order" : {
+      "comment" : "Overview sort option: restore the manually arranged order.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manual order"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ordre manuel"
           }
         }
       }
@@ -4295,6 +4329,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Raté"
+          }
+        }
+      }
+    },
+    "Sort by" : {
+      "comment" : "Overview toolbar menu for selecting row order.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sort by"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trier par"
           }
         }
       }
