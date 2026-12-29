@@ -39,6 +39,9 @@ nonisolated public struct CSVBackupCoder: Sendable {
     ]
 
     private static let columnsWithPauses = columns + ["pauses"]
+    private static let descriptionColumn = "habit_description"
+    private static let columnsWithDescription = columns + [descriptionColumn]
+    private static let columnsWithPausesAndDescription = columnsWithPauses + [descriptionColumn]
 
     private let now: @Sendable () -> Date
     private let dateFormat: Date.ISO8601FormatStyle
@@ -55,7 +58,10 @@ nonisolated public struct CSVBackupCoder: Sendable {
 
     public func encode(_ document: BackupDocument) -> Data {
         let includesPauses = document.habits.contains { $0.pauses != nil }
-        var rows: [[String]] = [includesPauses ? Self.columnsWithPauses : Self.columns]
+        let includesDescription = document.habits.contains { $0.habitDescription != nil }
+        var header = includesPauses ? Self.columnsWithPauses : Self.columns
+        if includesDescription { header.append(Self.descriptionColumn) }
+        var rows: [[String]] = [header]
 
         for habit in document.habits {
             let metadata = [
@@ -82,8 +88,13 @@ nonisolated public struct CSVBackupCoder: Sendable {
                 pauseField = []
             }
 
+            // The description column is plain text, like the existing
+            // completion note. Its presence makes a blank field an
+            // explicit clear; an older header leaves it unknown.
+            let optionalFields = pauseField + (includesDescription ? [habit.habitDescription ?? ""] : [])
+
             if habit.completions.isEmpty {
-                rows.append(metadata + ["", "", "", ""] + pauseField)
+                rows.append(metadata + ["", "", "", ""] + optionalFields)
             } else {
                 for completion in habit.completions {
                     rows.append(metadata + [
@@ -91,7 +102,7 @@ nonisolated public struct CSVBackupCoder: Sendable {
                         dateFormat.format(completion.date),
                         String(completion.value),
                         completion.note ?? ""
-                    ] + pauseField)
+                    ] + optionalFields)
                 }
             }
         }
@@ -115,10 +126,14 @@ nonisolated public struct CSVBackupCoder: Sendable {
             throw BackupError.invalidCSV
         }
 
-        guard let header = rows.first, header == Self.columns || header == Self.columnsWithPauses else {
+        guard let header = rows.first,
+              [Self.columns, Self.columnsWithPauses,
+               Self.columnsWithDescription, Self.columnsWithPausesAndDescription].contains(header) else {
             throw BackupError.invalidCSV
         }
 
+        let pauseIndex = header.firstIndex(of: "pauses")
+        let descriptionIndex = header.firstIndex(of: Self.descriptionColumn)
         var order: [UUID] = []
         var habits: [UUID: HabitBackup] = [:]
         var seenCompletionIDs: Set<UUID> = []
@@ -160,8 +175,9 @@ nonisolated public struct CSVBackupCoder: Sendable {
                     remindersEnabled: try Self.decodeBool(row[9]),
                     reminderHour: try Self.decodeInt(row[10]),
                     reminderMinute: try Self.decodeInt(row[11]),
-                    pauses: try Self.decodePauses(row.count > Self.columns.count ? row[16] : ""),
-                    completions: []
+                    pauses: try Self.decodePauses(pauseIndex.map { row[$0] } ?? ""),
+                    completions: [],
+                    habitDescription: descriptionIndex.map { row[$0] }
                 )
                 order.append(habitID)
             }

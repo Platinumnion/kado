@@ -2112,6 +2112,23 @@
         }
       }
     },
+    "Habit description (optional)" : {
+      "comment" : "Optional multiline context or instructions in the habit creation/edit form, not a per-day note.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habit description (optional)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Description de l'habitude (facultative)"
+          }
+        }
+      }
+    },
     "Habit name" : {
       "comment" : "Text field placeholder in the new-habit form.",
       "localizations" : {

@@ -129,6 +129,8 @@ enum AccessibilityID {
         /// rather than a navigation title, which this screen
         /// deliberately leaves empty.
         static let scoreCard = "habitDetail.scoreCard"
+        static let editButton = "habitDetail.edit"
+        static let descriptionText = "habitDetail.description"
         /// The monthly calendar's ‹ arrow. Its label is localized, and
         /// the screenshot run steps back a month so the calendar it
         /// photographs is a whole one — a capture taken on the 5th
@@ -227,6 +229,7 @@ enum AccessibilityID {
         /// The habit-name text field — the first row the sheet draws,
         /// so it is what says "the sheet is up".
         static let nameField = "newHabit.nameField"
+        static let descriptionField = "newHabit.descriptionField"
         /// The sheet's Cancel button. Same reason as
         /// `Today.newHabitButton`: "Cancel" is "Annuler" on the French
         /// simulator, and the suite has to close the sheet on both.
