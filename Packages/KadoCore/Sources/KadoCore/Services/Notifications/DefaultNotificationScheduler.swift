@@ -73,7 +73,17 @@ public final class DefaultNotificationScheduler: NotificationScheduling, @unchec
                     on: day,
                     completions: habitCompletions
                 ) else { continue }
-                let request = makeRequest(habit: habit, day: day, streak: streak)
+                let components = reminderComponents(habit: habit, day: day)
+                // Reconciliation can run after today's reminder already
+                // fired (e.g. on foreground or wake). Re-adding that same
+                // delivered identifier can alert again. Register only
+                // future occurrences; never recreate a past request just
+                // because the habit is still outstanding. Read the clock
+                // here, not only before clearing the pending set.
+                guard let fireDate = calendar.date(from: components),
+                      fireDate > now()
+                else { continue }
+                let request = makeRequest(habit: habit, day: day, streak: streak, components: components)
                 try? await center.add(request)
             }
         }
@@ -106,7 +116,20 @@ public final class DefaultNotificationScheduler: NotificationScheduling, @unchec
         await center.removePendingNotificationRequests(withIdentifiers: ours)
     }
 
-    private func makeRequest(habit: Habit, day: Date, streak: Int) -> UNNotificationRequest {
+    private func reminderComponents(habit: Habit, day: Date) -> DateComponents {
+        var components = calendar.dateComponents([.year, .month, .day], from: day)
+        components.hour = habit.reminderHour
+        components.minute = habit.reminderMinute
+        components.timeZone = calendar.timeZone
+        return components
+    }
+
+    private func makeRequest(
+        habit: Habit,
+        day: Date,
+        streak: Int,
+        components: DateComponents
+    ) -> UNNotificationRequest {
         let content = UNMutableNotificationContent()
         // Title is the habit name — that's what the user asked to be
         // reminded of. Body (when present) augments with a streak
@@ -120,10 +143,6 @@ public final class DefaultNotificationScheduler: NotificationScheduling, @unchec
         content.userInfo = ["habitID": habit.id.uuidString]
         content.sound = .default
 
-        var components = calendar.dateComponents([.year, .month, .day], from: day)
-        components.hour = habit.reminderHour
-        components.minute = habit.reminderMinute
-        components.timeZone = calendar.timeZone
         let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
 
         let identifier = Self.identifierPrefix + habit.id.uuidString + "." + dayFormatter.string(from: day)

@@ -9,8 +9,8 @@ import KadoCore
 struct DefaultNotificationSchedulerTests {
     /// Convenience: build a scheduler + fake center anchored to
     /// `TestCalendar`'s Monday reference date so every test reasons
-    /// about the same "today."
-    private func makeScheduler(now: Date = TestCalendar.day(0))
+    /// about the same "today" before the default 9 AM reminder.
+    private func makeScheduler(now: Date = TestCalendar.instant(TestCalendar.utc, 2026, 4, 13, 8))
         -> (DefaultNotificationScheduler, FakeUserNotificationCenter)
     {
         let center = FakeUserNotificationCenter()
@@ -110,6 +110,83 @@ struct DefaultNotificationSchedulerTests {
         }
         await scheduler.rescheduleAll(habits: [habit], completions: completions)
         #expect(center.pending.isEmpty)
+    }
+
+    // MARK: - Past occurrences / lifecycle reconciliation
+
+    @Test("Opening the app after the configured reminder schedules tomorrow, not the elapsed occurrence")
+    func firstOpenAfterReminder() async throws {
+        let calendar = TestCalendar.utc
+        let now = TestCalendar.instant(calendar, 2026, 4, 13, 12)
+        let (scheduler, center) = makeScheduler(now: now)
+        let habit = makeHabit()
+
+        // No completions: the habit is still outstanding, but this
+        // does not turn its earlier reminder into a new one.
+        await scheduler.rescheduleAll(habits: [habit], completions: [])
+        #expect(center.pending.count == 6)
+        #expect(!center.pending.contains { $0.identifier.hasSuffix("2026-04-13") })
+        #expect(center.pending.first?.identifier.hasSuffix("2026-04-14") == true)
+        for request in center.pending {
+            let trigger = try #require(request.trigger as? UNCalendarNotificationTrigger)
+            let fireDate = try #require(calendar.date(from: trigger.dateComponents))
+            #expect(fireDate > now)
+        }
+    }
+
+    @Test("Rebuilding after a delivery does not re-add that same habit/day, even repeatedly")
+    func noElapsedReRegistration() async throws {
+        let calendar = TestCalendar.utc
+        let before = TestCalendar.instant(calendar, 2026, 4, 13, 8, 59, 59)
+        let atReminder = TestCalendar.instant(calendar, 2026, 4, 13, 9)
+        let after = TestCalendar.instant(calendar, 2026, 4, 13, 12)
+        let (scheduler, center) = makeScheduler(now: before)
+        let early = makeHabit()
+        let late = makeHabit(reminderHour: 21)
+        let todaySuffix = ".2026-04-13"
+        let earlyID = DefaultNotificationScheduler.identifierPrefix + early.id.uuidString + todaySuffix
+        let lateID = DefaultNotificationScheduler.identifierPrefix + late.id.uuidString + todaySuffix
+
+        await scheduler.rescheduleAll(habits: [early, late], completions: [])
+        #expect(center.pending.count == 14)
+        #expect(center.addedIdentifiers.filter { $0 == earlyID }.count == 1)
+
+        // Model the notification center removing the delivered request
+        // from pending; the fake does not simulate any OS delivery.
+        await center.removePendingNotificationRequests(withIdentifiers: [earlyID])
+        for instant in [atReminder, after, after] {
+            let reconciler = DefaultNotificationScheduler(center: center, calendar: calendar, now: { instant })
+            await reconciler.rescheduleAll(habits: [early, late], completions: [])
+            #expect(center.pending.count == 13)
+            #expect(!center.pending.contains { $0.identifier == earlyID })
+            #expect(center.pending.contains { $0.identifier == lateID })
+        }
+        #expect(center.addedIdentifiers.filter { $0 == earlyID }.count == 1)
+        #expect(center.pending.contains { $0.identifier.hasSuffix(".2026-04-14") })
+    }
+
+    @Test("Elapsed reminder comparisons follow the supplied local time zone")
+    func localReminderBoundary() async throws {
+        let calendar = TestCalendar.paris
+        // On this summer-time date, 9 AM Paris is 7 AM UTC.
+        // UTC-only comparisons would wrongly treat it as upcoming.
+        let before = TestCalendar.instant(calendar, 2026, 3, 29, 8, 59, 59)
+        let atReminder = TestCalendar.instant(calendar, 2026, 3, 29, 9)
+        let habit = Habit(
+            name: "Walk", frequency: .daily, type: .binary,
+            createdAt: TestCalendar.instant(calendar, 2026, 3, 1),
+            remindersEnabled: true, reminderHour: 9
+        )
+        for (now, expected) in [(before, 7), (atReminder, 6)] {
+            let center = FakeUserNotificationCenter()
+            let scheduler = DefaultNotificationScheduler(center: center, calendar: calendar, now: { now })
+            await scheduler.rescheduleAll(habits: [habit], completions: [])
+            #expect(center.pending.count == expected)
+            let trigger = try #require(center.pending.first?.trigger as? UNCalendarNotificationTrigger)
+            #expect(trigger.dateComponents.timeZone == calendar.timeZone)
+            let fireDate = try #require(calendar.date(from: trigger.dateComponents))
+            #expect(fireDate > now)
+        }
     }
 
     // MARK: - Lifecycle clearing
