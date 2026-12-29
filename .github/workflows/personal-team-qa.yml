@@ -1,0 +1,378 @@
+name: Isolated Personal Team QA and device IPA
+
+on:
+  push:
+    branches: [qa/personalteam-14-20261229]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: personal-team-qa-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'Platinumnion/kado'
+    runs-on: macos-26-intel
+    timeout-minutes: 100
+    # The optional write capability is used only by the gated final draft
+    # step after successful tests and package inspection; never publishes.
+    permissions:
+      contents: write
+    env:
+      XCODE_VERSION: '26.5'
+      RUNTIME_VERSION: '26.5'
+      PHONE_NAME: iPhone 17
+      BUILD_WIDGET_VARIANT: 'true'
+      # Root authorizes a draft on the exact reviewed source only.
+      # Dispatch remains subject to explicit approval. Never auto-publish.
+      CREATE_DRAFT_RELEASE: 'true'
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Pin native environment
+        id: setup
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$GITHUB_REPOSITORY" = "Platinumnion/kado"
+          test "$GITHUB_REF_NAME" = "qa/personalteam-14-20261229"
+          echo "Source: $(git rev-parse HEAD) tree $(git rev-parse HEAD^{tree})"
+          echo "Runner: $RUNNER_OS $RUNNER_ARCH"
+          sw_vers
+          test "$RUNNER_ARCH" = X64
+          sudo xcode-select --switch "/Applications/Xcode_${XCODE_VERSION}.app/Contents/Developer"
+          xcodebuild -version
+          test "$(xcodebuild -version | head -1)" = 'Xcode 26.5'
+          xcrun simctl list runtimes
+          xcrun simctl list devices available
+          xcrun simctl list -j devices available > "$RUNNER_TEMP/devices.json"
+          python3 - <<'PY' >> "$GITHUB_ENV"
+          import json, os
+          devices = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "devices.json")))["devices"]
+          runtime = "com.apple.CoreSimulator.SimRuntime.iOS-" + os.environ["RUNTIME_VERSION"].replace(".", "-")
+          matches = [d for d in devices.get(runtime, []) if d.get("isAvailable") and d["name"] == os.environ["PHONE_NAME"]]
+          assert len(matches) == 1, f"Expected exactly one {runtime} {os.environ['PHONE_NAME']}, got {matches}"
+          print(f"SIM_UDID={matches[0]['udid']}")
+          PY
+          make deployment-check
+          mkdir "$RUNNER_TEMP/kado-dist"
+
+      - name: Stage and verify standalone Personal Team source
+        id: stage_local
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/kado-personal-local"
+          python3 Scripts/stage-personal-team.py --source "$GITHUB_WORKSPACE" \
+            --ref "$GITHUB_SHA" --output "$stage" --variant local
+          python3 Scripts/verify-personal-ipa.py stage --source "$GITHUB_WORKSPACE" \
+            --stage "$stage" --variant local --commit "$GITHUB_SHA"
+
+      - name: Cold normal launch, edit, historical log and persistent real local store
+        id: local_acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcrun simctl boot "$SIM_UDID" || xcrun simctl bootstatus "$SIM_UDID" -b
+          xcrun simctl bootstatus "$SIM_UDID" -b
+          # New disposable runner. Remove only the specific isolated QA app
+          # if preinstalled; never touch a developer's real user data.
+          xcrun simctl uninstall "$SIM_UDID" io.github.platinumnion.kado.personalteam || true
+          stage="$RUNNER_TEMP/kado-personal-local"
+          xcodebuild test \
+            -project "$stage/Kado.xcodeproj" -scheme Kado \
+            -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            -derivedDataPath "$RUNNER_TEMP/kado-local-sim" \
+            -resultBundlePath "$RUNNER_TEMP/kado-local-normal.xcresult" \
+            -parallel-testing-enabled NO -test-timeouts-enabled YES \
+            -maximum-test-execution-time-allowance 180 \
+            -only-testing:KadoUITests/PersonalTeamNormalLaunchTests
+          # Confirm that actual app-private file exists, not merely a
+          # UI-test-redirected store. Data is synthetic and runner-local.
+          data="$(xcrun simctl get_app_container "$SIM_UDID" io.github.platinumnion.kado.personalteam data)"
+          test -s "$data/Library/Application Support/KadoPersonalTeam.sqlite"
+          echo "Actual isolated persistent SQLite exists after ordinary launch/relaunch"
+          app="$(xcrun simctl get_app_container "$SIM_UDID" io.github.platinumnion.kado.personalteam app)"
+          test -z "$(find "$app" -name '*.appex' -print -quit)"
+
+      - name: Exact unflavored all-candidate simulator build for testing
+        id: all14_build
+        if: always() && steps.setup.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild build-for-testing \
+            -project Kado.xcodeproj -scheme Kado \
+            -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            -derivedDataPath "$RUNNER_TEMP/kado-all14-sim"
+
+      - name: All-candidate focused native unit and migration suites
+        id: all14_units
+        if: always() && steps.all14_build.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcrun simctl boot "$SIM_UDID" || xcrun simctl bootstatus "$SIM_UDID" -b
+          xcrun simctl bootstatus "$SIM_UDID" -b
+          xcodebuild test-without-building \
+            -project Kado.xcodeproj -scheme Kado \
+            -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            -derivedDataPath "$RUNNER_TEMP/kado-all14-sim" \
+            -resultBundlePath "$RUNNER_TEMP/kado-all14-unit.xcresult" \
+            -parallel-testing-enabled NO -test-timeouts-enabled YES \
+            -maximum-test-execution-time-allowance 180 \
+            -only-testing:KadoTests/OverviewMatrixTests \
+            -only-testing:KadoTests/HabitColorTests \
+            -only-testing:KadoTests/WidgetPaletteTests \
+            -only-testing:KadoTests/HabitThemeDefaultsTests \
+            -only-testing:KadoTests/KadoSchemaTests \
+            -only-testing:KadoTests/CloudKitShapeTests \
+            -only-testing:KadoTests/HabitDescriptionValueTests \
+            -only-testing:KadoTests/NewHabitFormModelTests \
+            -only-testing:KadoTests/BackupImporterTests \
+            -only-testing:KadoTests/BackupExporterTests \
+            -only-testing:KadoTests/BackupRoundTripTests \
+            -only-testing:KadoTests/CSVBackupCoderTests \
+            -only-testing:KadoTests/CSVRoundTripTests \
+            -only-testing:KadoTests/HabitPauseTests \
+            -only-testing:KadoTests/CounterHistorySeriesTests \
+            -only-testing:KadoTests/CompleteHabitIntentTests \
+            -only-testing:KadoTests/LogicalDaySurfacesTests \
+            -only-testing:KadoTests/WidgetHabitSelectionTests \
+            -only-testing:KadoTests/WidgetIntentManifestTests \
+            -only-testing:KadoTests/WidgetTimelinePlanTests \
+            -only-testing:KadoTests/WidgetSnapshotBuilderTests \
+            -only-testing:KadoTests/LocalizationCoverageTests \
+            -only-testing:KadoTests/CompactTodayProgressTests \
+            -only-testing:KadoTests/MonthlyCalendarDayStateTests \
+            -only-testing:KadoTests/DefaultNotificationSchedulerTests \
+            -only-testing:KadoTests/NotificationManagerTests \
+            -only-testing:KadoTests/HabitLifecycleTests \
+            -only-testing:KadoTests/HabitIconTests \
+            -only-testing:KadoTests/HabitIconRenderingTests \
+            -only-testing:KadoTests/AppAppearanceDefaultsTests \
+            -only-testing:KadoTests/AppAppearancePaletteTests \
+            -only-testing:KadoTests/PersonalTeamBuildFlavorTests \
+            -only-testing:KadoTests/SharedStoreTests
+
+      - name: All-candidate focused iPhone UI regression tests
+        id: all14_ui
+        if: always() && steps.all14_build.outcome == 'success'
+        # Optional feature UI findings on Intel must be recorded, not
+        # misrepresented as safety failures or silently called green.
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild test-without-building \
+            -project Kado.xcodeproj -scheme Kado \
+            -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            -derivedDataPath "$RUNNER_TEMP/kado-all14-sim" \
+            -resultBundlePath "$RUNNER_TEMP/kado-all14-ui.xcresult" \
+            -parallel-testing-enabled NO -test-timeouts-enabled YES \
+            -maximum-test-execution-time-allowance 180 \
+            -only-testing:KadoUITests/OverviewSortTests/testScoreSortedOverviewPopoverStillUpdatesAfterTwoTaps \
+            -only-testing:KadoUITests/HabitThemePickerTests/testSupporterCanChoosePastel \
+            -only-testing:KadoUITests/HabitDescriptionTests/testDescriptionSurvivesCreationAndRelaunch \
+            -only-testing:KadoUITests/CounterHistoryChartTests/testChartIncludesLatestCounterLogs \
+            -only-testing:KadoUITests/CounterCalendarTargetTests/testCalendarTargetOptionChangesDisplayWithoutChangingLog \
+            -only-testing:KadoUITests/ActiveHabitDeletionTests/testActiveDetailDeleteReturnsToTodayOrSelectsAnotherHabit \
+            -only-testing:KadoUITests/HabitIconPickerTests/testCreateAndShowEmojiAcrossRelaunch \
+            -only-testing:KadoUITests/AppAppearanceTests/testSwitchChromeLiveAndPersistWithoutChangingHabitTheme \
+            -only-testing:KadoUITests/SimplifiedChineseTests/testMainScreensAndHabitFormUseSimplifiedChinese \
+            -only-testing:KadoUITests/DayEditPopoverTests/testCounterStepsSurviveRelaunchOnTheSameHabit
+
+      - name: Record actual native test counts and failures
+        if: always()
+        shell: bash
+        run: |
+          for lane in local-normal all14-unit all14-ui; do
+            bundle="$RUNNER_TEMP/kado-$lane.xcresult"
+            echo "=== $lane ==="
+            if [[ -d "$bundle" ]]; then
+              xcrun xcresulttool get test-results summary --path "$bundle" || true
+              xcrun xcresulttool get test-results tests --path "$bundle" || true
+              xcrun xcresulttool get test-results summary --path "$bundle" > "$RUNNER_TEMP/$lane.summary.json" || true
+              xcrun xcresulttool get test-results tests --path "$bundle" > "$RUNNER_TEMP/$lane.tests.json" || true
+            fi
+          done
+
+      - name: Require actual focused native test counts before packaging
+        id: test_counts
+        if: steps.local_acceptance.outcome == 'success' && steps.all14_units.outcome == 'success'
+        env:
+          ALL14_UI_OUTCOME: ${{ steps.all14_ui.outcome }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          temp = Path(os.environ["RUNNER_TEMP"])
+          counts = {}
+          keys = ("totalTestCount", "passedTests", "failedTests", "skippedTests", "expectedFailures")
+          for lane, expected in (("local-normal", 2), ("all14-unit", None)):
+              data = json.loads((temp/f"{lane}.summary.json").read_text())
+              assert data["failedTests"] == 0, (lane, data)
+              if expected is not None:
+                  assert data["totalTestCount"] == expected and data["passedTests"] == expected, (lane, data)
+                  assert data["skippedTests"] == 0 and data["expectedFailures"] == 0, (lane, data)
+              else:
+                  assert data["passedTests"] >= 33, (lane, "missing or unexpectedly few unit tests", data)
+              counts[lane] = {k: data[k] for k in keys}
+              print(lane, counts[lane])
+          ui = {"stepOutcome": os.environ["ALL14_UI_OUTCOME"], "expectedSelectedTests": 10}
+          try:
+              data = json.loads((temp/"all14-ui.summary.json").read_text())
+              ui.update({k: data[k] for k in keys})
+          except (OSError, ValueError, KeyError) as error:
+              ui["summaryUnavailable"] = str(error)
+          ui["completePass"] = (ui["stepOutcome"] == "success" and ui.get("totalTestCount") == 10
+                                and ui.get("passedTests") == 10 and ui.get("failedTests") == 0
+                                and ui.get("skippedTests") == 0 and ui.get("expectedFailures") == 0)
+          counts["all14-ui"] = ui
+          print("Optional selected UI result (not a local safety gate):", ui)
+          (temp/"native-counts.json").write_text(json.dumps(counts, indent=2) + "\n")
+          PY
+
+      - name: Build and verify standalone ARM64 iPhoneOS IPA
+        id: local_package
+        if: steps.test_counts.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash Scripts/package-personal-team.sh "$RUNNER_TEMP/kado-personal-local" local \
+            "$RUNNER_TEMP/kado-dist" "$GITHUB_WORKSPACE" "$GITHUB_SHA"
+
+      - name: Build and verify optional widget-capable ARM64 iPhoneOS IPA
+        id: widget_package
+        if: steps.local_package.outcome == 'success' && env.BUILD_WIDGET_VARIANT == 'true'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/kado-personal-widgets"
+          python3 Scripts/stage-personal-team.py --source "$GITHUB_WORKSPACE" \
+            --ref "$GITHUB_SHA" --output "$stage" --variant widgets
+          python3 Scripts/verify-personal-ipa.py stage --source "$GITHUB_WORKSPACE" \
+            --stage "$stage" --variant widgets --commit "$GITHUB_SHA"
+          bash Scripts/package-personal-team.sh "$stage" widgets \
+            "$RUNNER_TEMP/kado-dist" "$GITHUB_WORKSPACE" "$GITHUB_SHA"
+
+      - name: Prepare provenance and explicit QA release notes
+        id: asset_notes
+        if: always() && steps.local_package.outcome == 'success'
+        env:
+          WIDGET_OUTCOME: ${{ steps.widget_package.outcome }}
+          ALL14_UI_OUTCOME: ${{ steps.all14_ui.outcome }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          dist="$RUNNER_TEMP/kado-dist"
+          cp LICENSE "$dist/LICENSE"
+          cp Scripts/OFL-Fraunces.txt Scripts/THIRD_PARTY_NOTICES.md "$dist/"
+          cp "$RUNNER_TEMP/native-counts.json" "$dist/"
+          # Logs may be missing if the optional UI run aborted early. Export
+          # actual test-result JSON whenever available, never fabricate zero.
+          shopt -s nullglob
+          for report in "$RUNNER_TEMP/"*.summary.json "$RUNNER_TEMP/"*.tests.json; do
+            if [[ -s "$report" ]]; then cp "$report" "$dist/"; fi
+          done
+          # A failed optional UI result can be inspected from its exact
+          # synthetic-data result bundle in the private draft. Keep it
+          # separate and explicitly draft-only; root may remove it before
+          # eventual public release. Do not lose the usable app-only IPA
+          # if the optional diagnostics cannot be zipped.
+          if [[ "$ALL14_UI_OUTCOME" != success && -d "$RUNNER_TEMP/kado-all14-ui.xcresult" ]]; then
+            diagnostic="$RUNNER_TEMP/DRAFT-ONLY-all14-ui.xcresult.zip"
+            if ditto -c -k --norsrc --keepParent "$RUNNER_TEMP/kado-all14-ui.xcresult" "$diagnostic" &&
+               [[ "$(stat -f %z "$diagnostic")" -lt 2147483648 ]] && unzip -tq "$diagnostic"; then
+              cp "$diagnostic" "$dist/"
+            else
+              echo "Optional UI result ZIP unavailable; JSON/logs remain authoritative."
+            fi
+          fi
+          {
+            echo "Source commit: $GITHUB_SHA"
+            echo "Source tree: $(git rev-parse HEAD^{tree})"
+            echo "Runner: $RUNNER_OS $RUNNER_ARCH"
+            xcodebuild -version
+            echo "Native local-mode simulator acceptance: passed"
+            echo "Focused all-candidate simulator unit gate: passed"
+            echo "Optional focused all-candidate simulator UI step: $ALL14_UI_OUTCOME"
+            cat "$RUNNER_TEMP/native-counts.json"
+            echo "Optional widget package step: $WIDGET_OUTCOME"
+            echo "Physical iPhone installation and real Apple provisioning: not tested"
+            echo "CloudKit network, actual StoreKit, live Home Screen widget/Shortcuts: not verified"
+          } > "$dist/provenance.txt"
+          cat > "$dist/release-notes.md" <<'NOTES'
+          ## Unofficial fork-only Personal Team QA preview
+          This test build is not an App Store release or a directly installable signed IPA. Use your existing SideStore installation to sign with your own Apple Personal Team; Developer Mode is required for direct development-signed installation. Free provisioning profiles expire after seven days and need refreshing. No Apple account or signing credentials are included. SideStore documentation: https://docs.sidestore.io/docs/faq.
+
+          The QA variants have distinct bundle IDs and local SwiftData files. iCloud sync and purchases are disabled. Keep synthetic test data separate and export it before changing signing account or replacing the app. For LiveContainer, use the app-only IPA in a fresh separate guest data container, not real or imported personal data. LiveContainer guest data containers are not separate OS app sandboxes; guest app extensions are unsupported. No live widgets, real Shortcuts integration or local notification delivery is promised for LiveContainer. See https://github.com/LiveContainer/LiveContainer and https://github.com/LiveContainer/livecontainer.github.io/blob/main/docs/faq.md.
+
+          The standalone IPA omits live widgets; the in-app widget previews are visual only. If a widget IPA is present, it is for direct SideStore installation, not LiveContainer. Its placeholder ad-hoc signature declares only the isolated QA group. Keep SideStore's normal team-ID suffix remapping and the extension's own App ID/profile (do not reuse the main app profile for the child extension on a free team). SideStore's provisioning source appends the team identifier to the group; Kadō only accepts its own exact group or the corresponding allowlisted team suffix with actual container access. If signing or group access fails, use the standalone IPA. Actual widget placement/data refresh and physical device installation have not been verified.
+
+          The normal local-mode tests and focused unit gate must pass. Optional focused UI results are recorded exactly in native-counts.json and result JSON; failed/skipped UI checks are not verified features. Native simulator evidence is not a real-device signing or feature guarantee. Package checks, source commit, staging manifests, license notices and SHA-256 checksums accompany this draft. Any DRAFT-ONLY result bundle contains synthetic QA diagnostics for review, not a public release asset.
+          NOTES
+          printf '\nOptional widget package step: %s. Optional feature UI step: %s.\n' "$WIDGET_OUTCOME" "$ALL14_UI_OUTCOME" >> "$dist/release-notes.md"
+          cat "$RUNNER_TEMP/native-counts.json" >> "$dist/release-notes.md"
+          (
+            cd "$dist"
+            shasum -a 256 ./* > SHA256SUMS
+            shasum -a 256 -c SHA256SUMS
+          )
+          # Preserve verified app-only assets even if optional widget packaging failed.
+          ls -lh "$dist"
+
+      - name: Create gated draft prerelease and independently verify uploaded assets
+        if: always() && steps.asset_notes.outcome == 'success' && env.CREATE_DRAFT_RELEASE == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = Platinumnion/kado
+          test "$GITHUB_REF_NAME" = qa/personalteam-14-20261229
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          dist="$RUNNER_TEMP/kado-dist"
+          tag="personalteam-qa-${GITHUB_SHA:0:12}"
+          # No clobber, no overwrite, no duplicate release or tag.
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
+             gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
+            echo "Existing release/tag: $tag; refusing to overwrite." >&2
+            exit 1
+          fi
+          assets=("$dist"/*)
+          gh release create "$tag" "${assets[@]}" --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --draft --prerelease --latest=false \
+            --title "Kadō Personal Team QA ${GITHUB_SHA:0:12}" --notes-file "$dist/release-notes.md"
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" \
+            --json isDraft,isPrerelease,targetCommitish,tagName,assets,url > "$RUNNER_TEMP/draft.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          temp = Path(os.environ["RUNNER_TEMP"])
+          release = json.loads((temp/"draft.json").read_text())
+          assert release["isDraft"] and release["isPrerelease"], release
+          assert release["targetCommitish"] == os.environ["GITHUB_SHA"], release
+          expected = {p.name: p.stat().st_size for p in (temp/"kado-dist").iterdir() if p.is_file()}
+          actual = {a["name"]: a["size"] for a in release["assets"]}
+          assert actual == expected, (actual, expected)
+          print("Draft and exact asset sizes verified:", release["url"])
+          PY
+          mkdir "$RUNNER_TEMP/draft-download"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" \
+            --dir "$RUNNER_TEMP/draft-download" --pattern '*'
+          (
+            cd "$RUNNER_TEMP/draft-download"
+            shasum -a 256 -c SHA256SUMS
+          )
+          cmp "$dist/SHA256SUMS" "$RUNNER_TEMP/draft-download/SHA256SUMS"
+          echo "Verified draft assets by download. Do not publish automatically."
