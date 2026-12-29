@@ -263,6 +263,7 @@ enum AccessibilityID {
         /// The row that pushes the Appearance screen (habit colours,
         /// app icon).
         static let appearanceRow = "settings.appearance"
+        static let counterCalendarTargetToggle = "settings.counterCalendar.requiresTarget"
         /// The row that pushes the Archived habits list. A
         /// `NavigationLink` in a `Form` is one element already, so this
         /// lands on a leaf.

@@ -10,6 +10,8 @@ import KadoCore
 /// `firstWeekday`, which `KadoApp` derives from Settings → Week.
 struct MonthlyCalendarView<PopoverContent: View>: View {
     @Environment(\.habitTheme) private var habitTheme
+    @AppStorage(CounterCalendarDefaults.key)
+    private var requiresCounterTarget = CounterCalendarDefaults.defaultValue
     let habit: Habit
     let completions: [Completion]
     @Binding var month: Date
@@ -191,6 +193,11 @@ struct MonthlyCalendarView<PopoverContent: View>: View {
                         .font(.system(size: 7))
                         .foregroundStyle(Color.kadoForegroundSecondary)
                         .accessibilityHidden(true)
+                } else if state == .partial {
+                    Image(systemName: "circle.lefthalf.filled")
+                        .font(.system(size: 7))
+                        .foregroundStyle(Color.kadoForeground)
+                        .accessibilityHidden(true)
                 }
                 Circle()
                     .fill(Color.kadoForegroundSecondary)
@@ -231,53 +238,21 @@ struct MonthlyCalendarView<PopoverContent: View>: View {
         )
     }
 
-    private enum CellState {
-        case future       // after today
-        case completed    // done on this day
-        case missed       // past / today, due, not done
-        case paused
-        case nonDue       // past / today, not due (schedule skip)
-        case beforeStart  // before the habit's effective start
-    }
+    private typealias CellState = MonthlyCalendarDayState
 
     private func state(for day: Date) -> CellState {
-        // `today` is already the logical day's midnight.
-        if habit.isPaused(on: day, calendar: calendar) { return .paused }
-        if day > today {
-            return .future
-        }
-        // Still tappable, unlike on the Overview: this calendar is where
-        // back-dating lives, and its popover says the start will move
-        // (issue #104).
-        if habit.isBeforeStart(day, completions: completions, calendar: calendar) {
-            return .beforeStart
-        }
-        let completedOnDay = completions.contains { c in
-            c.habitID == habit.id && c.value > 0 && calendar.isDate(c.date, inSameDayAs: day)
-        }
-        switch habit.type {
-        case .negative:
-            return completedOnDay ? .missed : .completed
-        case .binary, .counter, .timer:
-            if completedOnDay { return .completed }
-            return dayIsDue(day) ? .missed : .nonDue
-        }
-    }
-
-    /// Deliberately the shared evaluator rather than a local copy of
-    /// the frequency rules. The private re-implementation this
-    /// replaces treated `.daysPerWeek` as always due (so rest days
-    /// read as "missed") and ignored `archivedAt` — and having two
-    /// copies is what let this view and the Overview grid drift apart
-    /// in the first place (issue #57).
-    private func dayIsDue(_ day: Date) -> Bool {
-        frequencyEvaluator.isDue(habit: habit, on: day, completions: completions)
+        MonthlyCalendarDayState.resolve(
+            habit: habit, completions: completions, day: day, today: today,
+            calendar: calendar, frequencyEvaluator: frequencyEvaluator,
+            requiresCounterTarget: requiresCounterTarget
+        )
     }
 
     private func fill(for state: CellState) -> Color {
         switch state {
         case .future: Color.kadoHairline
         case .completed: habit.color.color(in: habitTheme)
+        case .partial: habit.color.tint(.tileLight, in: habitTheme)
         case .missed: Color.kadoPaper200
         case .paused, .nonDue, .beforeStart: Color.kadoHairline.opacity(0.4)
         }
@@ -287,7 +262,7 @@ struct MonthlyCalendarView<PopoverContent: View>: View {
         switch state {
         case .future: .kadoForegroundSecondary
         case .completed: habit.color.onFill(in: habitTheme)
-        case .missed: .kadoForeground
+        case .missed, .partial: .kadoForeground
         case .paused, .nonDue, .beforeStart: .kadoForegroundSecondary
         }
     }
@@ -309,6 +284,7 @@ struct MonthlyCalendarView<PopoverContent: View>: View {
         let stateString: String
         switch state {
         case .completed: stateString = String(localized: "completed")
+        case .partial: stateString = String(localized: "partial progress")
         case .missed: stateString = String(localized: "missed")
         case .paused: stateString = String(localized: "paused")
         case .nonDue: stateString = String(localized: "not scheduled")

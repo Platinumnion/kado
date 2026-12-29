@@ -1489,6 +1489,23 @@
         }
       }
     },
+    "Counter calendar" : {
+      "comment" : "Settings Appearance section for counter calendar display.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counter calendar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Calendrier des compteurs"
+          }
+        }
+      }
+    },
     "Create habits from the Today tab to see them here." : {
       "comment" : "Empty-state description on the Overview tab when no habits exist.",
       "extractionState" : "stale",
@@ -3684,6 +3701,23 @@
         }
       }
     },
+    "partial progress" : {
+      "comment" : "Habit detail calendar accessibility state below a counter target.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "partial progress"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "progression partielle"
+          }
+        }
+      }
+    },
     "Pick a habit" : {
       "comment" : "Accessibility label for an unpicked lock widget.",
       "extractionState" : "stale",
@@ -3944,6 +3978,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remplace tes données par un jeu de démonstration. Tes données réelles sont conservées et reviennent quand tu désactives ce mode. Les modifications faites en mode développeur sont effacées au prochain passage."
+          }
+        }
+      }
+    },
+    "Require counter target" : {
+      "comment" : "Toggle to use a full counter calendar tile only at the daily target.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Require counter target"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Exiger l’objectif du compteur"
           }
         }
       }
@@ -5203,6 +5254,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "à venir"
+          }
+        }
+      }
+    },
+    "Use the full habit colour only when the current daily counter target is reached. Earlier days use the current target too. Scores and streaks are unchanged." : {
+      "comment" : "Explain that the calendar setting changes only display, using the current target.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the full habit colour only when the current daily counter target is reached. Earlier days use the current target too. Scores and streaks are unchanged."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La couleur pleine de l’habitude apparaît uniquement lorsque l’objectif quotidien actuel du compteur est atteint. Cet objectif s’applique aussi aux jours passés. Les scores et les séries restent inchangés."
           }
         }
       }

@@ -147,6 +147,9 @@ nonisolated enum UITestSupport {
         let arguments = ProcessInfo.processInfo.arguments
         if arguments.contains(Argument.resetState) {
             resetState()
+            // Default calendar display for a fresh test, but preserve
+            // it when a test relaunches the same disposable store.
+            UserDefaults.standard.removeObject(forKey: CounterCalendarDefaults.key)
         }
         // Written unconditionally, so a run never inherits the flag the
         // last one left in the shared suite.
