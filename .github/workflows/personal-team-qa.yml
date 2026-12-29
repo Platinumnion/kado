@@ -9,12 +9,12 @@ permissions:
 
 concurrency:
   group: personal-team-qa-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   verify:
     if: github.repository == 'Platinumnion/kado'
-    runs-on: macos-26-intel
+    runs-on: macos-26
     timeout-minutes: 240
     # The optional write capability is used only by the gated final draft
     # step after successful tests and package inspection; never publishes.
@@ -45,7 +45,7 @@ jobs:
           echo "Source: $(git rev-parse HEAD) tree $(git rev-parse HEAD^{tree})"
           echo "Runner: $RUNNER_OS $RUNNER_ARCH"
           sw_vers
-          test "$RUNNER_ARCH" = X64
+          test "$RUNNER_ARCH" = ARM64
           sudo xcode-select --switch "/Applications/Xcode_${XCODE_VERSION}.app/Contents/Developer"
           xcodebuild -version
           test "$(xcodebuild -version | head -1)" = 'Xcode 26.5'
@@ -76,6 +76,7 @@ jobs:
 
       - name: Cold normal launch, edit, historical log and persistent real local store
         id: local_acceptance
+        timeout-minutes: 90
         shell: bash
         run: |
           set -euo pipefail
@@ -192,7 +193,7 @@ jobs:
         id: all14_ui
         if: steps.local_acceptance.outcome == 'success' && steps.all14_units.outcome == 'success'
         timeout-minutes: 60
-        # Optional feature UI findings on Intel must be recorded, not
+        # Optional feature UI findings must be recorded, not
         # misrepresented as safety failures or silently called green.
         continue-on-error: true
         shell: bash
