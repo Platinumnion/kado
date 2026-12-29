@@ -76,6 +76,39 @@
         }
       }
     },
+    "Daily amounts" : {
+      "comment" : "Title of the counter history chart.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quantités par jour"
+          }
+        }
+      }
+    },
+    "Month total" : {
+      "comment" : "Label for the sum of recorded amounts in the selected month.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Total du mois"
+          }
+        }
+      }
+    },
+    "No recorded amounts this month." : {
+      "comment" : "Empty month message in the counter history chart.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucune quantité enregistrée ce mois-ci."
+          }
+        }
+      }
+    },
     "Open Appearance" : {
       "comment" : "Button on the Today announcement card that opens Settings › Appearance.",
       "localizations" : {
@@ -5220,8 +5253,7 @@
       }
     },
     "Value" : {
-      "comment" : "Title of the `value` parameter on LogHabitValueIntent.",
-      "extractionState" : "stale",
+      "comment" : "Counter history chart measure and logging intent value.",
       "localizations" : {
         "fr" : {
           "stringUnit" : {

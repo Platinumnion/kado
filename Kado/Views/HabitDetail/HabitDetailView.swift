@@ -138,6 +138,17 @@ struct HabitDetailView: View {
                         .presentationCompactAdaptation(.popover)
                     }
                 )
+                if case .counter = habit.type {
+                    let month = displayedMonth ?? today
+                    CounterHistoryChart(
+                        series: CounterHistorySeries(
+                            habitID: habit.id, completions: completions,
+                            month: month, today: today, calendar: calendar
+                        ),
+                        month: month,
+                        habitColor: habit.color
+                    )
+                }
                 CompletionHistoryList(
                     habitType: habit.type,
                     completions: completions,

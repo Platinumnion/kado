@@ -134,6 +134,9 @@ enum AccessibilityID {
         /// photographs is a whole one — a capture taken on the 5th
         /// otherwise shows five filled days and twenty-five empty.
         static let previousMonthButton = "habitDetail.previousMonth"
+        static let counterHistoryTitle = "habitDetail.counterHistory.title"
+        static let counterHistoryEmpty = "habitDetail.counterHistory.empty"
+        static let counterHistoryTotal = "habitDetail.counterHistory.total"
         /// One cell of the monthly calendar, by day-of-month. The cell
         /// collapses to a single element already, so this lands on a
         /// leaf. Unique only within the month on screen — a test that
