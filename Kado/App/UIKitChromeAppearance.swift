@@ -1,4 +1,5 @@
 import UIKit
+import SwiftUI
 import KadoCore
 
 /// App-only UIKit bridge; WidgetKit does not use navigation bars.
