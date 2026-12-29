@@ -91,6 +91,28 @@ final class PersonalTeamNormalLaunchTests: XCTestCase {
         description.tap()
         let savedDescription = "Saved in the local QA store"
         description.typeText(savedDescription)
+        let fullDescription = NSPredicate(format: "value == %@", savedDescription)
+        let entered = XCTNSPredicateExpectation(predicate: fullDescription, object: description)
+        if XCTWaiter.wait(for: [entered], timeout: 10) != .completed {
+            let observed = description.value as? String ?? ""
+            if observed != savedDescription {
+                // A slow simulator may deliver only an initial prefix of
+                // typeText's keystrokes. Record it before one bounded,
+                // user-like attempt to enter exactly the missing suffix.
+                print("Local QA description input was incomplete before Save: \(String(reflecting: observed))")
+                capture(app, "local-normal-launch-incomplete-description-input")
+                guard !observed.isEmpty, savedDescription.hasPrefix(observed) else {
+                    XCTFail("Unexpected description input before Save: \(String(reflecting: observed))")
+                    return
+                }
+                description.typeText(String(savedDescription.dropFirst(observed.count)))
+                let remainingEntered = XCTNSPredicateExpectation(predicate: fullDescription, object: description)
+                XCTAssertEqual(XCTWaiter.wait(for: [remainingEntered], timeout: 10), .completed,
+                               "The complete description must be present in the field before Save.")
+            }
+        }
+        XCTAssertEqual(description.value as? String, savedDescription,
+                       "Pre-save field value must match the complete intended description.")
         app.buttons[AccessibilityID.NewHabit.saveButton].firstMatch.tap()
         XCTAssertTrue(description.waitForNonExistence(timeout: 10))
         let displayed = app.staticTexts[AccessibilityID.HabitDetail.descriptionText].firstMatch
