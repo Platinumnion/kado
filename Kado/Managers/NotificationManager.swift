@@ -107,10 +107,26 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping @Sendable (UNNotificationPresentationOptions) -> Void
     ) {
-        // Show the banner even while the app is foregrounded —
-        // otherwise the user dismisses it without seeing why their
-        // own reminder fired.
-        completionHandler([.banner, .sound])
+        // iOS handles local reminders itself when the app is suspended.
+        // While foregrounded, recheck a potentially stale request against
+        // the live store before showing the banner.
+        guard notification.request.identifier.hasPrefix(DefaultNotificationScheduler.identifierPrefix),
+              let habitID = (notification.request.content.userInfo["habitID"] as? String)
+                .flatMap(UUID.init(uuidString:))
+        else {
+            completionHandler([.banner, .sound])
+            return
+        }
+        let scheduledComponents = (notification.request.trigger as? UNCalendarNotificationTrigger)?.dateComponents
+        let deliveredAt = notification.date
+        Task { @MainActor in
+            let calendar = WeekStartDefaults.calendar()
+            let fireDate = scheduledComponents.flatMap { calendar.date(from: $0) } ?? deliveredAt
+            let shouldPresent = self.shouldPresentReminder(
+                habitID: habitID, fireDate: fireDate, calendar: calendar
+            )
+            completionHandler(shouldPresent ? [.banner, .sound] : [])
+        }
     }
 
     nonisolated func userNotificationCenter(
@@ -136,6 +152,22 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
             }
             completionHandler()
         }
+    }
+
+    private func shouldPresentReminder(habitID: UUID, fireDate: Date, calendar: Calendar) -> Bool {
+        // A fetch failure is not proof of completion; keep the banner.
+        guard let container = try? ActiveContainer.shared.get(),
+              let records = try? container.mainContext.fetch(FetchDescriptor<HabitRecord>())
+        else { return true }
+        guard let record = records.first(where: { $0.id == habitID }) else { return false }
+        let habit = record.snapshot
+        let completions = record.completions?.compactMap(\.snapshot) ?? []
+        return DefaultFrequencyEvaluator(calendar: calendar).isOutstanding(
+            habit: habit, on: fireDate, completions: completions
+        ) && ReminderOccurrencePolicy.needsAttention(
+            habit: habit, completions: completions,
+            fireDate: fireDate, boundary: DayStartDefaults.boundary(calendar: calendar)
+        )
     }
 
     // MARK: - Complete handling

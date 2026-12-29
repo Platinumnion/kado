@@ -53,6 +53,7 @@ public struct CompleteHabitIntent: AppIntent {
         // so the snapshot is already current.
         if outcome != .opensApp {
             WidgetSnapshotBuilder.rebuildAndWrite(using: container.mainContext)
+            await RemindersSync.rescheduleAll(using: container.mainContext)?.value
         }
         return .result(dialog: Self.dialog(for: outcome, habitName: habit.name))
     }

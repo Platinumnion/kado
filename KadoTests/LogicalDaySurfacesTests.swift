@@ -131,8 +131,8 @@ struct LogicalDaySurfacesTests {
     /// 9 PM regardless of where the day boundary sits. This test exists
     /// so a future "make everything consistent" refactor has to argue
     /// with a red bar rather than silently shifting people's alarms.
-    @Test("Reminders schedule on wall-clock days regardless of the day boundary")
-    func remindersIgnoreTheDayBoundary() async throws {
+    @Test("Reminder window retains its civil dates at a custom day boundary")
+    func reminderWindowKeepsCivilDates() async throws {
         // Hoisted: the scheduler's `now` closure is @Sendable and
         // can't reach back into this MainActor-isolated suite.
         let atTwoAM = TestCalendar.instant(calendar, 2026, 8, 11, 2, 0)
@@ -143,7 +143,8 @@ struct LogicalDaySurfacesTests {
                 frequencyEvaluator: DefaultFrequencyEvaluator(calendar: calendar),
                 streakCalculator: DefaultStreakCalculator(calendar: calendar),
                 calendar: calendar,
-                now: { atTwoAM }
+                now: { atTwoAM },
+                dayStartHour: { 4 }
             )
             let habit = Habit(
                 name: "Meditate",
@@ -158,9 +159,9 @@ struct LogicalDaySurfacesTests {
             return await center.pendingNotificationRequests().map(\.identifier).sorted()
         }
 
-        // The scheduler reads no day-boundary state at all, so the
-        // window it produces at 02:00 starts on the wall-clock day —
-        // Aug 11, not the logical Aug 10 that Today is showing.
+        // Its window still starts on the wall-clock day — Aug 11,
+        // not the logical Aug 10 Today is showing. The completion
+        // check at the 21:00 alarm belongs to Aug 11.
         let identifiers = await scheduledIdentifiers()
 
         #expect(identifiers.contains { $0.hasSuffix("2026-08-11") })
@@ -176,7 +177,8 @@ struct LogicalDaySurfacesTests {
             frequencyEvaluator: DefaultFrequencyEvaluator(calendar: calendar),
             streakCalculator: DefaultStreakCalculator(calendar: calendar),
             calendar: calendar,
-            now: { atTwoAM }
+            now: { atTwoAM },
+            dayStartHour: { 4 }
         )
         let habit = Habit(
             name: "Meditate",

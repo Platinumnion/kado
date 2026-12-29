@@ -123,14 +123,13 @@ struct KadoApp: App {
         #endif
         DevModeDefaults.migrateFromStandardIfNeeded()
         KadoFont.register()
-        // The scheduler's reminder copy quotes a streak, and a
-        // days-per-week streak is counted in calendar weeks — so it
-        // needs the user's week, not the region's. Read from
-        // `UserDefaults` rather than `@AppStorage`: `init` runs before
-        // any property wrapper is readable.
+        // Resolve current week/day preferences at reconciliation time:
+        // the app may have changed time zones or its rollover while the
+        // scheduler instance stays alive.
         let scheduler = DefaultNotificationScheduler(
             center: LiveUserNotificationCenter(),
-            calendar: WeekStartDefaults.calendar()
+            calendarProvider: { WeekStartDefaults.calendar() },
+            dayStartHour: { DayStartDefaults.hour() }
         )
         _notificationScheduler = State(initialValue: scheduler)
         _notificationManager = State(initialValue: NotificationManager(scheduler: scheduler))

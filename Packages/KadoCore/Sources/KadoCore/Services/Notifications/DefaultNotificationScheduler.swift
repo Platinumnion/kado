@@ -20,62 +20,90 @@ public final class DefaultNotificationScheduler: NotificationScheduling, @unchec
     /// `UNNotificationCategory` actions under this ID.
     public static let categoryIdentifier = "kado.habit"
 
-    /// Number of future days pre-registered per habit. Capped to stay
-    /// under iOS's 64-pending-request ceiling with ~9 habits; beyond
-    /// that the scheduler still keeps the nearest-in-time requests
-    /// and leans on the `.active` transition to top up.
+    /// Existing seven-civil-day rolling window. iOS limits pending
+    /// requests; the app's active transition tops the window up.
     public static let windowDays = 7
 
     let center: any UserNotificationCenterProtocol
-    let frequencyEvaluator: any FrequencyEvaluating
-    let streakCalculator: any StreakCalculating
-    let calendar: Calendar
+    let frequencyEvaluator: (any FrequencyEvaluating)?
+    let streakCalculator: (any StreakCalculating)?
+    let calendarProvider: @Sendable () -> Calendar
     let now: @Sendable () -> Date
+    let dayStartHour: @Sendable () -> Int
 
-    /// The two services default to implementations built on the
-    /// `calendar` passed in, and are resolved in the body rather than
-    /// as default arguments — a default argument cannot reference
-    /// another parameter, so spelling them
-    /// `= DefaultFrequencyEvaluator()` would silently pin them to
-    /// `Calendar.current` while `rescheduleAll` computed its days in
-    /// the caller's calendar. Same footgun as `WidgetSnapshotBuilder`.
+    /// Resolve the calendar, day start and default services together
+    /// on every reconciliation. Production provides live preferences
+    /// (including the current time zone); tests can pin a calendar and
+    /// inject their own services without touching shared defaults.
     public init(
         center: any UserNotificationCenterProtocol,
         frequencyEvaluator: (any FrequencyEvaluating)? = nil,
         streakCalculator: (any StreakCalculating)? = nil,
         calendar: Calendar = .current,
-        now: @escaping @Sendable () -> Date = { Date() }
+        now: @escaping @Sendable () -> Date = { Date() },
+        calendarProvider: (@Sendable () -> Calendar)? = nil,
+        dayStartHour: @escaping @Sendable () -> Int = { 0 }
     ) {
         self.center = center
         self.frequencyEvaluator = frequencyEvaluator
-            ?? DefaultFrequencyEvaluator(calendar: calendar)
         self.streakCalculator = streakCalculator
-            ?? DefaultStreakCalculator(calendar: calendar)
-        self.calendar = calendar
+        self.calendarProvider = calendarProvider ?? { calendar }
         self.now = now
+        self.dayStartHour = dayStartHour
     }
 
     public func rescheduleAll(habits: [Habit], completions: [Completion]) async {
-        await clearAllOwnedRequests()
-        let today = calendar.startOfDay(for: now())
+        let calendar = calendarProvider()
+        let boundary = DayBoundary(calendar: calendar, startHour: dayStartHour())
+        let frequencyEvaluator = self.frequencyEvaluator ?? DefaultFrequencyEvaluator(calendar: calendar)
+        let streakCalculator = self.streakCalculator ?? DefaultStreakCalculator(calendar: calendar)
+        let reference = now()
+        let today = calendar.startOfDay(for: reference)
+        var desired: [UNNotificationRequest] = []
+
         for habit in habits where habit.remindersEnabled && habit.archivedAt == nil {
             let habitCompletions = completions.filter { $0.habitID == habit.id }
-            let streak = streakCalculator.current(for: habit, completions: habitCompletions, asOf: now())
+            let streak = streakCalculator.current(for: habit, completions: habitCompletions, asOf: reference)
             for offset in 0..<Self.windowDays {
                 guard let day = calendar.date(byAdding: .day, value: offset, to: today) else { continue }
-                // `isOutstanding`, not `isDue`: a reminder asks
-                // "does this still need doing?", which is exactly the
-                // question whose answer today's own completions should
-                // change. Future days hold no completions, so the two
-                // only differ for `day == today`.
+                // Keep the existing civil-day frequency cadence and
+                // weekly-quota rule. Completion is a separate check at
+                // the alarm's wall-clock time, which can belong to the
+                // previous logical day under a custom rollover.
                 guard frequencyEvaluator.isOutstanding(
-                    habit: habit,
-                    on: day,
-                    completions: habitCompletions
+                    habit: habit, on: day, completions: habitCompletions
                 ) else { continue }
-                let request = makeRequest(habit: habit, day: day, streak: streak)
-                try? await center.add(request)
+                var components = calendar.dateComponents([.year, .month, .day], from: day)
+                components.hour = habit.reminderHour
+                components.minute = habit.reminderMinute
+                components.timeZone = calendar.timeZone
+                // Never re-register a past occurrence: undoing today's
+                // completion after the alarm time must not replay it.
+                guard let fireDate = calendar.date(from: components),
+                      fireDate > reference,
+                      ReminderOccurrencePolicy.needsAttention(
+                        habit: habit, completions: habitCompletions,
+                        fireDate: fireDate, boundary: boundary
+                      )
+                else { continue }
+                desired.append(makeRequest(habit: habit, day: day, streak: streak,
+                                           components: components, calendar: calendar))
             }
+        }
+
+        // Only remove obsolete occurrences. Adding a request with an
+        // existing identifier replaces that request in UserNotifications;
+        // it does not first leave tomorrow's reminder unscheduled.
+        let pending = await center.pendingNotificationRequests()
+        let desiredIDs = Set(desired.map(\.identifier))
+        let obsolete = pending.map(\.identifier).filter {
+            $0.hasPrefix(Self.identifierPrefix) && !desiredIDs.contains($0)
+        }
+        if !obsolete.isEmpty {
+            await center.removePendingNotificationRequests(withIdentifiers: obsolete)
+        }
+        for request in desired {
+            try? await center.add(request)
         }
     }
 
@@ -97,16 +125,13 @@ public final class DefaultNotificationScheduler: NotificationScheduling, @unchec
 
     // MARK: - Internals
 
-    private func clearAllOwnedRequests() async {
-        let pending = await center.pendingNotificationRequests()
-        let ours = pending
-            .map(\.identifier)
-            .filter { $0.hasPrefix(Self.identifierPrefix) }
-        guard !ours.isEmpty else { return }
-        await center.removePendingNotificationRequests(withIdentifiers: ours)
-    }
-
-    private func makeRequest(habit: Habit, day: Date, streak: Int) -> UNNotificationRequest {
+    private func makeRequest(
+        habit: Habit,
+        day: Date,
+        streak: Int,
+        components: DateComponents,
+        calendar: Calendar
+    ) -> UNNotificationRequest {
         let content = UNMutableNotificationContent()
         // Title is the habit name — that's what the user asked to be
         // reminded of. Body (when present) augments with a streak
@@ -120,13 +145,9 @@ public final class DefaultNotificationScheduler: NotificationScheduling, @unchec
         content.userInfo = ["habitID": habit.id.uuidString]
         content.sound = .default
 
-        var components = calendar.dateComponents([.year, .month, .day], from: day)
-        components.hour = habit.reminderHour
-        components.minute = habit.reminderMinute
-        components.timeZone = calendar.timeZone
         let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
 
-        let identifier = Self.identifierPrefix + habit.id.uuidString + "." + dayFormatter.string(from: day)
+        let identifier = Self.identifierPrefix + habit.id.uuidString + "." + dayFormatter(calendar: calendar).string(from: day)
         return UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
     }
 
@@ -140,7 +161,7 @@ public final class DefaultNotificationScheduler: NotificationScheduling, @unchec
         return String(format: format, streak)
     }
 
-    private var dayFormatter: DateFormatter {
+    private func dayFormatter(calendar: Calendar) -> DateFormatter {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "yyyy-MM-dd"

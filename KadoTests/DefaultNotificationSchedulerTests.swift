@@ -10,7 +10,10 @@ struct DefaultNotificationSchedulerTests {
     /// Convenience: build a scheduler + fake center anchored to
     /// `TestCalendar`'s Monday reference date so every test reasons
     /// about the same "today."
-    private func makeScheduler(now: Date = TestCalendar.day(0))
+    private func makeScheduler(
+        now: Date = TestCalendar.instant(TestCalendar.utc, 2026, 4, 13, 8),
+        dayStartHour: Int = 0
+    )
         -> (DefaultNotificationScheduler, FakeUserNotificationCenter)
     {
         let center = FakeUserNotificationCenter()
@@ -19,13 +22,15 @@ struct DefaultNotificationSchedulerTests {
             frequencyEvaluator: DefaultFrequencyEvaluator(calendar: TestCalendar.utc),
             streakCalculator: DefaultStreakCalculator(calendar: TestCalendar.utc),
             calendar: TestCalendar.utc,
-            now: { now }
+            now: { now },
+            dayStartHour: { dayStartHour }
         )
         return (scheduler, center)
     }
 
     private func makeHabit(
         frequency: Frequency = .daily,
+        type: HabitType = .binary,
         createdOffset: Int = -30,
         reminderHour: Int = 9,
         reminderMinute: Int = 0,
@@ -35,7 +40,7 @@ struct DefaultNotificationSchedulerTests {
         Habit(
             name: "Meditate",
             frequency: frequency,
-            type: .binary,
+            type: type,
             createdAt: TestCalendar.day(createdOffset),
             archivedAt: archivedOffset.map { TestCalendar.day($0) },
             remindersEnabled: remindersEnabled,
@@ -110,6 +115,109 @@ struct DefaultNotificationSchedulerTests {
         }
         await scheduler.rescheduleAll(habits: [habit], completions: completions)
         #expect(center.pending.isEmpty)
+    }
+
+    // MARK: - Skipping completed occurrences
+
+    @Test("Completing a daily habit removes only today's request; undo before the alarm restores it")
+    func completeAndUndoPreserveFutureOccurrences() async throws {
+        let (scheduler, center) = makeScheduler()
+        let habit = makeHabit()
+        // The scheduler must leave unrelated app notifications alone.
+        let unrelated = UNNotificationRequest(
+            identifier: "other.notification", content: UNMutableNotificationContent(), trigger: nil
+        )
+        try await center.add(unrelated)
+        await scheduler.rescheduleAll(habits: [habit], completions: [])
+        let originalIDs = Set(center.pending.map(\.identifier))
+        let todayID = "kado.reminder.\(habit.id.uuidString).2026-04-13"
+        #expect(originalIDs.count == 8)
+        #expect(originalIDs.contains(todayID))
+
+        let logged = Completion(habitID: habit.id, date: TestCalendar.day(0))
+        await scheduler.rescheduleAll(habits: [habit], completions: [logged])
+        #expect(Set(center.pending.map(\.identifier)) == originalIDs.subtracting([todayID]))
+        #expect(center.removalRequests.flatMap { $0 } == [todayID])
+
+        await scheduler.rescheduleAll(habits: [habit], completions: [])
+        #expect(Set(center.pending.map(\.identifier)) == originalIDs)
+    }
+
+    @Test("A past occurrence isn't re-registered after undo")
+    func pastReminderNotReplayed() async {
+        let (scheduler, center) = makeScheduler(now: TestCalendar.day(0))
+        let habit = makeHabit()
+        await scheduler.rescheduleAll(habits: [habit], completions: [])
+        #expect(center.pending.count == 6)
+        #expect(!center.pending.contains { $0.identifier.hasSuffix("2026-04-13") })
+    }
+
+    @Test("A note-only record does not count as completion")
+    func noteOnlyStillReminds() async {
+        let (scheduler, center) = makeScheduler()
+        let habit = makeHabit()
+        let note = Completion(habitID: habit.id, date: TestCalendar.day(0), value: 0, note: "A note")
+        await scheduler.rescheduleAll(habits: [habit], completions: [note])
+        #expect(center.pending.count == 7)
+    }
+
+    @Test("Counter and timer skip only after their displayed target is met")
+    func targetsMustBeReached() async {
+        let cases: [(HabitType, Double)] = [(.counter(target: 8), 8), (.timer(targetSeconds: 600), 600)]
+        for (type, target) in cases {
+            let (scheduler, center) = makeScheduler()
+            let habit = makeHabit(type: type)
+            let partial = Completion(habitID: habit.id, date: TestCalendar.day(0), value: target - 1)
+            await scheduler.rescheduleAll(habits: [habit], completions: [partial])
+            #expect(center.pending.count == 7)
+
+            let achieved = Completion(habitID: habit.id, date: TestCalendar.day(0), value: target)
+            await scheduler.rescheduleAll(habits: [habit], completions: [achieved])
+            #expect(center.pending.count == 6)
+            #expect(!center.pending.contains { $0.identifier.hasSuffix("2026-04-13") })
+        }
+    }
+
+    @Test("An avoidance habit remains a reminder-worthy goal while the day is open")
+    func negativeIsNotAnEarlyCompletion() async {
+        let (scheduler, center) = makeScheduler()
+        let habit = makeHabit(type: .negative)
+        await scheduler.rescheduleAll(habits: [habit], completions: [])
+        #expect(center.pending.count == 7)
+
+        let slip = Completion(habitID: habit.id, date: TestCalendar.day(0))
+        await scheduler.rescheduleAll(habits: [habit], completions: [slip])
+        #expect(center.pending.count == 7)
+    }
+
+    @Test("An early-morning reminder belongs to the preceding logical day, without shifting weekdays or its alarm time")
+    func preRolloverOccurrenceUsesLogicalDay() async throws {
+        let now = TestCalendar.instant(TestCalendar.utc, 2026, 4, 14, 1)
+        let (scheduler, center) = makeScheduler(now: now, dayStartHour: 4)
+        let habit = makeHabit(frequency: .specificDays([.tuesday, .wednesday]), reminderHour: 2)
+        await scheduler.rescheduleAll(habits: [habit], completions: [])
+        #expect(center.pending.count == 2)
+
+        // Tuesday's 02:00 belongs to Monday; Wednesday's 02:00
+        // belongs to Tuesday. Monday's completion silences only Tuesday.
+        let completed = Completion(habitID: habit.id, date: TestCalendar.day(0))
+        await scheduler.rescheduleAll(habits: [habit], completions: [completed])
+        let request = try #require(center.pending.first)
+        #expect(center.pending.count == 1)
+        #expect(request.identifier.hasSuffix("2026-04-15"))
+        let trigger = try #require(request.trigger as? UNCalendarNotificationTrigger)
+        #expect(trigger.dateComponents.hour == 2)
+    }
+
+    @Test("A pause remains active for the early-morning part of its last logical day")
+    func preRolloverPauseDoesNotRemind() async {
+        let now = TestCalendar.instant(TestCalendar.utc, 2026, 4, 14, 1)
+        let (scheduler, center) = makeScheduler(now: now, dayStartHour: 4)
+        var habit = makeHabit(reminderHour: 2)
+        habit.pauses = [HabitPause(start: TestCalendar.day(0), resume: TestCalendar.day(1), calendar: TestCalendar.utc)]
+        await scheduler.rescheduleAll(habits: [habit], completions: [])
+        #expect(!center.pending.contains { $0.identifier.hasSuffix("2026-04-14") })
+        #expect(center.pending.contains { $0.identifier.hasSuffix("2026-04-15") })
     }
 
     // MARK: - Lifecycle clearing
