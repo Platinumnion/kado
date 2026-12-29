@@ -171,7 +171,6 @@
     },
     "+%lld" : {
       "comment" : "Number of additional habits not shown, with leading plus sign.",
-      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
