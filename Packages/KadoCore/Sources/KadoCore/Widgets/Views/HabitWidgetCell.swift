@@ -44,7 +44,10 @@ public struct HabitWidgetCell: View {
         } else {
             switch row.habit.typeKind {
             case .binary, .negative:
-                Button(intent: CompleteHabitIntent(habit: HabitEntity(widgetHabit: row.habit))) {
+                Button(intent: CompleteHabitIntent(
+                    habit: HabitEntity(widgetHabit: row.habit),
+                    toggleCompletion: true
+                )) {
                     content
                 }
                 .buttonStyle(.plain)

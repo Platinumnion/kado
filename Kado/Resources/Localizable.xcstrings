@@ -219,6 +219,18 @@
         }
       }
     },
+    "%@ is already marked as done." : {
+      "comment" : "Siri dialog when a Complete Habit action finds an existing completion.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ : c’est déjà fait."
+          }
+        }
+      }
+    },
     "%@ isn't in Kadō — open the app to set it up first." : {
       "comment" : "Siri dialog when GetHabitStatsIntent can't find the habit in the snapshot.",
       "extractionState" : "stale",
@@ -2879,14 +2891,14 @@
         }
       }
     },
-    "Mark a habit as done for today, or undo if it's already done." : {
+    "Mark a habit as done for today. Enable Toggle Completion to undo an existing completion." : {
       "comment" : "Description of the CompleteHabitIntent shown in the Shortcuts app.",
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Marque une habitude comme faite aujourd'hui, ou annule si elle est déjà faite."
+            "state" : "needs_review",
+            "value" : "Marque une habitude comme faite aujourd’hui. Active l’option Inverser la validation pour annuler une validation existante."
           }
         }
       }
@@ -4984,6 +4996,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les pourboires ne sont pas disponibles pour le moment. Vérifie ta connexion et réessaie."
+          }
+        }
+      }
+    },
+    "Toggle Completion" : {
+      "comment" : "Optional Shortcuts parameter, off by default; enabling it restores the mark/unmark toggle.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Inverser la validation"
           }
         }
       }

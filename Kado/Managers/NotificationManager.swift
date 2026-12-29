@@ -13,7 +13,7 @@ import KadoCore
 ///   delegate on `UNUserNotificationCenter.current()`.
 /// - When the user taps **Complete**, the manager reaches the live
 ///   SwiftData container via `ActiveContainer.shared.get()` — the
-///   same path `CompleteHabitIntent` uses — and toggles today via
+///   same path `CompleteHabitIntent` uses — and completes today via
 ///   `CompletionToggler`.
 /// - After any mutation, it rebuilds the widget snapshot and asks
 ///   the scheduler to `rescheduleAll` so the now-completed day's
@@ -147,11 +147,12 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         guard record.archivedAt == nil else { return }
         // Reuse the intent's pure core so binary/negative vs
         // counter/timer semantics stay in lockstep. Counter/timer
-        // habits can't be meaningfully toggled from a banner — the
+        // habits need numeric input, which the banner can't supply — the
         // user still gets to tap the banner to open the app.
         // The reminder fires on wall-clock time, but the tick it
         // applies lands on the logical day — so a 1am banner completes
-        // the day Today is still showing.
+        // the day Today is still showing. A stale/repeated Complete
+        // action must not undo today's completion.
         _ = try? CompleteHabitIntent.apply(
             habitID: habitID,
             in: context,

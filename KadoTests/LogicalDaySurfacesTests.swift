@@ -45,6 +45,16 @@ struct LogicalDaySurfacesTests {
         #expect(outcome == .toggledOn)
         let stored = try #require(habit.completions?.first)
         #expect(calendar.startOfDay(for: stored.date) == TestCalendar.instant(calendar, 2026, 8, 10))
+
+        let repeatAtThreeAM = try CompleteHabitIntent.apply(
+            habitID: habit.id,
+            in: container.mainContext,
+            calendar: calendar,
+            now: boundary.loggingInstant(for: TestCalendar.instant(calendar, 2026, 8, 11, 3, 0))
+        )
+        #expect(repeatAtThreeAM == .alreadyCompleted)
+        #expect(habit.completions?.count == 1)
+        #expect(habit.completions?.first?.id == stored.id)
     }
 
     @Test("LogHabitValueIntent before the rollover logs to the previous day")
