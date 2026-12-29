@@ -86,16 +86,22 @@ final class OverviewSortTests: KadoUITestCase {
             "identifier BEGINSWITH %@", "overview.label."
         ))
         XCTAssertTrue(labels.firstMatch.waitForExistence(timeout: 10))
-        let sortedLabels = labels.allElementsBoundByIndex.sorted { $0.frame.midY < $1.frame.midY }
+        // Snapshot each XCTest property once. Re-reading XCUIElement.frame
+        // inside a sort comparator repeatedly queries the live hierarchy.
+        let sortedLabels = labels.allElementsBoundByIndex
+            .map { (id: $0.identifier, midY: $0.frame.midY) }
+            .sorted { $0.midY < $1.midY }
         let scores = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[0-9]+%"))
-            .allElementsBoundByIndex.sorted { $0.frame.midY < $1.frame.midY }
+            .allElementsBoundByIndex
+            .map { (label: $0.label, midY: $0.frame.midY) }
+            .sorted { $0.midY < $1.midY }
         XCTAssertEqual(sortedLabels.count, 6, "All six authored fixture rows should be present.")
         XCTAssertEqual(scores.count, sortedLabels.count, "Each row should expose its score.")
         return try zip(sortedLabels, scores).map { label, score in
-            XCTAssertEqual(label.frame.midY, score.frame.midY, accuracy: 3,
+            XCTAssertEqual(label.midY, score.midY, accuracy: 3,
                            "The percentage must be alongside the row it identifies.")
             let number = try XCTUnwrap(Int(score.label.dropLast()))
-            return (label.identifier, number)
+            return (label.id, number)
         }
     }
 
@@ -104,8 +110,9 @@ final class OverviewSortTests: KadoUITestCase {
         // The List cell and its content can carry the same identifier.
         var seen = Set<String>()
         return todayRows(in: app).allElementsBoundByIndex
-            .sorted { $0.frame.midY < $1.frame.midY }
-            .map(\.identifier)
+            .map { (id: $0.identifier, midY: $0.frame.midY) }
+            .sorted { $0.midY < $1.midY }
+            .map(\.id)
             .filter { seen.insert($0).inserted }
     }
 }
