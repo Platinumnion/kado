@@ -24,7 +24,7 @@ struct MetricsChip: View {
                     Text("\(streak)")
                 }
                 .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                .foregroundStyle(HabitColor.orange.color(in: habitTheme))
+                .foregroundStyle(HabitColor.orange.accent(in: habitTheme))
                 Text("·")
                     .font(.system(size: 11, design: .monospaced))
                     .foregroundStyle(Color.kadoForegroundSecondary)

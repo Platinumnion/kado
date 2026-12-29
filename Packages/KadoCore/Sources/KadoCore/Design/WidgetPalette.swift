@@ -77,7 +77,7 @@ public struct WidgetPalette {
     /// arrives the same colour), so it collapses onto the secondary
     /// text it sits beside and keeps the row to one weight.
     public var streakAccent: Color {
-        isTinted ? foregroundSecondary : HabitColor.orange.color(in: theme)
+        isTinted ? foregroundSecondary : HabitColor.orange.accent(in: theme)
     }
 
     // MARK: - Fills
@@ -147,7 +147,12 @@ public struct WidgetPalette {
     /// 3:1 on the lifted dark-mode bases.
     public func glyphColor(_ color: HabitColor, status: WidgetStatus) -> Color {
         guard isTinted else {
-            return status == .complete ? color.onFill(in: theme) : color.color(in: theme)
+            if status == .complete { return color.onFill(in: theme) }
+            // Pastel's light bases need the hue-matched accent on
+            // resting paper. On a partial fill the ink itself can be
+            // too close to the pale hue, especially in dark mode.
+            if theme == .pastel && status == .partial { return .kadoForeground }
+            return color.accent(in: theme)
         }
         return .primary
     }

@@ -3684,6 +3684,23 @@
         }
       }
     },
+    "Pastel" : {
+      "comment" : "Habit colour theme name (Supporter pack): light, soft colours.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pastel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pastel"
+          }
+        }
+      }
+    },
     "Pick a habit" : {
       "comment" : "Accessibility label for an unpicked lock widget.",
       "extractionState" : "stale",

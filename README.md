@@ -120,8 +120,8 @@ algorithm to native iOS — MIT, free, no account, no subscription.
   both formats, round-trip tested. Open a CSV backup in Numbers or
   Excel, edit it, bring it back in.
 - **Appearance** — choose the colours your habits wear: Kadō or
-  Classic for free, and four more palettes (Muted, Vivid, Autumn,
-  Monochrome sage) plus seven alternate app icons with the Supporter
+  Classic for free, and five more palettes (Muted, Vivid, Autumn,
+  Monochrome sage, Pastel) plus seven alternate app icons with the Supporter
   pack. Widgets follow the palette.
 - **Supporter pack and Tip Jar** — a one-time, Family Sharing-enabled
   purchase that unlocks the extra palettes and icons, and a Tip Jar

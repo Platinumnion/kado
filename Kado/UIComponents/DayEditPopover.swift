@@ -84,7 +84,7 @@ struct DayEditPopover: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
                 Image(systemName: habit.icon)
-                    .foregroundStyle(habit.color.color(in: habitTheme))
+                    .foregroundStyle(habit.color.accent(in: habitTheme))
                 Text(habit.name)
                     .font(.headline)
             }

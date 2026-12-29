@@ -101,7 +101,7 @@ public struct WeeklyGridLargeView: View {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Image(systemName: isPaused ? "pause.fill" : row.habit.icon)
                         .font(.caption)
-                        .foregroundStyle(row.habit.color.color(in: habitTheme))
+                        .foregroundStyle(row.habit.color.accent(in: habitTheme))
                         .frame(width: 16, alignment: .center)
                     Text(row.habit.name)
                         .font(.caption.weight(.medium))

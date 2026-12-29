@@ -33,6 +33,8 @@ nonisolated public enum HabitTheme: String, CaseIterable, Codable, Sendable, Has
     /// One hue, the brand sage, told apart by lightness alone.
     /// Supporter pack.
     case monochromeSage
+    /// A spring-like wash of light, soft hues. Supporter pack.
+    case pastel
 
     /// The slot's light-mode base.
     public func base(for color: HabitColor) -> OKLCH {
@@ -43,12 +45,13 @@ nonisolated public enum HabitTheme: String, CaseIterable, Codable, Sendable, Has
         case .vivid: Self.vividBase(color).light
         case .autumn: Self.autumnBase(color).light
         case .monochromeSage: Self.monochromeSageBase(color, darkMode: false)
+        case .pastel: Self.pastelBase(color, darkMode: false)
         }
     }
 
-    /// The slot's dark-mode base. Kadō's and Muted's are derived — L
-    /// lifted to 0.70 / 0.72, same C and H. The others are authored,
-    /// because their light bases don't share a lightness to lift from.
+    /// The slot's dark-mode base. Kadō's and Muted's are lifted to a
+    /// shared L of 0.70 / 0.72; Pastel lifts each slot by 0.04. Other
+    /// themes use individually authored bases.
     public func darkBase(for color: HabitColor) -> OKLCH {
         switch self {
         case .kado:
@@ -65,6 +68,8 @@ nonisolated public enum HabitTheme: String, CaseIterable, Codable, Sendable, Has
             return Self.autumnBase(color).dark
         case .monochromeSage:
             return Self.monochromeSageBase(color, darkMode: true)
+        case .pastel:
+            return Self.pastelBase(color, darkMode: true)
         }
     }
 
@@ -77,7 +82,7 @@ nonisolated public enum HabitTheme: String, CaseIterable, Codable, Sendable, Has
     /// distance, and only these to the hue spacing.
     public var spansHueWheel: Bool {
         switch self {
-        case .kado, .classic, .muted, .vivid: true
+        case .kado, .classic, .muted, .vivid, .pastel: true
         case .autumn, .monochromeSage: false
         }
     }
@@ -184,6 +189,29 @@ nonisolated public enum HabitTheme: String, CaseIterable, Codable, Sendable, Has
         }
     }
 
+    // MARK: - Pastel
+
+    /// Rose, peach, butter, pistachio, mint, aqua, periwinkle and
+    /// lavender: more lightness than Muted's ink wash, with enough
+    /// chroma (0.08–0.085) to keep the eight slots distinct. Light mode
+    /// stops at L 0.78 so the missed-day ramp floor stays visible
+    /// against card paper. Dark mode lifts every slot by 0.04 without
+    /// changing its hue or chroma. The existing on-fill fallback uses
+    /// dark ink when paper would be too pale on a filled control.
+    private static func pastelBase(_ color: HabitColor, darkMode: Bool) -> OKLCH {
+        let light: OKLCH = switch color {
+        case .red: OKLCH(l: 0.75, c: 0.085, h: 20)
+        case .orange: OKLCH(l: 0.77, c: 0.085, h: 58)
+        case .yellow: OKLCH(l: 0.78, c: 0.085, h: 95)
+        case .green: OKLCH(l: 0.75, c: 0.085, h: 135)
+        case .mint: OKLCH(l: 0.77, c: 0.085, h: 170)
+        case .teal: OKLCH(l: 0.74, c: 0.08, h: 205)
+        case .blue: OKLCH(l: 0.75, c: 0.08, h: 255)
+        case .purple: OKLCH(l: 0.76, c: 0.085, h: 310)
+        }
+        return darkMode ? OKLCH(l: light.l + 0.04, c: light.c, h: light.h) : light
+    }
+
     // MARK: - Vivid
 
     /// Each hue at close to the most chroma sRGB can show, capped at
@@ -268,7 +296,7 @@ extension HabitTheme: SupporterGated {
     public var requiresSupporterPack: Bool {
         switch self {
         case .kado, .classic: false
-        case .muted, .vivid, .autumn, .monochromeSage: true
+        case .muted, .vivid, .autumn, .monochromeSage, .pastel: true
         }
     }
 

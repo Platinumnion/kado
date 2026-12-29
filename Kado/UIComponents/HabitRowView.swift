@@ -174,7 +174,7 @@ struct HabitRowView: View {
                 Circle()
                     .trim(from: 0, to: state.progress)
                     .stroke(
-                        habit.color.color(in: habitTheme),
+                        habit.color.accent(in: habitTheme),
                         style: StrokeStyle(lineWidth: 2, lineCap: .round)
                     )
                     .rotationEffect(.degrees(-90))
@@ -369,7 +369,7 @@ struct HabitRowView: View {
     private func countLabel(_ text: Text) -> some View {
         text
             .font(.callout.weight(.semibold).monospacedDigit())
-            .foregroundStyle(isComplete ? habit.color.color(in: habitTheme) : Color.kadoForeground)
+            .foregroundStyle(isComplete ? habit.color.accent(in: habitTheme) : Color.kadoForeground)
             // A count is one short token; it must never split into
             // `35 / m` across lines at large Dynamic Type.
             .fixedSize(horizontal: true, vertical: false)

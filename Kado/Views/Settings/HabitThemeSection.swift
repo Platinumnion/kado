@@ -142,6 +142,7 @@ extension HabitTheme {
         case .vivid: "Vivid"
         case .autumn: "Autumn"
         case .monochromeSage: "Monochrome sage"
+        case .pastel: "Pastel"
         }
     }
 }

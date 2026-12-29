@@ -203,7 +203,7 @@ struct OverviewView: View {
                 HStack(spacing: 8) {
                     Image(systemName: isPaused ? "pause.fill" : row.habit.icon)
                         .font(.callout.weight(.semibold))
-                        .foregroundStyle(row.habit.color.color(in: habitTheme))
+                        .foregroundStyle(row.habit.color.accent(in: habitTheme))
                     Text(row.habit.name)
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Color.kadoForeground)
