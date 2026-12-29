@@ -2,9 +2,7 @@ import SwiftData
 import SwiftUI
 import KadoCore
 
-/// Modal sheet for creating a new habit. Scoped to the four core
-/// fields (name, frequency, type) — icon, color, reminders, and
-/// createdAt editing land with later PRs.
+/// Modal sheet for creating or editing a habit.
 struct NewHabitFormView: View {
     @Bindable var model: NewHabitFormModel
 
@@ -70,6 +68,9 @@ struct NewHabitFormView: View {
                 .focused($nameFocused)
                 .submitLabel(.done)
                 .accessibilityIdentifier(AccessibilityID.NewHabit.nameField)
+            TextField(String(localized: "Habit description (optional)"), text: $model.habitDescription, axis: .vertical)
+                .lineLimit(2...5)
+                .accessibilityIdentifier(AccessibilityID.NewHabit.descriptionField)
         }
         .listRowBackground(Color.kadoBackgroundSecondary)
     }
@@ -228,6 +229,7 @@ struct NewHabitFormView: View {
 #Preview("Pre-filled specific days") {
     let model = NewHabitFormModel()
     model.name = "Gym"
+    model.habitDescription = "Warm up, then light weights.\nFocus on form."
     model.frequencyKind = .specificDays
     model.specificDays = [.monday, .wednesday, .friday]
     return NewHabitFormView(model: model)
@@ -246,6 +248,7 @@ struct NewHabitFormView: View {
 #Preview("Dark") {
     let model = NewHabitFormModel()
     model.name = "Gym"
+    model.habitDescription = "Warm up, then light weights.\nFocus on form."
     model.frequencyKind = .specificDays
     model.specificDays = [.monday, .wednesday, .friday]
     return NewHabitFormView(model: model)

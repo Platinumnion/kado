@@ -422,4 +422,47 @@ struct NewHabitFormModelTests {
         #expect(original.color == .teal)
         #expect(original.icon == "figure.pool.swim")
     }
+
+    @Test("Description is optional, whitespace-only is absent, multiline text is retained")
+    func optionalDescription() {
+        let model = NewHabitFormModel()
+        model.name = "Walk"
+        #expect(model.isValid)
+        #expect(model.build().habitDescription == nil)
+        model.habitDescription = "  \n\t "
+        #expect(model.isValid)
+        #expect(model.build().habitDescription == nil)
+        model.habitDescription = "Ten minutes\nAfter work."
+        #expect(model.build().habitDescription == "Ten minutes\nAfter work.")
+    }
+
+    @Test("Editing preserves the existing record and history; the draft can clear a description")
+    func editingDescription() throws {
+        let container = try ModelContainer(
+            for: HabitRecord.self, CompletionRecord.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = container.mainContext
+        let record = HabitRecord(name: "Read", sortOrder: 4, habitDescription: "Original")
+        context.insert(record)
+        let completion = CompletionRecord(note: "Per-day note", habit: record)
+        context.insert(completion)
+        try context.save()
+
+        let model = NewHabitFormModel(editing: record)
+        #expect(model.habitDescription == "Original")
+        model.habitDescription = "New context"
+        #expect(record.habitDescription == "Original", "An unsaved draft must not mutate the record")
+        let edited = model.save(in: context)
+        #expect(edited.id == record.id)
+        #expect(edited.habitDescription == "New context")
+
+        model.habitDescription = ""
+        _ = model.save(in: context)
+        #expect(record.habitDescription == nil)
+        #expect(record.snapshot.habitDescription == nil)
+        #expect(record.sortOrder == 4)
+        #expect(record.completions?.first?.id == completion.id)
+        #expect(record.completions?.first?.note == "Per-day note")
+    }
 }

@@ -22,7 +22,10 @@ public struct TodayGridSmallView: View {
             // "All done" only when the day really is clear. If other
             // habits are due and none of them was picked, saying "all
             // done" would be a lie about habits the user still owes.
-            TodayEmptyPlaceholder(isFilteredOut: entry.isFilteredOut(limit: WidgetHabitLimit.small))
+            TodayEmptyPlaceholder(
+                isFilteredOut: entry.isFilteredOut(limit: WidgetHabitLimit.small),
+                allPickedHabitsDone: entry.allPickedHabitsDone(limit: WidgetHabitLimit.small)
+            )
         } else {
             VStack(spacing: 4) {
                 ForEach(rows) { row in
@@ -35,19 +38,21 @@ public struct TodayGridSmallView: View {
 }
 
 /// What the small and medium widgets show when they have no row to
-/// draw. An empty state asserts *why* it is empty, so there are two:
-/// the day is clear, or the user's pick has nothing due.
+/// draw. Distinguish a cleared day, a fully completed due pick and
+/// a pick that has no due habits (or none left to show).
 public struct TodayEmptyPlaceholder: View {
     /// `true` when the tile is empty because the user's pick matched
     /// nothing — not due today, archived, deleted — rather than
     /// because there is nothing left to do.
     let isFilteredOut: Bool
+    let allPickedHabitsDone: Bool
 
     @Environment(\.widgetRenderingMode) private var renderingMode
     @Environment(\.habitTheme) private var habitTheme
 
-    public init(isFilteredOut: Bool = false) {
+    public init(isFilteredOut: Bool = false, allPickedHabitsDone: Bool = false) {
         self.isFilteredOut = isFilteredOut
+        self.allPickedHabitsDone = allPickedHabitsDone
     }
 
     public var body: some View {
@@ -62,6 +67,8 @@ public struct TodayEmptyPlaceholder: View {
             Group {
                 if isFilteredOut {
                     Text("No picked habits to show")
+                } else if allPickedHabitsDone {
+                    Text("All picked habits done")
                 } else {
                     Text("All done")
                 }

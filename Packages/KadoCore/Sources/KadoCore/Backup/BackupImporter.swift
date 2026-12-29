@@ -96,7 +96,8 @@ public struct DefaultBackupImporter: BackupImporting {
                     remindersEnabled: habitBackup.remindersEnabled,
                     reminderHour: habitBackup.reminderHour,
                     reminderMinute: habitBackup.reminderMinute,
-                    pauses: habitBackup.pauses ?? []
+                    pauses: habitBackup.pauses ?? [],
+                    habitDescription: habitBackup.habitDescription
                 )
                 context.insert(newRecord)
                 existing[habitBackup.id] = newRecord
@@ -151,6 +152,11 @@ public struct DefaultBackupImporter: BackupImporting {
         record.remindersEnabled = backup.remindersEnabled
         record.reminderHour = backup.reminderHour
         record.reminderMinute = backup.reminderMinute
+        // A pre-description backup cannot intentionally clear a field
+        // it didn't know about, but an explicitly empty field can.
+        if let description = backup.habitDescription {
+            record.habitDescription = Habit.normalizedDescription(description)
+        }
         if let pauses = backup.pauses {
             record.pauses = pauses
         }

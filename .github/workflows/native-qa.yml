@@ -1,8 +1,8 @@
-name: Isolated native QA
+name: Isolated native QA - six candidates
 
 on:
   push:
-    branches: [qa/batch-native-20261229]
+    branches: [qa/combined-six-20261229]
 
 permissions:
   contents: read
@@ -12,35 +12,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  baseline:
-    name: Baseline #147 / iOS ${{ matrix.runtime }} / ${{ matrix.device }}
+  combined:
+    name: Six candidate integration / iOS 26.5
     if: github.repository == 'Platinumnion/kado'
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: macos-26
-            xcode: '26.5'
-            runtime: '26.5'
-            device: iPhone 17
-          - runner: macos-26
-            xcode: '26.5'
-            runtime: '26.5'
-            device: iPad Pro 11-inch (M5)
-          - runner: xcode-27
-            xcode: '27.0'
-            runtime: '27.0'
-            device: iPhone 17
-          - runner: xcode-27
-            xcode: '27.0'
-            runtime: '27.0'
-            device: iPad Pro 11-inch (M5)
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 45
+    runs-on: macos-26
+    timeout-minutes: 60
     env:
-      XCODE_VERSION: ${{ matrix.xcode }}
-      RUNTIME_VERSION: ${{ matrix.runtime }}
-      DEVICE_NAME: ${{ matrix.device }}
+      XCODE_VERSION: '26.5'
+      RUNTIME_VERSION: '26.5'
+      PHONE_NAME: iPhone 17
     steps:
       - name: Checkout exact commit
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -61,38 +41,98 @@ jobs:
           xcrun simctl list runtimes
           xcrun simctl list devices available
           xcrun simctl list -j devices available > "$RUNNER_TEMP/devices.json"
-          python3 -c 'import json, os; d=json.load(open(os.path.join(os.environ["RUNNER_TEMP"],"devices.json")))["devices"]; runtime="com.apple.CoreSimulator.SimRuntime.iOS-"+os.environ["RUNTIME_VERSION"].replace(".","-"); matches=[x for x in d.get(runtime,[]) if x.get("isAvailable") and x["name"]==os.environ["DEVICE_NAME"]]; assert len(matches)==1, f"Expected exactly one {runtime} {os.environ['"'"'DEVICE_NAME'"'"']}, found {matches}"; print(matches[0]["udid"])' > "$RUNNER_TEMP/device-id"
-          udid="$(cat "$RUNNER_TEMP/device-id")"
-          printf 'SIM_UDID=%s\n' "$udid" >> "$GITHUB_ENV"
-          printf 'Testing %s on iOS %s (UUID %s)\n' "$DEVICE_NAME" "$RUNTIME_VERSION" "$udid"
+          python3 - <<'PY' >> "$GITHUB_ENV"
+          import json, os
+          devices = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "devices.json")))["devices"]
+          runtime = "com.apple.CoreSimulator.SimRuntime.iOS-" + os.environ["RUNTIME_VERSION"].replace(".", "-")
+          for destination, env in (("PHONE_UDID", "PHONE_NAME"),):
+              name = os.environ[env]
+              matches = [d for d in devices.get(runtime, []) if d.get("isAvailable") and d["name"] == name]
+              assert len(matches) == 1, f"Expected exactly one {runtime} {name}, got {matches}"
+              print(f"{destination}={matches[0]['udid']}")
+          PY
           make deployment-check
 
-      - name: Build and execute focused native tests
+      - name: Build once for testing
+        id: build
         shell: bash
         run: |
           set -euo pipefail
-          xcrun simctl boot "$SIM_UDID" || xcrun simctl bootstatus "$SIM_UDID" -b
-          xcrun simctl bootstatus "$SIM_UDID" -b
-          # Keep the project's simulator signing: do not disable code signing,
-          # since CloudKit/App Group entitlements are required to launch.
-          xcodebuild test \
+          echo "iPhone UDID: $PHONE_UDID"
+          # Preserve project signing; disabling simulator signing loses
+          # the CloudKit/App Group entitlements and can crash launch.
+          xcodebuild build-for-testing \
             -project Kado.xcodeproj -scheme Kado \
-            -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            -destination "platform=iOS Simulator,id=$PHONE_UDID" \
+            -derivedDataPath "$RUNNER_TEMP/kado-build"
+
+      - name: Combined focused native unit and migration tests
+        if: steps.build.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcrun simctl boot "$PHONE_UDID" || xcrun simctl bootstatus "$PHONE_UDID" -b
+          xcrun simctl bootstatus "$PHONE_UDID" -b
+          xcodebuild test-without-building \
+            -project Kado.xcodeproj -scheme Kado \
+            -destination "platform=iOS Simulator,id=$PHONE_UDID" \
             -derivedDataPath "$RUNNER_TEMP/kado-build" \
-            -resultBundlePath "$RUNNER_TEMP/kado-results.xcresult" \
+            -resultBundlePath "$RUNNER_TEMP/kado-unit.xcresult" \
             -parallel-testing-enabled NO \
             -test-timeouts-enabled YES \
             -maximum-test-execution-time-allowance 180 \
-            -only-testing:KadoUITests/DayEditPopoverTests/testSteppingACounterDayKeepsTheDisplayInStep \
-            -only-testing:KadoUITests/DayEditPopoverTests/testSteppingATimerDayUpAndBackToZero \
-            -only-testing:KadoUITests/DayEditPopoverTests/testSteppingTodayFromTheQuickLogKeepsTheDisplayInStep \
-            -only-testing:KadoUITests/OverviewDayEditTests/testSteppingTodayFromTheOverviewPopoverKeepsTheDisplayInStep
+            -only-testing:KadoTests/OverviewMatrixTests \
+            -only-testing:KadoTests/HabitColorTests \
+            -only-testing:KadoTests/WidgetPaletteTests \
+            -only-testing:KadoTests/HabitThemeDefaultsTests \
+            -only-testing:KadoTests/KadoSchemaTests \
+            -only-testing:KadoTests/CloudKitShapeTests \
+            -only-testing:KadoTests/HabitDescriptionValueTests \
+            -only-testing:KadoTests/NewHabitFormModelTests \
+            -only-testing:KadoTests/BackupImporterTests \
+            -only-testing:KadoTests/BackupExporterTests \
+            -only-testing:KadoTests/BackupRoundTripTests \
+            -only-testing:KadoTests/CSVBackupCoderTests \
+            -only-testing:KadoTests/CSVRoundTripTests \
+            -only-testing:KadoTests/HabitPauseTests \
+            -only-testing:KadoTests/CounterHistorySeriesTests \
+            -only-testing:KadoTests/CompleteHabitIntentTests \
+            -only-testing:KadoTests/LogicalDaySurfacesTests \
+            -only-testing:KadoTests/WidgetHabitSelectionTests \
+            -only-testing:KadoTests/WidgetIntentManifestTests \
+            -only-testing:KadoTests/WidgetTimelinePlanTests \
+            -only-testing:KadoTests/WidgetSnapshotBuilderTests \
+            -only-testing:KadoTests/LocalizationCoverageTests
 
-      - name: Print test summary (no artifact uploads)
+      - name: Compact width candidate UI tests
+        if: always() && steps.build.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild test-without-building \
+            -project Kado.xcodeproj -scheme Kado \
+            -destination "platform=iOS Simulator,id=$PHONE_UDID" \
+            -derivedDataPath "$RUNNER_TEMP/kado-build" \
+            -resultBundlePath "$RUNNER_TEMP/kado-phone.xcresult" \
+            -parallel-testing-enabled NO \
+            -test-timeouts-enabled YES \
+            -maximum-test-execution-time-allowance 180 \
+            -only-testing:KadoUITests/OverviewSortTests \
+            -only-testing:KadoUITests/HabitThemePickerTests/testSupporterCanChoosePastel \
+            -only-testing:KadoUITests/HabitThemePickerTests/testTappingALockedThemeOpensTheSupporterPack \
+            -only-testing:KadoUITests/HabitDescriptionTests \
+            -only-testing:KadoUITests/CounterHistoryChartTests \
+            -only-testing:KadoUITests/DayEditPopoverTests/testSteppingACounterDayKeepsTheDisplayInStep
+
+      - name: Native test counts and failures, no artifacts
         if: always()
         shell: bash
         run: |
-          if [[ -d "$RUNNER_TEMP/kado-results.xcresult" ]]; then
-            xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/kado-results.xcresult" || true
-            xcrun xcresulttool get test-results tests --path "$RUNNER_TEMP/kado-results.xcresult" || true
-          fi
+          for lane in unit phone; do
+            bundle="$RUNNER_TEMP/kado-$lane.xcresult"
+            echo "=== $lane ==="
+            if [[ -d "$bundle" ]]; then
+              xcrun xcresulttool get test-results summary --path "$bundle" || true
+              xcrun xcresulttool get test-results tests --path "$bundle" || true
+            fi
+          done

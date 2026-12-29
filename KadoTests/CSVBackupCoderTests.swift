@@ -318,4 +318,24 @@ struct CSVBackupCoderTests {
         #expect(csv == legacyCSV)
         #expect(try coder.decode(Data(legacyCSV.utf8)).habits.first?.completions == [completion])
     }
+
+    @Test("Description and pauses are independent optional CSV columns")
+    func descriptionsAndPausesRoundTrip() throws {
+        let pause = HabitPause(start: createdAt, resume: completedAt, calendar: Calendar(identifier: .gregorian))
+        let descriptions: [String?] = [nil, "", "Context, \"quoted\"\nAprès le café ☕"]
+        let pauseVariants: [[HabitPause]?] = [nil, [pause]]
+        for description in descriptions {
+            for pauses in pauseVariants {
+                var original = habit()
+                original.habitDescription = description
+                original.pauses = pauses
+                let csv = coder.encode(document([original]))
+                let rows = try CSVReader.parse(String(decoding: csv, as: UTF8.self))
+                let header = try #require(rows.first)
+                #expect(header.contains("pauses") == (pauses != nil))
+                #expect(header.contains("habit_description") == (description != nil))
+                #expect(try coder.decode(csv).habits == [original])
+            }
+        }
+    }
 }

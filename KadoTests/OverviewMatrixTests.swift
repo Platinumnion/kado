@@ -61,6 +61,42 @@ struct OverviewMatrixTests {
         #expect(result.map { $0.habit.id } == [first.id, second.id])
     }
 
+    @Test("Score order uses descending displayed percentage with stable manual ties")
+    func scoreOrder() {
+        let rows = ["Low", "Tie A", "Tie B", "High", "Missing"].enumerated().map { index, name in
+            MatrixRow(
+                habit: Habit(name: name, frequency: .daily, type: .binary,
+                             createdAt: today, sortOrder: index),
+                days: [.scored(Double(index) / 4)]
+            )
+        }
+        let scores = [rows[0].habit.id: 0, rows[1].habit.id: 51,
+                      rows[2].habit.id: 51, rows[3].habit.id: 90]
+        let sorted = OverviewMatrix.sortedByScore(rows, scorePercent: scores)
+        #expect(sorted == [rows[3], rows[1], rows[2], rows[0], rows[4]])
+        #expect(OverviewMatrix.sortedByScore([], scorePercent: [:]).isEmpty)
+    }
+
+    @Test("Open day editor retains positions while scores and membership change")
+    func scoreOrderWhileEditing() {
+        let first = MatrixRow(habit: Habit(name: "First", frequency: .daily,
+                                          type: .binary, createdAt: today), days: [.scored(0)])
+        let second = MatrixRow(habit: Habit(name: "Second", frequency: .daily,
+                                           type: .binary, createdAt: today), days: [.scored(1)])
+        let removed = MatrixRow(habit: Habit(name: "Removed", frequency: .daily,
+                                            type: .binary, createdAt: today), days: [])
+        let new = MatrixRow(habit: Habit(name: "New", frequency: .daily,
+                                        type: .binary, createdAt: today), days: [])
+        let updatedFirst = MatrixRow(habit: first.habit, days: [.scored(1)])
+        let scores = [first.habit.id: 90, second.habit.id: 40, new.habit.id: 100]
+        let rows = [updatedFirst, second, new]
+        let frozenOrder = [second.habit.id, removed.habit.id, first.habit.id]
+        #expect(OverviewMatrix.sortedByScore(rows, scorePercent: scores, retaining: frozenOrder)
+                == [second, updatedFirst, new])
+        #expect(OverviewMatrix.sortedByScore(rows, scorePercent: scores)
+                == [new, updatedFirst, second])
+    }
+
     @Test("Archived habits are excluded")
     func archivedExcluded() {
         let active = Habit(

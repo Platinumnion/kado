@@ -2,14 +2,15 @@ import AppIntents
 import Foundation
 import SwiftData
 
-/// Toggles today's completion for a binary or negative habit.
+/// Completes today's binary or negative habit by default.
+/// An explicit toggle option lets widget rows and shortcuts undo it.
 /// Counter and timer habits need the app's per-type input UI, so
 /// this intent refuses them and signals the system to surface
 /// the habit in the app instead.
 ///
 /// Runs in the main app process — `openAppWhenRun = true` so
 /// tapping a widget `Button(intent:)` opens the app, which then
-/// performs the toggle against SwiftData. This trades silent
+/// updates the completion against SwiftData. This trades silent
 /// completion for the simpler single-container story the widget
 /// snapshot architecture requires. Siri hears a spoken dialog via
 /// `ProvidesDialog`; on iOS 18+ the app-open is backgrounded when
@@ -17,7 +18,7 @@ import SwiftData
 public struct CompleteHabitIntent: AppIntent {
     public static let title: LocalizedStringResource = "Complete Habit"
     public static let description = IntentDescription(
-        "Mark a habit as done for today, or undo if it's already done."
+        "Mark a habit as done for today. Enable Toggle Completion to undo an existing completion."
     )
 
     /// Always opens the main app because the widget extension
@@ -28,10 +29,16 @@ public struct CompleteHabitIntent: AppIntent {
     @Parameter(title: "Habit")
     public var habit: HabitEntity
 
+    /// Shortcuts and Siri mark a habit done without undoing an existing
+    /// completion. Widget row buttons opt in to the original toggle.
+    @Parameter(title: "Toggle Completion", default: false)
+    public var toggleCompletion: Bool
+
     public init() {}
 
-    public init(habit: HabitEntity) {
+    public init(habit: HabitEntity, toggleCompletion: Bool = false) {
         self.habit = habit
+        self.toggleCompletion = toggleCompletion
     }
 
     @MainActor
@@ -47,27 +54,27 @@ public struct CompleteHabitIntent: AppIntent {
             habitID: habit.id,
             in: container.mainContext,
             calendar: .current,
-            now: DayStartDefaults.boundary().loggingInstant(for: .now)
+            now: DayStartDefaults.boundary().loggingInstant(for: .now),
+            toggleCompletion: toggleCompletion
         )
-        // Skip the widget rebuild on .opensApp — nothing was written,
-        // so the snapshot is already current.
-        if outcome != .opensApp {
+        // Refresh the widget snapshot only when something was written.
+        if outcome == .toggledOn || outcome == .toggledOff {
             WidgetSnapshotBuilder.rebuildAndWrite(using: container.mainContext)
         }
         return .result(dialog: Self.dialog(for: outcome, habitName: habit.name))
     }
 
-    /// Testable core of the intent. Fetches the habit, toggles
-    /// today's completion via `CompletionToggler` when the type
-    /// supports single-tap logging, and returns what happened so
-    /// the caller can decide what to speak or whether to hop to
-    /// the app.
+    /// Testable core of the intent. Fetches the habit, completes
+    /// today's habit unless explicit toggle mode is enabled, and
+    /// returns what happened so the caller can decide what to
+    /// speak or whether to hop to the app.
     @MainActor
     public static func apply(
         habitID: UUID,
         in context: ModelContext,
         calendar: Calendar,
-        now: Date
+        now: Date,
+        toggleCompletion: Bool = false
     ) throws -> Outcome {
         // Widget extension can't compile `#Predicate` — fetch all
         // and search in Swift. See WidgetSnapshotBuilder.build.
@@ -80,13 +87,29 @@ public struct CompleteHabitIntent: AppIntent {
         }
         switch record.type {
         case .binary, .negative:
-            let result = CompletionToggler(calendar: calendar)
-                .toggleToday(for: record, on: now, in: context)
-            try context.save()
-            switch result {
-            case .completed: return .toggledOn
-            case .uncompleted: return .toggledOff
+            let toggler = CompletionToggler(calendar: calendar)
+            if toggleCompletion {
+                let result = toggler.toggleToday(for: record, on: now, in: context)
+                try context.save()
+                switch result {
+                case .completed: return .toggledOn
+                case .uncompleted: return .toggledOff
+                }
             }
+
+            // A repeat automation is a no-op, not an undo. Use the
+            // same positive-value test as the app's completion logic:
+            // a note-only (zero-value) record doesn't count as done.
+            if record.completions?.contains(where: {
+                $0.value > 0 && calendar.isDate($0.date, inSameDayAs: now)
+            }) == true {
+                return .alreadyCompleted
+            }
+
+            // Reuse a note-only record instead of inserting a duplicate.
+            toggler.setValueToday(1, for: record, on: now, in: context)
+            try context.save()
+            return .toggledOn
         case .counter, .timer:
             return .opensApp
         }
@@ -101,6 +124,8 @@ public struct CompleteHabitIntent: AppIntent {
             return IntentDialog("Marked \(habitName) as done.")
         case .toggledOff:
             return IntentDialog("Unmarked \(habitName).")
+        case .alreadyCompleted:
+            return IntentDialog("\(habitName) is already marked as done.")
         case .opensApp:
             return IntentDialog("\(habitName) needs a value — opening Kadō.")
         }
@@ -109,6 +134,7 @@ public struct CompleteHabitIntent: AppIntent {
     public enum Outcome: Equatable {
         case toggledOn
         case toggledOff
+        case alreadyCompleted
         case opensApp
     }
 

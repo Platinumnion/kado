@@ -55,6 +55,24 @@ final class HabitThemePickerTests: KadoUITestCase {
         capture(app, "habit-theme-today-classic")
     }
 
+    @MainActor
+    func testSupporterCanChoosePastel() {
+        let app = launchApp(seedProduction: true, supporter: true)
+        waitForTodayRows(in: app)
+        openAppearance(in: app)
+        let pastel = themeRow("pastel", in: app)
+        scrollTo(pastel, in: app)
+        scrollClearOfTabBar(pastel, in: app)
+        XCTAssertFalse(pastel.isSelected)
+        pastel.tap()
+        let selected = expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: pastel)
+        wait(for: [selected], timeout: 5)
+        capture(app, "habit-theme-picker-pastel")
+        tapTab(.today, in: app)
+        waitForTodayRows(in: app)
+        capture(app, "habit-theme-today-pastel")
+    }
+
     /// A paid theme without the pack (#113) opens the pack instead of
     /// being picked. The routing is the half a unit test can't see:
     /// the destination sits on `AppearanceView`'s `Form`, and a
@@ -85,7 +103,7 @@ final class HabitThemePickerTests: KadoUITestCase {
 /// `make e2e` skips it, as it does `ScreenshotTests`.
 final class HabitPaletteCaptureTests: KadoUITestCase {
 
-    private let paidThemes = ["muted", "vivid", "autumn", "monochromeSage"]
+    private let paidThemes = ["muted", "vivid", "autumn", "monochromeSage", "pastel"]
 
     @MainActor
     func testCaptureEveryPaidPalette() {

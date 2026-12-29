@@ -138,6 +138,17 @@ struct HabitDetailView: View {
                         .presentationCompactAdaptation(.popover)
                     }
                 )
+                if case .counter = habit.type {
+                    let month = displayedMonth ?? today
+                    CounterHistoryChart(
+                        series: CounterHistorySeries(
+                            habitID: habit.id, completions: completions,
+                            month: month, today: today, calendar: calendar
+                        ),
+                        month: month,
+                        habitColor: habit.color
+                    )
+                }
                 CompletionHistoryList(
                     habitType: habit.type,
                     completions: completions,
@@ -178,6 +189,7 @@ struct HabitDetailView: View {
                     Button(String(localized: "Edit")) {
                         showingEdit = true
                     }
+                    .accessibilityIdentifier(AccessibilityID.HabitDetail.editButton)
                 }
                 ToolbarItem(placement: .secondaryAction) {
                     Button {
@@ -420,6 +432,13 @@ struct HabitDetailView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(habit.name)
                 .kadoDisplay(size: 34)
+            if let description = habit.habitDescription {
+                Text(verbatim: description)
+                    .font(.body)
+                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier(AccessibilityID.HabitDetail.descriptionText)
+            }
             HStack(spacing: 12) {
                 Label(frequencyLabel, systemImage: frequencyIcon)
                 Label(typeLabel, systemImage: typeIcon)
@@ -667,4 +686,18 @@ private struct HabitDetailPreviewWrapper: View {
     }
     .modelContainer(PreviewContainer.shared)
     .preferredColorScheme(.dark)
+}
+
+#Preview("Description — dark, large text") {
+    NavigationStack {
+        HabitDetailView(
+            habit: Habit(name: "Morning walk", frequency: .daily, type: .binary,
+                         createdAt: .now, habitDescription: "Take the quiet route through the park.\nLeave the phone at home."),
+            completions: [],
+            resolveRecord: { nil }
+        )
+    }
+    .modelContainer(PreviewContainer.emptyContainer())
+    .preferredColorScheme(.dark)
+    .environment(\.dynamicTypeSize, .xxxLarge)
 }

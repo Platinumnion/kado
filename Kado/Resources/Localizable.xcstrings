@@ -2181,24 +2181,6 @@
         }
       }
     },
-    "Habits due today with a completion summary. Pick up to 8." : {
-      "comment" : "Medium home widget description, shown in the widget gallery.",
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Habits due today with a completion summary. Pick up to 8."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Habitudes prévues aujourd'hui avec un résumé de progression. Choisis-en jusqu'à 8."
-          }
-        }
-      }
-    },
     "Habits you archive leave Today but keep their history. You can unarchive or delete them from here." : {
       "comment" : "Empty-state description of the Archived habits list.",
       "localizations" : {
@@ -2875,18 +2857,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ligne mal formée"
-          }
-        }
-      }
-    },
-    "Mark a habit as done for today, or undo if it's already done." : {
-      "comment" : "Description of the CompleteHabitIntent shown in the Shortcuts app.",
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Marque une habitude comme faite aujourd'hui, ou annule si elle est déjà faite."
           }
         }
       }
@@ -3802,24 +3772,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Achat en attente"
-          }
-        }
-      }
-    },
-    "Quick tap-to-complete for the habits due today. Pick up to 5." : {
-      "comment" : "Small home widget description, shown in the widget gallery.",
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quick tap-to-complete for the habits due today. Pick up to 5."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Valide rapidement les habitudes du jour d'un tap. Choisis-en jusqu'à 5."
           }
         }
       }
@@ -5220,8 +5172,7 @@
       }
     },
     "Value" : {
-      "comment" : "Title of the `value` parameter on LogHabitValueIntent.",
-      "extractionState" : "stale",
+      "comment" : "Counter history chart measure and logging intent value.",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -5486,6 +5437,232 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ton pourboire est en attente d'approbation. Merci !"
+          }
+        }
+      }
+    },
+    "Highest score first" : {
+      "comment" : "Overview sort option: highest visible score first.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Highest score first"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Score décroissant"
+          }
+        }
+      }
+    },
+    "Manual order" : {
+      "comment" : "Overview sort option: restore the manually arranged order.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manual order"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ordre manuel"
+          }
+        }
+      }
+    },
+    "Sort by" : {
+      "comment" : "Overview toolbar menu for selecting row order.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sort by"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trier par"
+          }
+        }
+      }
+    },
+    "Pastel" : {
+      "comment" : "Habit colour theme name (Supporter pack): light, soft colours.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pastel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pastel"
+          }
+        }
+      }
+    },
+    "Habit description (optional)" : {
+      "comment" : "Optional multiline context or instructions in the habit creation/edit form, not a per-day note.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habit description (optional)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Description de l'habitude (facultative)"
+          }
+        }
+      }
+    },
+    "Daily amounts" : {
+      "comment" : "Title of the counter history chart.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quantités par jour"
+          }
+        }
+      }
+    },
+    "Month total" : {
+      "comment" : "Label for the sum of recorded amounts in the selected month.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Total du mois"
+          }
+        }
+      }
+    },
+    "No recorded amounts this month." : {
+      "comment" : "Empty month message in the counter history chart.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucune quantité enregistrée ce mois-ci."
+          }
+        }
+      }
+    },
+    "%@ is already marked as done." : {
+      "comment" : "Siri dialog when a Complete Habit action finds an existing completion.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ : c’est déjà fait."
+          }
+        }
+      }
+    },
+    "Mark a habit as done for today. Enable Toggle Completion to undo an existing completion." : {
+      "comment" : "Description of the CompleteHabitIntent shown in the Shortcuts app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Marque une habitude comme faite aujourd’hui. Active l’option Inverser la validation pour annuler une validation existante."
+          }
+        }
+      }
+    },
+    "Toggle Completion" : {
+      "comment" : "Optional Shortcuts parameter, off by default; enabling it restores the mark/unmark toggle.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Inverser la validation"
+          }
+        }
+      }
+    },
+    "All picked habits done" : {
+      "comment" : "Empty state when all due habits in the outstanding-only pick are complete.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All picked habits done"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Toutes les habitudes choisies sont faites"
+          }
+        }
+      }
+    },
+    "Habits due today with a completion summary. Shows up to 8 at a time." : {
+      "comment" : "Medium home widget description, shown in the widget gallery.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habits due today with a completion summary. Shows up to 8 at a time."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les habitudes du jour avec leur progression. Affiche jusqu’à 8 habitudes à la fois."
+          }
+        }
+      }
+    },
+    "Outstanding only" : {
+      "comment" : "Today widget edit sheet toggle to hide completed or not-due habits.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outstanding only"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Habitudes à faire uniquement"
+          }
+        }
+      }
+    },
+    "Quick tap-to-complete for the habits due today. Shows up to 5 at a time." : {
+      "comment" : "Small home widget description, shown in the widget gallery.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick tap-to-complete for the habits due today. Shows up to 5 at a time."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Coche rapidement tes habitudes du jour. Affiche jusqu’à 5 habitudes à la fois."
           }
         }
       }

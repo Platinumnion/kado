@@ -11,6 +11,7 @@ import KadoCore
 @Observable
 final class NewHabitFormModel {
     var name: String = ""
+    var habitDescription: String = ""
 
     var frequencyKind: FrequencyKind = .daily
     var daysPerWeek: Int = 3
@@ -66,6 +67,7 @@ final class NewHabitFormModel {
         self.init()
         self.editingRecord = record
         self.name = record.name
+        self.habitDescription = record.habitDescription ?? ""
         switch record.frequency {
         case .daily:
             self.frequencyKind = .daily
@@ -165,7 +167,8 @@ final class NewHabitFormModel {
             icon: icon,
             remindersEnabled: remindersEnabled,
             reminderHour: components.hour ?? 9,
-            reminderMinute: components.minute ?? 0
+            reminderMinute: components.minute ?? 0,
+            habitDescription: Habit.normalizedDescription(habitDescription)
         )
     }
 
@@ -177,6 +180,7 @@ final class NewHabitFormModel {
         let components = Calendar.current.dateComponents([.hour, .minute], from: reminderTime)
         if let record = editingRecord {
             record.name = trimmedName
+            record.habitDescription = Habit.normalizedDescription(habitDescription)
             record.frequency = frequency
             record.type = type
             record.color = color

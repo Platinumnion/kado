@@ -9,7 +9,10 @@ import UIKit
 /// Every habit-coloured surface derives from the theme's base for the
 /// slot:
 /// - `color(in:)` — the base, full. Filled controls, complete tiles,
-///   the icon beside a habit's name.
+///   picker swatches.
+/// - `accent(in:)` — text, icons and progress strokes on paper; Pastel
+///   uses its darker/lighter ink because the soft fill is too pale in
+///   light mode. Other themes keep their existing base.
 /// - `tint(_:in:)` — the base mixed over the page ground in Oklab, by a
 ///   named `HabitTint` amount. Marks, chips, tiles, rings.
 /// - `onTint(in:)` — text or a glyph *on* one of those tints: same hue,
@@ -67,6 +70,13 @@ nonisolated public enum HabitColor: String, Codable, Sendable, Hashable, CaseIte
     /// The base, full.
     public func color(in theme: HabitTheme) -> Color {
         Palette.tables[theme]!.base[self]!
+    }
+
+    /// Coloured text, icons or strokes on paper. Pastel's lighter
+    /// bases are suited to fills, not small foreground marks. Use its
+    /// existing hue-matched ink instead; other themes are unchanged.
+    public func accent(in theme: HabitTheme) -> Color {
+        theme == .pastel ? onTint(in: theme) : color(in: theme)
     }
 
     /// Text or a glyph on one of this slot's tints.

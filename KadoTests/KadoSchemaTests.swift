@@ -27,15 +27,25 @@ struct KadoSchemaTests {
         #expect(KadoSchemaV4.versionIdentifier == Schema.Version(4, 0, 0))
     }
 
-    @Test("Migration plan declares four successive lightweight stages")
-    func migrationPlanShape() {
-        #expect(KadoMigrationPlan.schemas.count == 5)
-        #expect(KadoMigrationPlan.stages.count == 4)
+    @Test("V5 version identifier is 5.0.0")
+    func v5Version() {
+        #expect(KadoSchemaV5.versionIdentifier == Schema.Version(5, 0, 0))
     }
 
-    @Test("In-memory ModelContainer constructs from the current (V5) schema")
+    @Test("V6 version identifier is 6.0.0")
+    func v6Version() {
+        #expect(KadoSchemaV6.versionIdentifier == Schema.Version(6, 0, 0))
+    }
+
+    @Test("Migration plan declares five successive lightweight stages")
+    func migrationPlanShape() {
+        #expect(KadoMigrationPlan.schemas.count == 6)
+        #expect(KadoMigrationPlan.stages.count == 5)
+    }
+
+    @Test("In-memory ModelContainer constructs from the current (V6) schema")
     func containerBuildsFromPlan() throws {
-        let schema = Schema(versionedSchema: KadoSchemaV5.self)
+        let schema = Schema(versionedSchema: KadoSchemaV6.self)
         let container = try ModelContainer(
             for: schema,
             migrationPlan: KadoMigrationPlan.self,
@@ -156,5 +166,68 @@ struct KadoSchemaTests {
         #expect(habit.name == "V3 habit")
         #expect(habit.color == .green)
         #expect(habit.sortOrder == 0)
+    }
+
+    @Test("V5 migration preserves habit metadata, pauses and completion history")
+    func v5ToV6Migration() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("description-migration-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("habit.store")
+        let habitID = UUID()
+        let completionID = UUID()
+        let date = Date(timeIntervalSince1970: 1_700_000_000)
+        let calendar = Calendar(identifier: .gregorian)
+        let pause = HabitPause(start: date, resume: nil, calendar: calendar)
+
+        do {
+            let schema = Schema(versionedSchema: KadoSchemaV5.self)
+            let config = ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none)
+            let container = try ModelContainer(for: schema, configurations: config)
+            let habit = KadoSchemaV5.HabitRecord(
+                id: habitID, name: "Run", frequency: .everyNDays(3), type: .counter(target: 4),
+                createdAt: date, color: .orange, icon: "figure.run",
+                remindersEnabled: true, reminderHour: 8, reminderMinute: 15,
+                sortOrder: 2, pauses: [pause]
+            )
+            container.mainContext.insert(habit)
+            container.mainContext.insert(KadoSchemaV5.CompletionRecord(
+                id: completionID, date: date, value: 3, note: "Daily note", habit: habit
+            ))
+            try container.mainContext.save()
+        }
+
+        let schema = Schema(versionedSchema: KadoSchemaV6.self)
+        let config = ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none)
+        let container = try ModelContainer(for: schema, migrationPlan: KadoMigrationPlan.self, configurations: config)
+        let habit = try #require(container.mainContext.fetch(FetchDescriptor<HabitRecord>()).first)
+        #expect(habit.id == habitID)
+        #expect(habit.name == "Run")
+        #expect(habit.frequency == .everyNDays(3))
+        #expect(habit.type == .counter(target: 4))
+        #expect(habit.createdAt == date)
+        #expect(habit.color == .orange)
+        #expect(habit.icon == "figure.run")
+        #expect(habit.remindersEnabled)
+        #expect(habit.reminderHour == 8)
+        #expect(habit.reminderMinute == 15)
+        #expect(habit.sortOrder == 2)
+        #expect(habit.pauses == [pause])
+        #expect(habit.habitDescription == nil)
+        #expect(habit.snapshot.habitDescription == nil)
+        let completion = try #require(habit.completions?.first)
+        #expect(completion.id == completionID)
+        #expect(completion.date == date)
+        #expect(completion.value == 3.0)
+        #expect(completion.note == "Daily note")
+        #expect(completion.habit?.id == habitID)
+
+        habit.habitDescription = "Run a little farther"
+        try container.mainContext.save()
+        let readContext = ModelContext(container)
+        let saved = try #require(readContext.fetch(FetchDescriptor<HabitRecord>()).first)
+        #expect(saved.habitDescription == "Run a little farther")
+        #expect(saved.snapshot.habitDescription == saved.habitDescription)
     }
 }

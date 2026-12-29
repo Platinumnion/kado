@@ -147,6 +147,7 @@ nonisolated enum UITestSupport {
         let arguments = ProcessInfo.processInfo.arguments
         if arguments.contains(Argument.resetState) {
             resetState()
+            UserDefaults.standard.removeObject(forKey: OverviewSortOrder.preferenceKey)
         }
         // Written unconditionally, so a run never inherits the flag the
         // last one left in the shared suite.
@@ -262,7 +263,7 @@ nonisolated enum UITestSupport {
     /// with it is unchanged.
     static func productionContainerOverride() -> ModelContainer? {
         guard isRunningUITests else { return nil }
-        let schema = Schema(versionedSchema: KadoSchemaV5.self)
+        let schema = Schema(versionedSchema: KadoSchemaV6.self)
         let configuration = ModelConfiguration(
             schema: schema,
             url: productionStoreURL(),

@@ -33,16 +33,39 @@ public struct SelectHabitsIntent: WidgetConfigurationIntent {
     /// be combined: `size:` and `optionsProvider:` are separate
     /// initializers, and a query that depends on the parameter it
     /// resolves loops the extension forever. The checklist was chosen;
-    /// the family's "Pick up to N." line sits directly above it in the
-    /// sheet, and the tile draws the first N picks
+    /// the family's capacity line sits directly above it in the
+    /// sheet, and the tile draws up to N eligible picks
     /// (`WidgetHabitLimit`, applied in `WidgetHabitSelection`).
     @Parameter(title: "Habits")
     public var habits: [HabitEntity]?
 
+    /// Optional per-widget display mode. Existing placed widgets get
+    /// the default false, and the historical weekly widget never
+    /// exposes or uses it.
+    @Parameter(title: "Outstanding only", default: false)
+    public var outstandingOnly: Bool
+
+    public static var parameterSummary: some ParameterSummary {
+        Switch(.widgetFamily) {
+            Case([.systemSmall, .systemMedium]) {
+                Summary("Choose Habits") {
+                    \.$habits
+                    \.$outstandingOnly
+                }
+            }
+            DefaultCase {
+                Summary("Choose Habits") {
+                    \.$habits
+                }
+            }
+        }
+    }
+
     public init() {}
 
-    public init(habits: [HabitEntity]?) {
+    public init(habits: [HabitEntity]?, outstandingOnly: Bool = false) {
         self.habits = habits
+        self.outstandingOnly = outstandingOnly
     }
 
     /// The pick as the selection logic wants it: ids, in the order

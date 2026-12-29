@@ -129,11 +129,16 @@ enum AccessibilityID {
         /// rather than a navigation title, which this screen
         /// deliberately leaves empty.
         static let scoreCard = "habitDetail.scoreCard"
+        static let editButton = "habitDetail.edit"
+        static let descriptionText = "habitDetail.description"
         /// The monthly calendar's ‹ arrow. Its label is localized, and
         /// the screenshot run steps back a month so the calendar it
         /// photographs is a whole one — a capture taken on the 5th
         /// otherwise shows five filled days and twenty-five empty.
         static let previousMonthButton = "habitDetail.previousMonth"
+        static let counterHistoryTitle = "habitDetail.counterHistory.title"
+        static let counterHistoryEmpty = "habitDetail.counterHistory.empty"
+        static let counterHistoryTotal = "habitDetail.counterHistory.total"
         /// One cell of the monthly calendar, by day-of-month. The cell
         /// collapses to a single element already, so this lands on a
         /// leaf. Unique only within the month on screen — a test that
@@ -204,6 +209,7 @@ enum AccessibilityID {
     }
 
     enum Overview {
+        static let sortMenu = "overview.sortMenu"
         /// One habit's label in the matrix's overlay column, keyed by
         /// the habit's `UUID` for the same reason `Today.row` is:
         /// names are localized and user-editable.
@@ -227,6 +233,7 @@ enum AccessibilityID {
         /// The habit-name text field — the first row the sheet draws,
         /// so it is what says "the sheet is up".
         static let nameField = "newHabit.nameField"
+        static let descriptionField = "newHabit.descriptionField"
         /// The sheet's Cancel button. Same reason as
         /// `Today.newHabitButton`: "Cancel" is "Annuler" on the French
         /// simulator, and the suite has to close the sheet on both.

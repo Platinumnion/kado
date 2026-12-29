@@ -2,6 +2,12 @@ import SwiftData
 import SwiftUI
 import KadoCore
 
+/// Local presentation preference; never changes the stored habit order.
+nonisolated enum OverviewSortOrder: String {
+    static let preferenceKey = "kado.overviewSortOrder"
+    case manual, score
+}
+
 /// Overview tab: habits × days matrix.
 ///
 /// Layout (single horizontal scroll):
@@ -39,6 +45,8 @@ struct OverviewView: View {
     @Environment(\.habitScoreCalculator) private var scoreCalculator
     @Environment(\.modelContext) private var modelContext
 
+    @AppStorage(OverviewSortOrder.preferenceKey) private var sortOrder = OverviewSortOrder.manual
+
     @State private var selection: CellSelection?
     @State private var showingNewHabit = false
     /// The latest popover step, for the haptic — recorded at the
@@ -59,6 +67,9 @@ struct OverviewView: View {
     struct CellSelection: Equatable {
         let habitID: UUID
         let date: Date
+        /// The row order when opening the editor, so a score change
+        /// cannot move the popover's anchor under the user's finger.
+        let rowOrder: [UUID]
     }
 
     var body: some View {
@@ -67,10 +78,38 @@ struct OverviewView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color.kadoBackground.ignoresSafeArea())
                 .navigationTitle("Overview")
+                .toolbar {
+                    if !records.isEmpty {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            sortMenu
+                        }
+                    }
+                }
+                .onChange(of: records.map(\.id)) { _, activeIDs in
+                    // If sync removes the anchor, no dismissed editor is
+                    // left to clear this selection for us.
+                    if let selection, !activeIDs.contains(selection.habitID) {
+                        self.selection = nil
+                    }
+                }
                 .sheet(isPresented: $showingNewHabit) {
                     NewHabitFormView(model: NewHabitFormModel())
                 }
         }
+    }
+
+    private var sortMenu: some View {
+        Menu {
+            Picker("Sort by", selection: $sortOrder) {
+                Text("Manual order").tag(OverviewSortOrder.manual)
+                Text("Highest score first").tag(OverviewSortOrder.score)
+            }
+        } label: {
+            Label("Sort by", systemImage: "arrow.up.arrow.down")
+                .labelStyle(.iconOnly)
+        }
+        .accessibilityValue(sortOrder == .manual ? Text("Manual order") : Text("Highest score first"))
+        .accessibilityIdentifier(AccessibilityID.Overview.sortMenu)
     }
 
     @ViewBuilder
@@ -105,7 +144,7 @@ struct OverviewView: View {
         }
         let habits = snapshots.map(\.0)
         let completions = snapshots.flatMap(\.1)
-        let rows = OverviewMatrix.compute(
+        let manualRows = OverviewMatrix.compute(
             habits: habits,
             completions: completions,
             days: days,
@@ -118,6 +157,14 @@ struct OverviewView: View {
             let score = scoreCalculator.currentScore(for: habit, completions: comps, asOf: now)
             return (habit.id, (streak: streak, scorePercent: Int((score * 100).rounded())))
         })
+        // A single, shared ordering for the two matrix layers. Reuse the
+        // visible metric rather than running the score calculator again.
+        let rows = sortOrder == .score
+            ? OverviewMatrix.sortedByScore(
+                manualRows, scorePercent: metrics.mapValues { $0.scorePercent },
+                retaining: selection?.rowOrder
+            )
+            : manualRows
         // What the popover reads its value from — the same snapshots the
         // cells were drawn from, so the two can't disagree.
         let completionsByHabit = Dictionary(uniqueKeysWithValues: snapshots.map { ($0.id, $1) })
@@ -163,7 +210,8 @@ struct OverviewView: View {
         days: [Date],
         completionsByHabit: [UUID: [Completion]]
     ) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        let rowOrder = rows.map(\.habit.id)
+        return ScrollView(.horizontal, showsIndicators: false) {
             VStack(alignment: .leading, spacing: 0) {
                 // Date column headers — scroll horizontally with the cells.
                 HStack(spacing: Self.cellSpacing) {
@@ -178,7 +226,10 @@ struct OverviewView: View {
                 ForEach(rows, id: \.habit.id) { row in
                     // Transparent spacer where the label + padding overlay.
                     Color.clear.frame(height: Self.labelHeight + Self.labelBottomPadding)
-                    cellRow(row, days: days, completions: completionsByHabit[row.habit.id] ?? [])
+                    cellRow(
+                        row, days: days, completions: completionsByHabit[row.habit.id] ?? [],
+                        rowOrder: rowOrder
+                    )
                     if row.habit.id != rows.last?.habit.id {
                         Color.clear.frame(height: Self.rowGap)
                     }
@@ -203,7 +254,7 @@ struct OverviewView: View {
                 HStack(spacing: 8) {
                     Image(systemName: isPaused ? "pause.fill" : row.habit.icon)
                         .font(.callout.weight(.semibold))
-                        .foregroundStyle(row.habit.color.color(in: habitTheme))
+                        .foregroundStyle(row.habit.color.accent(in: habitTheme))
                     Text(row.habit.name)
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Color.kadoForeground)
@@ -237,7 +288,9 @@ struct OverviewView: View {
         .allowsHitTesting(false)
     }
 
-    private func cellRow(_ row: MatrixRow, days: [Date], completions: [Completion]) -> some View {
+    private func cellRow(
+        _ row: MatrixRow, days: [Date], completions: [Completion], rowOrder: [UUID]
+    ) -> some View {
         HStack(spacing: Self.cellSpacing) {
             ForEach(Array(zip(days, row.days).enumerated()), id: \.offset) { offset, pair in
                 let (day, cell) = pair
@@ -246,7 +299,8 @@ struct OverviewView: View {
                     day: day,
                     cell: cell,
                     daysAgo: days.count - 1 - offset,
-                    completions: completions
+                    completions: completions,
+                    rowOrder: rowOrder
                 )
             }
         }
@@ -272,14 +326,15 @@ struct OverviewView: View {
         day: Date,
         cell: DayCell,
         daysAgo: Int,
-        completions: [Completion]
+        completions: [Completion],
+        rowOrder: [UUID]
     ) -> some View {
         let label = Self.accessibilityLabel(habit: row.habit, date: day, cell: cell, calendar: calendar)
         let identifier = AccessibilityID.Overview.cell(row.habit.id, daysAgo: daysAgo)
         let visual = MatrixCell(state: cell, color: row.habit.color, size: Self.cellSize)
         if cell.isEditable || isSelected(habitID: row.habit.id, date: day) {
             Button {
-                selection = CellSelection(habitID: row.habit.id, date: day)
+                selection = CellSelection(habitID: row.habit.id, date: day, rowOrder: rowOrder)
             } label: {
                 visual
             }

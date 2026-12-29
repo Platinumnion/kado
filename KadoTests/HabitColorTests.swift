@@ -51,6 +51,7 @@ struct HabitColorTests {
         #expect(HabitTheme.vivid.rawValue == "vivid")
         #expect(HabitTheme.autumn.rawValue == "autumn")
         #expect(HabitTheme.monochromeSage.rawValue == "monochromeSage")
+        #expect(HabitTheme.pastel.rawValue == "pastel")
     }
 
     /// Kadō and Classic are the free themes; everything else is the
@@ -247,6 +248,37 @@ struct HabitColorTests {
             }
             #expect(hues.filter(orange.contains).count == 4, "dark: \(dark), \(hues)")
             #expect(hues.filter(green.contains).count == 4, "dark: \(dark), \(hues)")
+        }
+    }
+
+    /// Distinct from Muted's darker ink wash, Pastel lifts every slot
+    /// into a lighter band while keeping the hue stable in dark mode.
+    @Test("Pastel bases are light, soft and consistently lifted in dark mode")
+    func pastelLightness() {
+        for color in HabitColor.allCases {
+            let light = color.base(in: .pastel)
+            let dark = color.darkBase(in: .pastel)
+            #expect((0.74...0.78).contains(light.l))
+            #expect((0.08...0.085).contains(light.c))
+            #expect(light.l > color.base(in: .muted).l)
+            #expect(abs(dark.l - light.l - 0.04) < 1e-9)
+            #expect(dark.c == light.c)
+            #expect(dark.h == light.h)
+        }
+    }
+
+    @Test("Pastel accents remain readable on paper; other themes retain their base", arguments: HabitTheme.allCases)
+    func accentOnPaper(theme: HabitTheme) {
+        for color in HabitColor.allCases {
+            if theme != .pastel {
+                #expect(color.accent(in: theme) == color.color(in: theme))
+                continue
+            }
+            for scheme in schemes {
+                for surface in [Color.kadoBackground, .kadoBackgroundSecondary, .kadoHairline] {
+                    #expect(srgb(color.accent(in: theme), scheme).contrastRatio(with: srgb(surface, scheme)) >= 4.5)
+                }
+            }
         }
     }
 

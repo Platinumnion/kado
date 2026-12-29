@@ -62,6 +62,26 @@ enum PreviewSnapshots {
         )
     }()
 
+    /// More than the medium family's eight slots, with completed
+    /// habits at the beginning. An outstanding-only preview must
+    /// backfill the rows that would normally be beyond the limit.
+    static let outstandingDemo: WidgetSnapshot = {
+        let today = makeTodayRows() + (1...7).map { number in
+            WidgetTodayRow(
+                habit: WidgetHabit(
+                    id: UUID(), name: "Habit \(number)", color: .green,
+                    icon: "circle", typeKind: .binary, target: nil
+                ),
+                status: .none, progress: 0, valueToday: nil, streak: 0, scorePercent: 0
+            )
+        }
+        return WidgetSnapshot(
+            generatedAt: .now, habits: today.map(\.habit), today: today,
+            totalDueToday: today.count, completedToday: today.filter(\.isDone).count,
+            matrix: [], matrixDays: []
+        )
+    }()
+
     /// `populated` with every row finished — the closed ring on the
     /// day-progress widget, and the small widget's grid with nothing
     /// left to tap.

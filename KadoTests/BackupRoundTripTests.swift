@@ -31,7 +31,8 @@ struct BackupRoundTripTests {
             icon: "leaf",
             remindersEnabled: true,
             reminderHour: 7,
-            reminderMinute: 30
+            reminderMinute: 30,
+            habitDescription: "Quiet time, \"no phone\"\nAprès le réveil 🌿"
         )
         let counter = HabitRecord(
             name: "Water",
@@ -111,6 +112,7 @@ struct BackupRoundTripTests {
         let remindersEnabled: Bool
         let reminderHour: Int
         let reminderMinute: Int
+        let habitDescription: String?
     }
 
     private struct CompletionFingerprint: Hashable {
@@ -130,7 +132,8 @@ struct BackupRoundTripTests {
                 color: r.color, icon: r.icon,
                 remindersEnabled: r.remindersEnabled,
                 reminderHour: r.reminderHour,
-                reminderMinute: r.reminderMinute
+                reminderMinute: r.reminderMinute,
+                habitDescription: r.habitDescription
             )
         })
     }

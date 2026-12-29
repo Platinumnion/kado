@@ -64,8 +64,25 @@ struct WidgetPaletteTests {
             #expect(palette.glyphColor(color, status: .complete) == color.onFill(in: theme))
             #expect(palette.labelColor(color, status: .complete) == color.onFill(in: theme))
             for status in [WidgetStatus.none, .partial] {
-                #expect(palette.glyphColor(color, status: status) == color.color(in: theme))
+                let expected = theme == .pastel && status == .partial ? Color.kadoForeground : color.accent(in: theme)
+                #expect(palette.glyphColor(color, status: status) == expected)
                 #expect(palette.labelColor(color, status: status) == .kadoForeground)
+            }
+        }
+    }
+
+    @Test("Pastel widget glyphs clear 3:1 on resting, partial and filled backgrounds")
+    func pastelWidgetGlyphContrast() {
+        let palette = WidgetPalette(renderingMode: .fullColor, theme: .pastel)
+        for color in HabitColor.allCases {
+            for status in everyStatus {
+                for progress in [0.0, 0.5, 1.0] {
+                    for style in [UIUserInterfaceStyle.light, .dark] {
+                        let glyph = srgb(of: palette.glyphColor(color, status: status), style)
+                        let fill = srgb(of: palette.habitFill(color, status: status, progress: progress), style)
+                        #expect(glyph.contrastRatio(with: fill) >= 3, "\(color) \(status) \(progress) \(style)")
+                    }
+                }
             }
         }
     }
@@ -195,7 +212,7 @@ struct WidgetPaletteTests {
     /// read a whole step louder than the percentage beside it.
     @Test("The streak flame keeps its orange in full colour and folds into secondary under the tint", arguments: HabitTheme.allCases)
     func streakAccentFoldsIntoSecondary(theme: HabitTheme) {
-        #expect(WidgetPalette(renderingMode: .fullColor, theme: theme).streakAccent == HabitColor.orange.color(in: theme))
+        #expect(WidgetPalette(renderingMode: .fullColor, theme: theme).streakAccent == HabitColor.orange.accent(in: theme))
         for mode in tinted {
             let palette = WidgetPalette(renderingMode: mode, theme: theme)
             #expect(palette.streakAccent == palette.foregroundSecondary)
@@ -223,6 +240,11 @@ struct WidgetPaletteTests {
                 )
             }
         }
+    }
+
+    private func srgb(of color: Color, _ style: UIUserInterfaceStyle) -> SRGB {
+        let c = channels(of: color, style)
+        return SRGB(red: Double(c[0]) / 255, green: Double(c[1]) / 255, blue: Double(c[2]) / 255)
     }
 
     /// `.primary` bridges to a dynamic `UIColor`, which only yields

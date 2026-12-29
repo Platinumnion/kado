@@ -21,6 +21,7 @@ public struct Habit: Identifiable, Hashable, Sendable {
     public var reminderMinute: Int
     public var pauses: [HabitPause]
     public var sortOrder: Int
+    public var habitDescription: String?
 
     public init(
         id: UUID = UUID(),
@@ -35,7 +36,8 @@ public struct Habit: Identifiable, Hashable, Sendable {
         reminderHour: Int = 9,
         reminderMinute: Int = 0,
         pauses: [HabitPause] = [],
-        sortOrder: Int = 0
+        sortOrder: Int = 0,
+        habitDescription: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -50,6 +52,16 @@ public struct Habit: Identifiable, Hashable, Sendable {
         self.reminderMinute = reminderMinute
         self.pauses = pauses
         self.sortOrder = sortOrder
+        self.habitDescription = Self.normalizedDescription(habitDescription)
+    }
+
+    /// Treat a blank description as absent, without trimming intentional
+    /// spacing or line breaks in nonblank user-entered text.
+    public static func normalizedDescription(_ value: String?) -> String? {
+        guard let value, !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return nil
+        }
+        return value
     }
 
     public func isPaused(on date: Date, calendar: Calendar) -> Bool {
