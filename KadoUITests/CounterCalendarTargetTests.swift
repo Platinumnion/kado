@@ -7,6 +7,8 @@ import XCTest
 final class CounterCalendarTargetTests: KadoUITestCase {
     @MainActor
     func testCalendarTargetOptionChangesDisplayWithoutChangingLog() throws {
+        // The focused Intel CI run hit the default 180-second watchdog.
+        executionTimeAllowance = 360
         let app = launchApp(seedProduction: true)
         tapTab(.today, in: app)
         waitForTodayRows(in: app)

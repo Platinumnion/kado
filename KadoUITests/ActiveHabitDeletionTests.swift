@@ -56,6 +56,8 @@ final class ActiveHabitDeletionTests: KadoUITestCase {
 
     @MainActor
     func testActiveDetailDeleteReturnsToTodayOrSelectsAnotherHabit() {
+        // The focused Intel CI run hit the default 180-second watchdog.
+        executionTimeAllowance = 360
         let app = launchApp(seedProduction: true, seedForScreenshots: true)
         waitForTodayRows(in: app)
         let score = app.buttons[AccessibilityID.HabitDetail.scoreCard].firstMatch

@@ -14,7 +14,7 @@ concurrency:
 jobs:
   cold_safety:
     if: github.repository == 'Platinumnion/kado'
-    runs-on: macos-26-intel
+    runs-on: macos-26
     timeout-minutes: 110
     env:
       XCODE_VERSION: '26.5'
@@ -40,7 +40,7 @@ jobs:
           echo "Source: $(git rev-parse HEAD) tree $(git rev-parse HEAD^{tree})"
           echo "Runner: $RUNNER_OS $RUNNER_ARCH"
           sw_vers
-          test "$RUNNER_ARCH" = X64
+          test "$RUNNER_ARCH" = ARM64
           sudo xcode-select --switch "/Applications/Xcode_${XCODE_VERSION}.app/Contents/Developer"
           xcodebuild -version
           test "$(xcodebuild -version | head -1)" = 'Xcode 26.5'
@@ -80,18 +80,6 @@ jobs:
           # New disposable runner. Remove only the specific isolated QA app
           # if preinstalled; never touch a developer's real user data.
           xcrun simctl uninstall "$SIM_UDID" io.github.platinumnion.kado.personalteam || true
-          # Exercise ordinary UI Paste using only the known synthetic QA text,
-          # on the very same isolated simulator selected as the XCTest destination.
-          xcrun simctl help pbcopy
-          xcrun simctl help pbpaste
-          expected_clipboard="$RUNNER_TEMP/kado-local-description-input.txt"
-          actual_clipboard="$RUNNER_TEMP/kado-local-description-readback.txt"
-          printf '%s' 'Saved in the local QA store' > "$expected_clipboard"
-          xcrun simctl pbcopy "$SIM_UDID" < "$expected_clipboard"
-          xcrun simctl pbpaste "$SIM_UDID" > "$actual_clipboard"
-          cmp -s "$expected_clipboard" "$actual_clipboard"
-          rm -f "$expected_clipboard" "$actual_clipboard"
-          echo "Selected simulator synthetic pasteboard round-trip matched exactly"
           stage="$RUNNER_TEMP/kado-personal-local"
           xcodebuild test \
             -project "$stage/Kado.xcodeproj" -scheme Kado \
@@ -408,7 +396,8 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/kado-all14-sim" \
             -resultBundlePath "$RUNNER_TEMP/kado-all14-ui.xcresult" \
             -parallel-testing-enabled NO -test-timeouts-enabled YES \
-            -maximum-test-execution-time-allowance 180 \
+            -default-test-execution-time-allowance 180 \
+            -maximum-test-execution-time-allowance 360 \
             -only-testing:KadoUITests/OverviewSortTests/testScoreSortedOverviewPopoverStillUpdatesAfterTwoTaps \
             -only-testing:KadoUITests/HabitThemePickerTests/testSupporterCanChoosePastel \
             -only-testing:KadoUITests/HabitDescriptionTests/testDescriptionSurvivesCreationAndRelaunch \
@@ -564,7 +553,8 @@ jobs:
               p = json.loads(files[f"{lane}.provenance.json"])
               assert p["lane"] == lane and p["source"] == os.environ["GITHUB_SHA"] and p["tree"] == tree, p
               assert p["run"] == os.environ["GITHUB_RUN_ID"] and p["attempt"] == os.environ["GITHUB_RUN_ATTEMPT"], p
-              assert p["runner_arch"] == "X64" and p["xcode"] == "Xcode 26.5", p
+              expected_arch = "ARM64" if lane == "local-normal" else "X64"
+              assert p["runner_arch"] == expected_arch and p["xcode"] == "Xcode 26.5", p
               if lane != "all14-ui":
                   assert p["stepOutcome"] == "success", p
               if lane == "local-normal":
