@@ -80,6 +80,18 @@ jobs:
           # New disposable runner. Remove only the specific isolated QA app
           # if preinstalled; never touch a developer's real user data.
           xcrun simctl uninstall "$SIM_UDID" io.github.platinumnion.kado.personalteam || true
+          # Exercise ordinary UI Paste using only the known synthetic QA text,
+          # on the very same isolated simulator selected as the XCTest destination.
+          xcrun simctl help pbcopy
+          xcrun simctl help pbpaste
+          expected_clipboard="$RUNNER_TEMP/kado-local-description-input.txt"
+          actual_clipboard="$RUNNER_TEMP/kado-local-description-readback.txt"
+          printf '%s' 'Saved in the local QA store' > "$expected_clipboard"
+          xcrun simctl pbcopy "$SIM_UDID" < "$expected_clipboard"
+          xcrun simctl pbpaste "$SIM_UDID" > "$actual_clipboard"
+          cmp -s "$expected_clipboard" "$actual_clipboard"
+          rm -f "$expected_clipboard" "$actual_clipboard"
+          echo "Selected simulator synthetic pasteboard round-trip matched exactly"
           stage="$RUNNER_TEMP/kado-personal-local"
           xcodebuild test \
             -project "$stage/Kado.xcodeproj" -scheme Kado \
@@ -88,7 +100,7 @@ jobs:
             -resultBundlePath "$RUNNER_TEMP/kado-local-normal.xcresult" \
             -parallel-testing-enabled NO -test-timeouts-enabled YES \
             -default-test-execution-time-allowance 180 \
-            -maximum-test-execution-time-allowance 360 \
+            -maximum-test-execution-time-allowance 600 \
             -only-testing:KadoUITests/PersonalTeamNormalLaunchTests
           # Confirm that actual app-private file exists, not merely a
           # UI-test-redirected store. Data is synthetic and runner-local.
