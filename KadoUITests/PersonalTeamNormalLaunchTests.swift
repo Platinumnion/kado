@@ -58,6 +58,8 @@ final class PersonalTeamNormalLaunchTests: XCTestCase {
 
     @MainActor
     func testColdLocalLaunchEditAndReopenRealStore() {
+        // Intel CI cold launch and real store reopen need a longer per-case allowance.
+        executionTimeAllowance = 360
         let app = XCUIApplication(bundleIdentifier: "io.github.platinumnion.kado.personalteam")
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
