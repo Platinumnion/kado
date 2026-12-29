@@ -2,6 +2,42 @@
   "sourceLanguage" : "en",
   "strings" : {
     "" : {},
+    "%lld more habits" : {
+      "comment" : "Additional habits not shown on the compact Today widget.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld more habits"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld habitudes de plus"
+          }
+        }
+      }
+    },
+    "+%lld" : {
+      "comment" : "Number of additional habits not shown, with leading plus sign.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "+%lld"
+          }
+        }
+      }
+    },
     ", has note" : {
       "comment" : "Appended to the calendar cell accessibility label when the day has a note attached.",
       "localizations" : {
@@ -45,6 +81,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible d’enregistrer la pause"
+          }
+        }
+      }
+    },
+    "In progress" : {
+      "comment" : "Compact Today widget accessibility label for a partly completed habit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In progress"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En cours"
           }
         }
       }
@@ -179,6 +233,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reprendre aujourd’hui"
+          }
+        }
+      }
+    },
+    "See progress and status icons for all of today's habits, without picking them." : {
+      "comment" : "Description of compact unconfigured Today home-screen widget.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See progress and status icons for all of today's habits, without picking them."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Consulte la progression et les icônes de toutes les habitudes du jour, sans les sélectionner."
+          }
+        }
+      }
+    },
+    "Today at a glance" : {
+      "comment" : "Name of compact unconfigured Today home-screen widget.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today at a glance"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aujourd’hui en bref"
           }
         }
       }

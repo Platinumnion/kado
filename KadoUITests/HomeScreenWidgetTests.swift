@@ -25,13 +25,14 @@ final class HomeScreenWidgetTests: KadoUITestCase {
     /// Which page of Kadō's widget gallery each family sits on — the
     /// order `KadoWidgetsBundle` declares them in.
     private enum Family: Int, CustomStringConvertible {
-        case small = 0, medium, large
+        case small = 0, medium, large, compact
 
         var description: String {
             switch self {
             case .small: "small"
             case .medium: "medium"
             case .large: "large"
+            case .compact: "compact"
             }
         }
 
@@ -42,7 +43,7 @@ final class HomeScreenWidgetTests: KadoUITestCase {
         func matches(_ frame: CGRect) -> Bool {
             let wide = frame.width > frame.height * 1.5
             switch self {
-            case .small: return !wide && frame.width < 250
+            case .small, .compact: return !wide && frame.width < 250
             case .medium: return wide
             case .large: return !wide && frame.width >= 250
             }
@@ -73,6 +74,33 @@ final class HomeScreenWidgetTests: KadoUITestCase {
     @MainActor
     func testLargeWidgetDrawsThePick() throws {
         try placePickAndCheck(.large)
+    }
+
+    /// A fourth, static small tile. Unlike the configured widgets it
+    /// should expose a whole-day summary and habit glyph names without
+    /// an Edit Widget parameter sheet; tapping opens the Today tab.
+    @MainActor
+    func testCompactTodayWidgetNeedsNoSelection() throws {
+        let app = launchApp(seedProduction: true)
+        waitForTodayRows(in: app)
+        goHome()
+        removeKadoWidgets()
+        placeWidget(.compact)
+        let tile = try placedTile(.compact)
+        XCTAssertTrue(waitFor(tile, toShow: unpicked))
+        XCTAssertTrue(
+            habitNames(on: tile).contains { $0.contains("habits done today") },
+            "Compact widget should expose its total, not just individual habit icons."
+        )
+        capture(springboard, "compact Today")
+        tile.press(forDuration: 1.5)
+        XCTAssertTrue(springboard.buttons["Remove Widget"].waitForExistence(timeout: 5))
+        XCTAssertFalse(springboard.buttons["Edit Widget"].exists)
+        springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.1)).tap()
+        tile.tap()
+        waitForTodayRows(in: app)
+        goHome()
+        removeKadoWidgets()
     }
 
     // MARK: - The scenario

@@ -88,6 +88,31 @@ enum PreviewSnapshots {
         )
     }
 
+    /// More habits than the compact widget can fit, with the day's
+    /// numerator still counting the completed habits in the hidden set.
+    static var compactOverflow: WidgetSnapshot {
+        let base = populated.today
+        let extra = (1...6).map { index in
+            WidgetTodayRow(
+                habit: WidgetHabit(
+                    id: UUID(), name: "Habit \(index)", color: .green,
+                    icon: "leaf.fill", typeKind: .binary, target: nil
+                ),
+                status: .complete,
+                progress: 1,
+                valueToday: 1,
+                streak: 1,
+                scorePercent: 100
+            )
+        }
+        let rows = base + extra
+        return WidgetSnapshot(
+            generatedAt: .now, habits: rows.map(\.habit), today: rows,
+            totalDueToday: rows.count, completedToday: rows.filter(\.isDone).count,
+            matrix: [], matrixDays: []
+        )
+    }
+
     private static func makeTodayRows() -> [WidgetTodayRow] {
         func row(
             id: UUID = UUID(),

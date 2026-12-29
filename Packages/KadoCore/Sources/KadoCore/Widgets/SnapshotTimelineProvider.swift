@@ -31,10 +31,10 @@ public struct SnapshotTimelineProvider: TimelineProvider, Sendable {
 }
 
 /// Timeline entry wrapping a `WidgetSnapshot` plus the effective
-/// time. Used by the lock widgets with nothing to configure — the
-/// inline count and the day-progress ring summarise the whole day, so
-/// there is no set of habits to pick. The home widgets moved to
-/// `SelectedSnapshotEntry` when they gained a habit selection.
+/// time. Used by the widgets with nothing to configure — the
+/// inline count, day-progress ring and compact Today tile summarise the
+/// whole day, so there is no set of habits to pick. The interactive
+/// home widgets use `SelectedSnapshotEntry` for their habit selection.
 public struct SnapshotEntry: TimelineEntry, Sendable {
     public let date: Date
     public let snapshot: WidgetSnapshot

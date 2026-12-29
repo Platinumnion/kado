@@ -15,6 +15,7 @@ struct KadoWidgetsBundle: WidgetBundle {
         TodayGridSmallWidget()
         TodayProgressMediumWidget()
         WeeklyGridLargeWidget()
+        CompactTodayProgressWidget()
         LockRectangularWidget()
         LockCircularWidget()
         LockInlineWidget()
