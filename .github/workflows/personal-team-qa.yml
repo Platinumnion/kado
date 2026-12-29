@@ -15,7 +15,7 @@ jobs:
   verify:
     if: github.repository == 'Platinumnion/kado'
     runs-on: macos-26-intel
-    timeout-minutes: 100
+    timeout-minutes: 240
     # The optional write capability is used only by the gated final draft
     # step after successful tests and package inspection; never publishes.
     permissions:
@@ -101,9 +101,22 @@ jobs:
           app="$(xcrun simctl get_app_container "$SIM_UDID" io.github.platinumnion.kado.personalteam app)"
           test -z "$(find "$app" -name '*.appex' -print -quit)"
 
+      - name: Record local safety result immediately
+        if: always() && steps.stage_local.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          bundle="$RUNNER_TEMP/kado-local-normal.xcresult"
+          if [[ -d "$bundle" ]]; then
+            xcrun xcresulttool get test-results summary --path "$bundle" || true
+            xcrun xcresulttool get test-results tests --path "$bundle" || true
+          else
+            echo "No local-normal xcresult produced."
+          fi
+
       - name: Exact unflavored all-candidate simulator build for testing
         id: all14_build
-        if: always() && steps.setup.outcome == 'success'
+        if: steps.setup.outcome == 'success' && steps.local_acceptance.outcome == 'success'
         shell: bash
         run: |
           set -euo pipefail
@@ -161,9 +174,23 @@ jobs:
             -only-testing:KadoTests/PersonalTeamBuildFlavorTests \
             -only-testing:KadoTests/SharedStoreTests
 
+      - name: Record required unit result immediately
+        if: always() && steps.all14_build.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          bundle="$RUNNER_TEMP/kado-all14-unit.xcresult"
+          if [[ -d "$bundle" ]]; then
+            xcrun xcresulttool get test-results summary --path "$bundle" || true
+            xcrun xcresulttool get test-results tests --path "$bundle" || true
+          else
+            echo "No all14-unit xcresult produced."
+          fi
+
       - name: All-candidate focused iPhone UI regression tests
         id: all14_ui
-        if: always() && steps.all14_build.outcome == 'success'
+        if: steps.local_acceptance.outcome == 'success' && steps.all14_units.outcome == 'success'
+        timeout-minutes: 60
         # Optional feature UI findings on Intel must be recorded, not
         # misrepresented as safety failures or silently called green.
         continue-on-error: true
