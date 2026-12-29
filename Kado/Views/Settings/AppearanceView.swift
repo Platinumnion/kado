@@ -2,8 +2,9 @@ import SwiftUI
 import KadoCore
 
 /// Settings → Appearance: how Kadō looks, as opposed to how it
-/// behaves: the habit colour theme and the Home Screen icon.
+/// behaves: the app chrome, the habit colour theme and the Home Screen icon.
 struct AppearanceView: View {
+    @Environment(\.appAppearance) private var appAppearance
     /// Set by a tap on a locked habit theme or app icon. The destination is attached
     /// to the `Form` rather than inside the section, because a
     /// `navigationDestination` inside a lazy container like `Form` is
@@ -13,11 +14,12 @@ struct AppearanceView: View {
 
     var body: some View {
         Form {
+            AppAppearanceSection()
             HabitThemeSection(showsSupporterPack: $showsSupporterPack)
             AppIconSection(showsSupporterPack: $showsSupporterPack)
         }
         .scrollContentBackground(.hidden)
-        .background(Color.kadoBackground.ignoresSafeArea())
+        .background(appAppearance.background.ignoresSafeArea())
         .navigationTitle("Appearance")
         .navigationDestination(isPresented: $showsSupporterPack) {
             SupporterPackView()

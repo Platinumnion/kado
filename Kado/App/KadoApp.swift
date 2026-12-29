@@ -2,6 +2,7 @@ import OSLog
 import SwiftData
 import SwiftUI
 import KadoCore
+import WidgetKit
 
 @main
 struct KadoApp: App {
@@ -12,6 +13,8 @@ struct KadoApp: App {
     private var weekStart: WeekStart = WeekStartDefaults.defaultValue
     @AppStorage(HabitThemeDefaults.key, store: HabitThemeDefaults.sharedDefaults)
     private var habitTheme: HabitTheme = HabitThemeDefaults.defaultValue
+    @AppStorage(AppAppearanceDefaults.key, store: AppAppearanceDefaults.sharedDefaults)
+    private var appAppearance: AppAppearance = AppAppearanceDefaults.defaultValue
     @AppStorage(AppIconDefaults.key) private var appIcon: AppIcon = AppIconDefaults.defaultValue
     @Environment(\.scenePhase) private var scenePhase
 
@@ -197,6 +200,11 @@ struct KadoApp: App {
         .environment(\.today, boundary.startOfDay(for: clockMark))
         .environment(\.dayBoundary, boundary)
         .environment(\.habitTheme, renderedHabitTheme)
+        .environment(\.appAppearance, appAppearance)
+        .onChange(of: appAppearance) { _, _ in
+            // No habit data changed: redraw existing widget timelines only.
+            WidgetCenter.shared.reloadAllTimelines()
+        }
         .onChange(of: scenePhase) { _, newPhase in
             // Reconciles the pending set every time the app comes
             // to the foreground — handles clock-drift, day-rollover,

@@ -2,6 +2,7 @@ import SwiftUI
 import KadoCore
 
 struct SupportSection: View {
+    @Environment(\.appAppearance) private var appAppearance
     var body: some View {
         Section {
             Link(destination: Self.appStoreReviewURL) {
@@ -12,9 +13,9 @@ struct SupportSection: View {
             }
         } header: {
             Text("Feedback")
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
         }
-        .listRowBackground(Color.kadoBackgroundSecondary)
+        .listRowBackground(appAppearance.backgroundSecondary)
     }
 
     private static let appStoreReviewURL = URL(

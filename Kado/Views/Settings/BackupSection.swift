@@ -8,6 +8,7 @@ import KadoCore
 /// system file picker. Attaches as a regular `Form` section between
 /// Notifications and Dev Mode.
 struct BackupSection: View {
+    @Environment(\.appAppearance) private var appAppearance
     @Environment(\.modelContext) private var modelContext
     @Environment(\.backupExporter) private var exporter
     @Environment(\.backupImporter) private var importer
@@ -43,7 +44,7 @@ struct BackupSection: View {
             if lastExportAt > 0 {
                 Text("Last export: \(lastExportDisplay)")
                     .font(.footnote)
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .foregroundStyle(appAppearance.foregroundSecondary)
             }
 
             Button {
@@ -53,9 +54,9 @@ struct BackupSection: View {
             }
         } header: {
             Text("Data")
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
         }
-        .listRowBackground(Color.kadoBackgroundSecondary)
+        .listRowBackground(appAppearance.backgroundSecondary)
         .fileImporter(
             isPresented: $isShowingImporter,
             allowedContentTypes: [.json, .commaSeparatedText]
@@ -196,6 +197,7 @@ struct BackupSection: View {
 // MARK: - Confirmation sheet
 
 private struct ImportConfirmSheet: View {
+    @Environment(\.appAppearance) private var appAppearance
     let summary: ImportSummary
     let onCancel: () -> Void
     let onConfirm: () -> Void
@@ -239,7 +241,7 @@ private struct ImportConfirmSheet: View {
             Text(title)
             Spacer()
             Text("\(total) (\(new) new, \(updated) updated)")
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
                 .monospacedDigit()
         }
     }

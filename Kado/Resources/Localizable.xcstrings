@@ -2,6 +2,36 @@
   "sourceLanguage" : "en",
   "strings" : {
     "" : {},
+    "System uses neutral backgrounds and text, following your device’s light or dark mode. Habit colours stay the same." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le mode Système utilise des fonds et des textes neutres, selon le mode clair ou sombre de votre appareil. Les couleurs des habitudes restent les mêmes."
+          }
+        }
+      }
+    },
+    "System" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Système"
+          }
+        }
+      }
+    },
+    "App appearance" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apparence de l’application"
+          }
+        }
+      }
+    },
     ", has note" : {
       "comment" : "Appended to the calendar cell accessibility label when the day has a note attached.",
       "localizations" : {

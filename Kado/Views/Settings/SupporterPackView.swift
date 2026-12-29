@@ -9,6 +9,7 @@ import KadoCore
 /// free, and so do the Kadō and Classic themes. Owning it swaps the
 /// buy button for a thank-you; nothing else on the screen nags.
 struct SupporterPackView: View {
+    @Environment(\.appAppearance) private var appAppearance
     @Environment(\.supporterPack) private var store
     /// One column for the contents' symbols, so their titles line up
     /// whatever each glyph's own width. Scales with Dynamic Type.
@@ -68,7 +69,7 @@ struct SupporterPackView: View {
             .padding(.vertical, KadoSpace.s6)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .background(Color.kadoBackground.ignoresSafeArea())
+        .background(appAppearance.background.ignoresSafeArea())
         .navigationTitle(Text("Supporter pack"))
         .task {
             if case .loaded = store.offerState { return }
@@ -91,10 +92,10 @@ struct SupporterPackView: View {
         VStack(alignment: .leading, spacing: KadoSpace.s3) {
             // The large navigation title names the screen, so the header
             // opens on the tagline rather than repeating the name.
-            Text("A little extra, once").kadoEyebrow()
+            Text("A little extra, once").kadoEyebrow(appearance: appAppearance)
             Text("A one-time purchase that supports Kadō and adds a few cosmetic extras. Every feature stays free — the pack only changes how Kadō looks.")
                 .font(.subheadline)
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -116,22 +117,22 @@ struct SupporterPackView: View {
         }
         .padding(KadoSpace.s4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.kadoBackgroundSecondary, in: RoundedRectangle(cornerRadius: KadoRadius.card))
+        .background(appAppearance.backgroundSecondary, in: RoundedRectangle(cornerRadius: KadoRadius.card))
     }
 
     private func contentRow(systemImage: String, title: LocalizedStringKey, detail: LocalizedStringKey) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: KadoSpace.s3) {
             Image(systemName: systemImage)
-                .foregroundStyle(Color.kadoAccent)
+                .foregroundStyle(appAppearance.accent)
                 .frame(width: symbolColumn, alignment: .leading)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: KadoSpace.s1) {
                 Text(title)
                     .font(.headline)
-                    .foregroundStyle(Color.kadoForeground)
+                    .foregroundStyle(appAppearance.foreground)
                 Text(detail)
                     .font(.subheadline)
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .foregroundStyle(appAppearance.foregroundSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -155,7 +156,7 @@ struct SupporterPackView: View {
             restoreButton
             Text("One-time purchase — no subscription. Shared with your Family Sharing group.")
                 .font(.footnote)
-                .foregroundStyle(Color.kadoForegroundTertiary)
+                .foregroundStyle(appAppearance.foregroundTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -175,15 +176,15 @@ struct SupporterPackView: View {
                 if activity == .purchasing {
                     // .tint colours the indicator; .foregroundStyle
                     // wouldn't, and it would vanish into the sage fill.
-                    ProgressView().tint(Color.kadoBackground)
+                    ProgressView().tint(appAppearance.background)
                 }
             }
             // Paper on sage, as on the tip jar's price pill: the two
             // flip inversely between light and dark.
-            .foregroundStyle(Color.kadoBackground)
+            .foregroundStyle(appAppearance.background)
             .frame(maxWidth: .infinity)
             .padding(.vertical, KadoSpace.s4)
-            .background(Color.kadoAccent, in: Capsule())
+            .background(appAppearance.accent, in: Capsule())
         }
         .buttonStyle(.plain)
         .disabled(activity != nil)
@@ -195,13 +196,13 @@ struct SupporterPackView: View {
         VStack(alignment: .leading, spacing: KadoSpace.s3) {
             Text("The Supporter pack isn't available right now. Check your connection and try again.")
                 .font(.subheadline)
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button("Try again") {
                 Task { await store.loadOffer() }
             }
             .font(.subheadline.weight(.semibold))
-            .tint(Color.kadoAccent)
+            .tint(appAppearance.accent)
         }
     }
 
@@ -214,13 +215,13 @@ struct SupporterPackView: View {
             HStack(spacing: KadoSpace.s2) {
                 Text("Restore purchases")
                 if activity == .restoring {
-                    ProgressView().tint(Color.kadoAccent)
+                    ProgressView().tint(appAppearance.accent)
                 }
             }
             .font(.subheadline.weight(.semibold))
             .frame(maxWidth: .infinity)
         }
-        .tint(Color.kadoAccent)
+        .tint(appAppearance.accent)
         .disabled(activity != nil)
         .accessibilityIdentifier(AccessibilityID.SupporterPack.restoreButton)
     }
@@ -231,10 +232,10 @@ struct SupporterPackView: View {
         VStack(alignment: .leading, spacing: KadoSpace.s3) {
             Label("You have the Supporter pack", systemImage: "checkmark.seal.fill")
                 .font(.headline)
-                .foregroundStyle(Color.kadoAccent)
+                .foregroundStyle(appAppearance.accent)
             Text("Thank you for supporting Kadō. Your extras are unlocked on every device signed in to this Apple Account.")
                 .font(.subheadline)
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)

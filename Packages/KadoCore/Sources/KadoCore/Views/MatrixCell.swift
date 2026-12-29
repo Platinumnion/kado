@@ -29,6 +29,7 @@ public struct MatrixCell: View {
     public let color: HabitColor
     public var size: CGFloat = 32
 
+    @Environment(\.appAppearance) private var appAppearance
     @Environment(\.habitTheme) private var habitTheme
 
     public init(state: DayCell, color: HabitColor, size: CGFloat = 32) {
@@ -50,11 +51,11 @@ public struct MatrixCell: View {
                 } else if state == .paused {
                     Image(systemName: "pause.fill")
                         .font(.system(size: size * 0.34))
-                        .foregroundStyle(Color.kadoForegroundSecondary)
+                        .foregroundStyle(appAppearance.foregroundSecondary)
                         .accessibilityHidden(true)
                 } else if state == .notDue || state == .beforeStart {
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .strokeBorder(Color.kadoHairline, lineWidth: 1)
+                        .strokeBorder(appAppearance.hairline, lineWidth: 1)
                 }
             }
             .frame(width: size, height: size)
@@ -65,7 +66,7 @@ public struct MatrixCell: View {
         case .future:
             Color.clear
         case .notDue, .beforeStart, .paused:
-            Color.kadoBackgroundSecondary
+            appAppearance.backgroundSecondary
         case .scored:
             color.tint(state.colorOpacity ?? 0, in: habitTheme)
         case .offSchedule:

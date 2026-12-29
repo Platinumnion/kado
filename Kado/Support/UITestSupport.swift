@@ -97,6 +97,8 @@ nonisolated enum UITestSupport {
         /// theme renders as Kadō, which is right for a user and useless
         /// for photographing one.
         static let supporter = "-uiTestSupporter"
+        /// Start in a chrome appearance, followed by its raw value.
+        static let appAppearance = "-uiTestAppAppearance"
         /// Start in a habit colour theme. Followed by its raw value.
         /// Written into the suite from inside the app, like everything
         /// here a user can change later — see the note at the top of
@@ -178,6 +180,16 @@ nonisolated enum UITestSupport {
            arguments.indices.contains(index + 1),
            let theme = HabitTheme(rawValue: arguments[index + 1]) {
             HabitThemeDefaults.setTheme(theme)
+        }
+        // Reset the chrome choice only when the suite asked for a clean slate.
+        // A terminate/relaunch test without a reset can assert persistence.
+        if arguments.contains(Argument.resetState) {
+            AppAppearanceDefaults.sharedDefaults.removeObject(forKey: AppAppearanceDefaults.key)
+        }
+        if let index = arguments.firstIndex(of: Argument.appAppearance),
+           arguments.indices.contains(index + 1),
+           let appearance = AppAppearance(rawValue: arguments[index + 1]) {
+            AppAppearanceDefaults.setAppearance(appearance)
         }
         // The app icon pick, likewise. A run that left one behind would
         // have the next run's launch reconcile the Home Screen icon —

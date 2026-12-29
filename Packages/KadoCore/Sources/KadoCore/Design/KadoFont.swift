@@ -53,22 +53,22 @@ public extension Font {
 public extension View {
     /// Kadō display-serif style — large titles, hero numbers, habit
     /// detail name.
-    func kadoDisplay(size: CGFloat = 40, weight: Font.Weight = .regular) -> some View {
+    func kadoDisplay(size: CGFloat = 40, weight: Font.Weight = .regular, appearance: AppAppearance = .kado) -> some View {
         self
             .font(.kado(weight == .regular ? .display : .displayBold, size: size))
             .kerning(-0.4)
-            .foregroundStyle(Color.kadoForeground)
+            .foregroundStyle(appearance.foreground)
     }
 
     /// Uppercase mono micro-label — "MORNING", "SYNC", etc. Kept on
     /// SF Pro monospaced. Secondary ink, not tertiary: a section label
     /// is text that has to be read, and the tertiary ink sits at 3:1
     /// on paper.
-    func kadoEyebrow() -> some View {
+    func kadoEyebrow(appearance: AppAppearance = .kado) -> some View {
         self
             .font(.system(size: 11, weight: .semibold, design: .monospaced))
             .textCase(.uppercase)
             .tracking(1.4)
-            .foregroundStyle(Color.kadoForegroundSecondary)
+            .foregroundStyle(appearance.foregroundSecondary)
     }
 }

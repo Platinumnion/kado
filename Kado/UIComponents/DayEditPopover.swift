@@ -26,6 +26,7 @@ import KadoCore
 /// Done used to be the only path, so a note typed and then tapped away
 /// from was dropped without a word.
 struct DayEditPopover: View {
+    @Environment(\.appAppearance) private var appAppearance
     @Environment(\.habitTheme) private var habitTheme
     let habit: Habit
     let date: Date
@@ -90,20 +91,20 @@ struct DayEditPopover: View {
             }
             Text(formattedDate)
                 .font(.subheadline)
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
             if isPaused {
                 Label("Paused", systemImage: "pause.fill")
                     .font(.caption)
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .foregroundStyle(appAppearance.foregroundSecondary)
             } else if notScheduled {
                 Text("Not scheduled")
                     .font(.caption)
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .foregroundStyle(appAppearance.foregroundSecondary)
             }
             if backdatesStart {
                 Text("Before this habit started. Logging this day makes it the new start date.")
                     .font(.caption)
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .foregroundStyle(appAppearance.foregroundSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier(AccessibilityID.DayEdit.backdateNotice)
             }
@@ -171,9 +172,9 @@ struct DayEditPopover: View {
             .padding(.vertical, 12)
             .background(
                 RoundedRectangle(cornerRadius: 12)
-                    .fill(active ? Color.accentColor : Color.kadoBackgroundSecondary)
+                    .fill(active ? appAppearance.controlAccent : appAppearance.backgroundSecondary)
             )
-            .foregroundStyle(active ? Color.white : Color.primary)
+            .foregroundStyle(active ? appAppearance.onSelectedAccent : Color.primary)
     }
 
     /// Same ceiling the `Stepper` used to enforce: well past any
@@ -240,7 +241,7 @@ struct DayEditPopover: View {
         let valueText = label
             .font(.title3.weight(.semibold))
             .monospacedDigit()
-            .foregroundStyle(reached ? Color.accentColor : Color.primary)
+            .foregroundStyle(reached ? appAppearance.controlAccent : Color.primary)
             .accessibilityIdentifier(AccessibilityID.DayEdit.value)
             .accessibilityAdjustableAction { direction in
                 switch direction {
@@ -253,8 +254,8 @@ struct DayEditPopover: View {
             stepButton(
                 systemImage: "minus",
                 enabled: canDecrement,
-                fill: Color.kadoPaper200,
-                tint: Color.kadoForeground,
+                fill: appAppearance.hairline,
+                tint: appAppearance.foreground,
                 label: String(localized: "Decrement"),
                 identifier: AccessibilityID.DayEdit.decrement,
                 action: onDecrement
@@ -262,8 +263,8 @@ struct DayEditPopover: View {
             stepButton(
                 systemImage: "plus",
                 enabled: canIncrement,
-                fill: Color.accentColor.opacity(0.15),
-                tint: Color.accentColor,
+                fill: appAppearance.controlAccent.opacity(0.15),
+                tint: appAppearance.controlAccent,
                 label: String(localized: "Increment"),
                 identifier: AccessibilityID.DayEdit.increment,
                 action: onIncrement
@@ -299,7 +300,7 @@ struct DayEditPopover: View {
                 .font(.body.weight(.semibold))
                 .frame(width: stepButtonSize, height: stepButtonSize)
                 .background(Circle().fill(fill))
-                .foregroundStyle(enabled ? tint : Color.kadoForegroundSecondary)
+                .foregroundStyle(enabled ? tint : appAppearance.foregroundSecondary)
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
@@ -353,7 +354,7 @@ struct DayEditPopover: View {
                 HStack {
                     Text("\(noteText.count)/\(noteCharLimit)")
                         .font(.caption2)
-                        .foregroundStyle(Color.kadoForegroundSecondary)
+                        .foregroundStyle(appAppearance.foregroundSecondary)
                     Spacer()
                     Button(String(localized: "Done"), action: finishNote)
                         .font(.caption.weight(.medium))

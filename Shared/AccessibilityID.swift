@@ -249,6 +249,10 @@ enum AccessibilityID {
         /// Same reason: "Day starts at" on one simulator, "La journée
         /// commence à" on the other.
         static let dayStartPicker = "settings.dayStart.picker"
+        /// One row of the app chrome picker.
+        static func appAppearanceRow(_ rawValue: String) -> String {
+            "settings.appAppearance.\(rawValue)"
+        }
         /// One row of the Habit colours picker, per theme: "Classic"
         /// on one simulator, "Classique" on the other. Takes the
         /// theme's raw value: the UI suite doesn't link `KadoCore`.

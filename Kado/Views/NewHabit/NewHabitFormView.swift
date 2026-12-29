@@ -6,6 +6,7 @@ import KadoCore
 /// fields (name, frequency, type) — icon, color, reminders, and
 /// createdAt editing land with later PRs.
 struct NewHabitFormView: View {
+    @Environment(\.appAppearance) private var appAppearance
     @Bindable var model: NewHabitFormModel
 
     @Environment(\.modelContext) private var modelContext
@@ -28,7 +29,7 @@ struct NewHabitFormView: View {
                 reminderSection
             }
             .scrollContentBackground(.hidden)
-            .background(Color.kadoBackground.ignoresSafeArea())
+            .background(appAppearance.background.ignoresSafeArea())
             .navigationTitle(model.isEditing
                 ? String(localized: "Edit Habit")
                 : String(localized: "New Habit"))
@@ -71,7 +72,7 @@ struct NewHabitFormView: View {
                 .submitLabel(.done)
                 .accessibilityIdentifier(AccessibilityID.NewHabit.nameField)
         }
-        .listRowBackground(Color.kadoBackgroundSecondary)
+        .listRowBackground(appAppearance.backgroundSecondary)
     }
 
     private var appearanceSection: some View {
@@ -80,9 +81,9 @@ struct NewHabitFormView: View {
             HabitIconPicker(selection: $model.icon, tint: model.color)
         } header: {
             Text("Appearance")
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
         }
-        .listRowBackground(Color.kadoBackgroundSecondary)
+        .listRowBackground(appAppearance.backgroundSecondary)
     }
 
     private var frequencySection: some View {
@@ -115,9 +116,9 @@ struct NewHabitFormView: View {
             }
         } header: {
             Text("Frequency")
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
         }
-        .listRowBackground(Color.kadoBackgroundSecondary)
+        .listRowBackground(appAppearance.backgroundSecondary)
     }
 
     private var typeSection: some View {
@@ -148,9 +149,9 @@ struct NewHabitFormView: View {
             }
         } header: {
             Text("Type")
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
         }
-        .listRowBackground(Color.kadoBackgroundSecondary)
+        .listRowBackground(appAppearance.backgroundSecondary)
     }
 
     private var reminderSection: some View {
@@ -165,14 +166,14 @@ struct NewHabitFormView: View {
             }
         } header: {
             Text("Reminder")
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
         } footer: {
             if model.remindersEnabled {
                 Text(String(localized: "Fires on \(frequencyFooter)"))
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .foregroundStyle(appAppearance.foregroundSecondary)
             }
         }
-        .listRowBackground(Color.kadoBackgroundSecondary)
+        .listRowBackground(appAppearance.backgroundSecondary)
     }
 
     private var frequencyFooter: String {

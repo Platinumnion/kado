@@ -11,13 +11,14 @@ public struct TodayProgressMediumView: View {
 
     @Environment(\.widgetRenderingMode) private var renderingMode
     @Environment(\.habitTheme) private var habitTheme
+    @Environment(\.appAppearance) private var appAppearance
 
     public init(entry: SelectedSnapshotEntry) {
         self.entry = entry
     }
 
     private var palette: WidgetPalette {
-        WidgetPalette(renderingMode: renderingMode, theme: habitTheme)
+        WidgetPalette(renderingMode: renderingMode, theme: habitTheme, appearance: appAppearance)
     }
 
     private var rows: [WidgetTodayRow] {

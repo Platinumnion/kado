@@ -8,6 +8,7 @@ import KadoCore
 /// (Today, Settings) with empty placeholder contents. Real content
 /// lands in v0.1 (Today list) and v1.0 (Settings screens).
 struct ContentView: View {
+    @Environment(\.appAppearance) private var appAppearance
     var body: some View {
         // Deliberately no `.accessibilityIdentifier` on these tabs: one
         // on a tab's content would stamp every element in the screen
@@ -26,6 +27,8 @@ struct ContentView: View {
             }
         }
         .kadoTheme()
+        .onAppear { UIKitChromeAppearance.apply(appAppearance, updateMounted: appAppearance == .system) }
+        .onChange(of: appAppearance) { _, selected in UIKitChromeAppearance.apply(selected) }
         .reviewPromptOnForeground()
         .dayCompletionCelebration()
     }

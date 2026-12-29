@@ -31,6 +31,7 @@ struct WeekStartSection: View {
 /// The section itself, over a plain binding so previews can drive it
 /// without touching the shared `UserDefaults` suite.
 private struct WeekStartPicker: View {
+    @Environment(\.appAppearance) private var appAppearance
     @Binding var weekStart: WeekStart
 
     /// Deliberately not `@Environment(\.calendar)`: see
@@ -48,13 +49,13 @@ private struct WeekStartPicker: View {
             .accessibilityIdentifier(AccessibilityID.Settings.weekStartPicker)
         } header: {
             Text("Week")
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
         } footer: {
             Text("Sets where a week begins: the calendar on a habit's screen, the order of the day pickers, and which days count together for a habit measured in days per week. Automatic follows your region.")
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .listRowBackground(Color.kadoBackgroundSecondary)
+        .listRowBackground(appAppearance.backgroundSecondary)
     }
 }
 

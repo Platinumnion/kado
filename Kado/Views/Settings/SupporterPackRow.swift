@@ -6,6 +6,7 @@ import KadoCore
 /// tip jar. This and the pickers' locks are the only places the pack is
 /// mentioned — no nag anywhere else in the app.
 struct SupporterPackRow: View {
+    @Environment(\.appAppearance) private var appAppearance
     @Environment(\.supporterPack) private var store
 
     var body: some View {
@@ -18,11 +19,11 @@ struct SupporterPackRow: View {
                 }
             } label: {
                 Label("Supporter pack", systemImage: "sparkles")
-                    .foregroundStyle(Color.kadoAccent)
+                    .foregroundStyle(appAppearance.accent)
             }
         }
         .accessibilityIdentifier(AccessibilityID.Settings.supporterPackRow)
-        .listRowBackground(Color.kadoBackgroundSecondary)
+        .listRowBackground(appAppearance.backgroundSecondary)
     }
 }
 

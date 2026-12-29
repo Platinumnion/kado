@@ -8,6 +8,7 @@ import KadoCore
 /// require user action expose an "Open Settings" button that jumps
 /// to the app's pane in iOS Settings via `UIApplication.openSettingsURLString`.
 struct SyncStatusSection: View {
+    @Environment(\.appAppearance) private var appAppearance
     @Environment(\.cloudAccountStatus) private var observer
     @Environment(\.openURL) private var openURL
     @AppStorage(DevModeDefaults.key, store: DevModeDefaults.sharedDefaults) private var isDevMode = false
@@ -32,9 +33,9 @@ struct SyncStatusSection: View {
             }
         } header: {
             Text("iCloud")
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
         }
-        .listRowBackground(Color.kadoBackgroundSecondary)
+        .listRowBackground(appAppearance.backgroundSecondary)
     }
 
     private var syncFailingRow: some View {
@@ -50,7 +51,7 @@ struct SyncStatusSection: View {
                     .foregroundStyle(.primary)
                 Text("Your habits are safe on this device, but recent changes aren’t reaching iCloud.")
                     .font(.footnote)
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .foregroundStyle(appAppearance.foregroundSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -62,7 +63,7 @@ struct SyncStatusSection: View {
         HStack(spacing: 12) {
             Image(systemName: "pause.circle.fill")
                 .font(.title3)
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
                 .frame(width: 28)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
@@ -71,7 +72,7 @@ struct SyncStatusSection: View {
                     .foregroundStyle(.primary)
                 Text("Your real habits are safe in iCloud. Turn dev mode off to resume syncing.")
                     .font(.footnote)
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .foregroundStyle(appAppearance.foregroundSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -93,7 +94,7 @@ struct SyncStatusSection: View {
                     .foregroundStyle(.primary)
                 Text(subtitle(for: status))
                     .font(.footnote)
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .foregroundStyle(appAppearance.foregroundSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

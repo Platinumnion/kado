@@ -9,6 +9,7 @@ import KadoCore
 /// `NewHabitFormView`). This view only mirrors state and lets the
 /// user jump to iOS Settings when things need to be fixed.
 struct NotificationsSection: View {
+    @Environment(\.appAppearance) private var appAppearance
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
 
@@ -26,9 +27,9 @@ struct NotificationsSection: View {
             }
         } header: {
             Text("Notifications")
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
         }
-        .listRowBackground(Color.kadoBackgroundSecondary)
+        .listRowBackground(appAppearance.backgroundSecondary)
         .task { await refreshStatus() }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
@@ -51,7 +52,7 @@ struct NotificationsSection: View {
                     .foregroundStyle(.primary)
                 Text(subtitle(for: status))
                     .font(.footnote)
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .foregroundStyle(appAppearance.foregroundSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -70,7 +71,7 @@ struct NotificationsSection: View {
 
     private func iconTint(for status: UNAuthorizationStatus) -> Color {
         switch status {
-        case .authorized, .provisional, .ephemeral: return .accentColor
+        case .authorized, .provisional, .ephemeral: return appAppearance.controlAccent
         case .denied: return .red
         case .notDetermined: return .secondary
         @unknown default: return .secondary

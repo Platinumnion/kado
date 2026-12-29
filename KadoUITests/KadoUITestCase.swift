@@ -69,6 +69,7 @@ class KadoUITestCase: XCTestCase {
         archiveFirstHabit: Bool = false,
         supporter: Bool = false,
         habitTheme: String? = nil,
+        appAppearance: String? = nil,
         appearanceAnnouncement: Bool = false,
         tipNudgeReady: Bool = false,
         iCloudAvailable: Bool = false
@@ -105,6 +106,9 @@ class KadoUITestCase: XCTestCase {
         }
         if iCloudAvailable {
             app.launchArguments.append("-uiTestICloudAvailable")
+        }
+        if let appAppearance {
+            app.launchArguments += ["-uiTestAppAppearance", appAppearance]
         }
         if let habitTheme {
             app.launchArguments += ["-uiTestHabitTheme", habitTheme]

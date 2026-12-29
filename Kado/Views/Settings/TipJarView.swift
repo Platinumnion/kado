@@ -8,6 +8,7 @@ import KadoCore
 /// list fades to a calm thank-you (honoring Reduce Motion); the user can
 /// tip again any number of times.
 struct TipJarView: View {
+    @Environment(\.appAppearance) private var appAppearance
     @Environment(\.tipJarStore) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -57,7 +58,7 @@ struct TipJarView: View {
             .padding(.vertical, KadoSpace.s6)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .background(Color.kadoBackground.ignoresSafeArea())
+        .background(appAppearance.background.ignoresSafeArea())
         .navigationTitle(Text("Support Kadō"))
         .task {
             // The store is app-lifetime, so skip the reload (and its
@@ -84,11 +85,11 @@ struct TipJarView: View {
             // The large navigation title names the screen, so the header
             // opens on the tagline rather than repeating the name.
             Text("If Kadō earns a place in your day")
-                .kadoEyebrow()
+                .kadoEyebrow(appearance: appAppearance)
                 .fixedSize(horizontal: false, vertical: true)
             Text("Kadō is free and open source, with no ads, no subscription, and no tracking. If you'd like to help keep it that way, you can leave a tip.")
                 .font(.subheadline)
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -114,7 +115,7 @@ struct TipJarView: View {
             }
             Text("Tips are optional and unlock nothing — you already have the whole app. They just support the time that goes into Kadō. Thank you for being here.")
                 .font(.footnote)
-                .foregroundStyle(Color.kadoForegroundTertiary)
+                .foregroundStyle(appAppearance.foregroundTertiary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, KadoSpace.s2)
         }
@@ -136,12 +137,12 @@ struct TipJarView: View {
                     .accessibilityHidden(true)
                 Text(tier.displayName)
                     .font(.headline)
-                    .foregroundStyle(Color.kadoForeground)
+                    .foregroundStyle(appAppearance.foreground)
                 Spacer(minLength: KadoSpace.s3)
                 priceLabel(tier)
             }
             .padding(KadoSpace.s4)
-            .background(Color.kadoBackgroundSecondary, in: RoundedRectangle(cornerRadius: KadoRadius.card))
+            .background(appAppearance.backgroundSecondary, in: RoundedRectangle(cornerRadius: KadoRadius.card))
         }
         .buttonStyle(.plain)
         .disabled(purchasingTier != nil)
@@ -159,16 +160,16 @@ struct TipJarView: View {
                 // .tint, not .foregroundStyle, colors the circular
                 // indicator — otherwise it renders in the inherited sage
                 // tint and vanishes against the sage capsule.
-                ProgressView().tint(Color.kadoBackground)
+                ProgressView().tint(appAppearance.background)
             }
         }
         // Paper-on-accent rather than white-on-accent: kadoBackground
         // flips light/dark inversely to kadoAccent, so contrast stays
         // strong in both modes (kadoAccent is a *light* sage in dark).
-        .foregroundStyle(Color.kadoBackground)
+        .foregroundStyle(appAppearance.background)
         .padding(.horizontal, KadoSpace.s4)
         .padding(.vertical, KadoSpace.s2)
-        .background(Color.kadoAccent, in: Capsule())
+        .background(appAppearance.accent, in: Capsule())
     }
 
     private var loading: some View {
@@ -197,13 +198,13 @@ struct TipJarView: View {
         VStack(alignment: .leading, spacing: KadoSpace.s3) {
             Text("Tips aren't available right now. Check your connection and try again.")
                 .font(.subheadline)
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button("Try again") {
                 Task { await store.load() }
             }
             .font(.subheadline.weight(.semibold))
-            .tint(Color.kadoAccent)
+            .tint(appAppearance.accent)
         }
     }
 
@@ -213,14 +214,14 @@ struct TipJarView: View {
         VStack(alignment: .leading, spacing: KadoSpace.s4) {
             Text(verbatim: "ありがとう")
                 .font(.kado(.display, size: 34))
-                .foregroundStyle(Color.kadoAccent)
+                .foregroundStyle(appAppearance.accent)
                 .accessibilityLabel(Text("Thank you"))
             Text("Thank you — truly.")
                 .font(.headline)
-                .foregroundStyle(Color.kadoForeground)
+                .foregroundStyle(appAppearance.foreground)
             Text("Your support keeps Kadō free and independent. It means a lot.")
                 .font(.subheadline)
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button("Leave another tip") {
                 withAnimation(reduceMotion ? nil : KadoMotion.base) {
@@ -228,7 +229,7 @@ struct TipJarView: View {
                 }
             }
             .font(.subheadline.weight(.semibold))
-            .tint(Color.kadoAccent)
+            .tint(appAppearance.accent)
             .padding(.top, KadoSpace.s2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

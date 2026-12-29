@@ -18,7 +18,8 @@ struct TodayGridSmallWidget: Widget {
         ) { entry in
             TodayGridSmallView(entry: entry)
                 .environment(\.habitTheme, HabitThemeDefaults.renderedTheme())
-                .containerBackground(for: .widget) { Color.kadoBackgroundSecondary }
+                .environment(\.appAppearance, AppAppearanceDefaults.appearance())
+                .containerBackground(for: .widget) { AppAppearanceDefaults.appearance().backgroundSecondary }
                 .widgetURL(URL(string: "kado://today"))
         }
         .configurationDisplayName(Text("Today"))

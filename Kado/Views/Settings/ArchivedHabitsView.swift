@@ -17,6 +17,7 @@ import KadoCore
 /// two actions, and a footer says so. Rows hold ids and snapshots,
 /// never a `HabitRecord` (issue #63).
 struct ArchivedHabitsView: View {
+    @Environment(\.appAppearance) private var appAppearance
     @Environment(\.modelContext) private var modelContext
     @Environment(\.calendar) private var calendar
 
@@ -37,7 +38,7 @@ struct ArchivedHabitsView: View {
     var body: some View {
         content
             .scrollContentBackground(.hidden)
-            .background(Color.kadoBackground.ignoresSafeArea())
+            .background(appAppearance.background.ignoresSafeArea())
             .navigationTitle(Text("Archived habits"))
             .confirmationDialog(
                 deleteDialogTitle,
@@ -73,7 +74,7 @@ struct ArchivedHabitsView: View {
                     // Same job as the Today list's footer: the one
                     // place that says a long-press does something.
                     Text("Swipe or long-press a habit to unarchive or delete it.")
-                        .foregroundStyle(Color.kadoForegroundSecondary)
+                        .foregroundStyle(appAppearance.foregroundSecondary)
                 }
             }
         }
@@ -96,7 +97,7 @@ struct ArchivedHabitsView: View {
         } label: {
             ArchivedHabitRowView(row: item, archivedOn: archivedOnLabel(for: item))
         }
-        .listRowBackground(Color.kadoBackgroundSecondary)
+        .listRowBackground(appAppearance.backgroundSecondary)
         // Unarchive is reversible, so a full swipe may fire it; Delete
         // confirms first, so it takes a tap.
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
@@ -105,7 +106,7 @@ struct ArchivedHabitsView: View {
             } label: {
                 Label("Unarchive", systemImage: "arrow.uturn.backward")
             }
-            .tint(Color.kadoAccent)
+            .tint(appAppearance.accent)
             .accessibilityIdentifier(AccessibilityID.Archived.swipeUnarchiveButton)
         }
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -195,6 +196,7 @@ struct ArchivedHabitsView: View {
 /// One row: the habit's mark and name, and under it when it was
 /// archived and how much history it carries.
 private struct ArchivedHabitRowView: View {
+    @Environment(\.appAppearance) private var appAppearance
     @Environment(\.habitTheme) private var habitTheme
     let row: ArchivedHabitRow
     let archivedOn: String
@@ -211,13 +213,13 @@ private struct ArchivedHabitRowView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(row.habit.name)
-                    .foregroundStyle(Color.kadoForeground)
+                    .foregroundStyle(appAppearance.foreground)
                     .lineLimit(2)
                 (Text("Archived on \(archivedOn)")
                     + Text(verbatim: " · ")
                     + Text("\(row.completionCount) completions"))
                     .font(.footnote)
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .foregroundStyle(appAppearance.foregroundSecondary)
             }
         }
         .padding(.vertical, 4)

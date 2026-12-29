@@ -10,6 +10,7 @@ import KadoCore
 /// Single-record-per-day invariant holds: saving `0` clears today's
 /// completion.
 struct CounterLogSheet: View {
+    @Environment(\.appAppearance) private var appAppearance
     let habit: HabitRecord
 
     @Environment(\.modelContext) private var modelContext
@@ -72,7 +73,7 @@ struct CounterLogSheet: View {
                         .accessibilityIdentifier(AccessibilityID.LogSheet.counterField)
                         .font(.title2.weight(.semibold).monospacedDigit())
                         Text("of \(target)")
-                            .foregroundStyle(Color.kadoForegroundSecondary)
+                            .foregroundStyle(appAppearance.foregroundSecondary)
                     }
                 } header: {
                     Text("Today's value")
@@ -83,10 +84,10 @@ struct CounterLogSheet: View {
                         Text("Saves as today's completion. Setting it to 0 clears today's progress.")
                     }
                 }
-                .listRowBackground(Color.kadoBackgroundSecondary)
+                .listRowBackground(appAppearance.backgroundSecondary)
             }
             .scrollContentBackground(.hidden)
-            .background(Color.kadoBackground.ignoresSafeArea())
+            .background(appAppearance.background.ignoresSafeArea())
             .navigationTitle(Text("Log value"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

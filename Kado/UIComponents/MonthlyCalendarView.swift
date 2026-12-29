@@ -9,6 +9,7 @@ import KadoCore
 /// Which day opens the week comes from the injected calendar's
 /// `firstWeekday`, which `KadoApp` derives from Settings → Week.
 struct MonthlyCalendarView<PopoverContent: View>: View {
+    @Environment(\.appAppearance) private var appAppearance
     @Environment(\.habitTheme) private var habitTheme
     let habit: Habit
     let completions: [Completion]
@@ -124,7 +125,7 @@ struct MonthlyCalendarView<PopoverContent: View>: View {
             ForEach(weekdayDisplayOrder, id: \.self) { weekday in
                 Text(weekday.localizedShort)
                     .font(.caption2.weight(.semibold))
-                    .foregroundStyle(Color.kadoForegroundTertiary)
+                    .foregroundStyle(appAppearance.foregroundTertiary)
                     .frame(maxWidth: .infinity)
             }
         }
@@ -178,7 +179,7 @@ struct MonthlyCalendarView<PopoverContent: View>: View {
                 .overlay(
                     RoundedRectangle(cornerRadius: 8)
                         .strokeBorder(
-                            isToday ? Color.accentColor : Color.clear,
+                            isToday ? appAppearance.controlAccent : Color.clear,
                             lineWidth: 2
                         )
                 )
@@ -189,11 +190,11 @@ struct MonthlyCalendarView<PopoverContent: View>: View {
                 if state == .paused {
                     Image(systemName: "pause.fill")
                         .font(.system(size: 7))
-                        .foregroundStyle(Color.kadoForegroundSecondary)
+                        .foregroundStyle(appAppearance.foregroundSecondary)
                         .accessibilityHidden(true)
                 }
                 Circle()
-                    .fill(Color.kadoForegroundSecondary)
+                    .fill(appAppearance.foregroundSecondary)
                     .frame(width: 4, height: 4)
                     .opacity(hasNote(on: day) ? 1 : 0)
             }
@@ -276,19 +277,19 @@ struct MonthlyCalendarView<PopoverContent: View>: View {
 
     private func fill(for state: CellState) -> Color {
         switch state {
-        case .future: Color.kadoHairline
+        case .future: appAppearance.hairline
         case .completed: habit.color.color(in: habitTheme)
-        case .missed: Color.kadoPaper200
-        case .paused, .nonDue, .beforeStart: Color.kadoHairline.opacity(0.4)
+        case .missed: appAppearance.hairline
+        case .paused, .nonDue, .beforeStart: appAppearance.hairline.opacity(0.4)
         }
     }
 
     private func foreground(for state: CellState) -> Color {
         switch state {
-        case .future: .kadoForegroundSecondary
+        case .future: appAppearance.foregroundSecondary
         case .completed: habit.color.onFill(in: habitTheme)
-        case .missed: .kadoForeground
-        case .paused, .nonDue, .beforeStart: .kadoForegroundSecondary
+        case .missed: appAppearance.foreground
+        case .paused, .nonDue, .beforeStart: appAppearance.foregroundSecondary
         }
     }
 

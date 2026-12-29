@@ -25,6 +25,7 @@ import KadoCore
 /// a value-only save (issues #80, #124), and nothing retained across renders holds a
 /// record that a container swap could invalidate (issue #63).
 struct OverviewView: View {
+    @Environment(\.appAppearance) private var appAppearance
     @Environment(\.habitTheme) private var habitTheme
     @Query(
         filter: #Predicate<HabitRecord> { $0.archivedAt == nil },
@@ -65,7 +66,7 @@ struct OverviewView: View {
         NavigationStack {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color.kadoBackground.ignoresSafeArea())
+                .background(appAppearance.background.ignoresSafeArea())
                 .navigationTitle("Overview")
                 .sheet(isPresented: $showingNewHabit) {
                     NewHabitFormView(model: NewHabitFormModel())
@@ -130,7 +131,7 @@ struct OverviewView: View {
             .padding(.vertical, 8)
         }
         .scrollContentBackground(.hidden)
-        .background(Color.kadoBackground.ignoresSafeArea())
+        .background(appAppearance.background.ignoresSafeArea())
         .quickLogFeedback(quickLog)
     }
 
@@ -206,7 +207,7 @@ struct OverviewView: View {
                         .foregroundStyle(row.habit.color.color(in: habitTheme))
                     Text(row.habit.name)
                         .font(.subheadline.weight(.medium))
-                        .foregroundStyle(Color.kadoForeground)
+                        .foregroundStyle(appAppearance.foreground)
                         .lineLimit(1)
                         .truncationMode(.tail)
                         // On the `Text` rather than the enclosing

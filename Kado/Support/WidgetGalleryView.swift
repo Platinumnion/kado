@@ -29,6 +29,7 @@ import KadoCore
 /// Screen, and a dark tile under them, so they read as monochrome glyphs
 /// on a wallpaper rather than as full-colour views on paper.
 struct WidgetGalleryView: View {
+    @Environment(\.appAppearance) private var appAppearance
     @Environment(\.modelContext) private var modelContext
 
     /// Built once the seed is in, from the same context the app would
@@ -54,7 +55,7 @@ struct WidgetGalleryView: View {
         // starts at the top edge is photographed with a black pill in
         // its corner. Only the paper runs edge to edge.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(Color.kadoBackground.ignoresSafeArea())
+        .background(appAppearance.background.ignoresSafeArea())
         .statusBarHidden()
         .task {
             // Idempotent: the app's own launch task seeds too, and
@@ -140,6 +141,7 @@ enum WidgetTileMetrics {
 /// its container background, inside the container shape, behind the
 /// content margins.
 private struct WidgetTile<Content: View>: View {
+    @Environment(\.appAppearance) private var appAppearance
     let size: WidgetTileMetrics.Size
     let identifier: String
     @ViewBuilder let content: () -> Content
@@ -148,7 +150,7 @@ private struct WidgetTile<Content: View>: View {
         content()
             .padding(WidgetTileMetrics.contentMargin)
             .frame(width: size.points.width, height: size.points.height)
-            .background(Color.kadoBackgroundSecondary)
+            .background(appAppearance.backgroundSecondary)
             .clipShape(
                 RoundedRectangle(cornerRadius: WidgetTileMetrics.cornerRadius, style: .continuous)
             )

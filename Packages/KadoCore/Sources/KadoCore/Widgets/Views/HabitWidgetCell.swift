@@ -29,13 +29,14 @@ public struct HabitWidgetCell: View {
 
     @Environment(\.widgetRenderingMode) private var renderingMode
     @Environment(\.habitTheme) private var habitTheme
+    @Environment(\.appAppearance) private var appAppearance
 
     public init(row: WidgetTodayRow) {
         self.row = row
     }
 
     private var palette: WidgetPalette {
-        WidgetPalette(renderingMode: renderingMode, theme: habitTheme)
+        WidgetPalette(renderingMode: renderingMode, theme: habitTheme, appearance: appAppearance)
     }
 
     public var body: some View {

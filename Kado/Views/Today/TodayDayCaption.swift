@@ -12,6 +12,7 @@ import KadoCore
 /// Deliberately not a banner, not dismissible, and not encouraging —
 /// it reports a fact, in keeping with Kadō's voice.
 struct TodayDayCaption: View {
+    @Environment(\.appAppearance) private var appAppearance
     let boundary: DayBoundary
     /// Injected rather than read from the clock so previews and any
     /// future snapshot test can place themselves inside the window.
@@ -36,7 +37,7 @@ struct TodayDayCaption: View {
                 Image(systemName: "moon.stars")
             }
             .font(.footnote)
-            .foregroundStyle(Color.kadoForegroundSecondary)
+            .foregroundStyle(appAppearance.foregroundSecondary)
             .accessibilityElement(children: .combine)
         }
     }

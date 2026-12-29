@@ -7,6 +7,7 @@ import KadoCore
 /// short points covering meaning, recency weighting, scheduled-only
 /// evaluation, and the intentional slow climb for young habits.
 struct ScoreExplanationSheet: View {
+    @Environment(\.appAppearance) private var appAppearance
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -37,7 +38,7 @@ struct ScoreExplanationSheet: View {
     private func bullet(_ text: LocalizedStringKey) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text("•")
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
                 .accessibilityHidden(true)
             Text(text)
                 .fixedSize(horizontal: false, vertical: true)

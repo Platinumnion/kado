@@ -15,6 +15,7 @@ public struct WeeklyGridLargeView: View {
 
     @Environment(\.widgetRenderingMode) private var renderingMode
     @Environment(\.habitTheme) private var habitTheme
+    @Environment(\.appAppearance) private var appAppearance
 
     private static let cellSpacing: CGFloat = 4
 
@@ -27,7 +28,7 @@ public struct WeeklyGridLargeView: View {
     }
 
     private var palette: WidgetPalette {
-        WidgetPalette(renderingMode: renderingMode, theme: habitTheme)
+        WidgetPalette(renderingMode: renderingMode, theme: habitTheme, appearance: appAppearance)
     }
 
     public var body: some View {
@@ -193,9 +194,10 @@ struct WidgetMatrixCell: View {
 
     @Environment(\.widgetRenderingMode) private var renderingMode
     @Environment(\.habitTheme) private var habitTheme
+    @Environment(\.appAppearance) private var appAppearance
 
     private var palette: WidgetPalette {
-        WidgetPalette(renderingMode: renderingMode, theme: habitTheme)
+        WidgetPalette(renderingMode: renderingMode, theme: habitTheme, appearance: appAppearance)
     }
 
     var body: some View {

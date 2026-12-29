@@ -45,13 +45,14 @@ public struct TodayEmptyPlaceholder: View {
 
     @Environment(\.widgetRenderingMode) private var renderingMode
     @Environment(\.habitTheme) private var habitTheme
+    @Environment(\.appAppearance) private var appAppearance
 
     public init(isFilteredOut: Bool = false) {
         self.isFilteredOut = isFilteredOut
     }
 
     public var body: some View {
-        let palette = WidgetPalette(renderingMode: renderingMode, theme: habitTheme)
+        let palette = WidgetPalette(renderingMode: renderingMode, theme: habitTheme, appearance: appAppearance)
         VStack(spacing: 6) {
             Image(systemName: isFilteredOut ? "line.3.horizontal.decrease.circle" : "checkmark.circle")
                 .font(.title2)

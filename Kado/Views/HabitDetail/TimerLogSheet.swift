@@ -7,6 +7,7 @@ import KadoCore
 /// completion on save (single-record-per-day invariant); saving `0`
 /// clears it, the way the counter sheet and the day popover do.
 struct TimerLogSheet: View {
+    @Environment(\.appAppearance) private var appAppearance
     let habit: HabitRecord
 
     @Environment(\.modelContext) private var modelContext
@@ -64,7 +65,7 @@ struct TimerLogSheet: View {
                         .accessibilityIdentifier(AccessibilityID.LogSheet.timerField)
                         .font(.title2.weight(.semibold).monospacedDigit())
                         Text("min")
-                            .foregroundStyle(Color.kadoForegroundSecondary)
+                            .foregroundStyle(appAppearance.foregroundSecondary)
                     }
                 } header: {
                     Text("Session length")
@@ -75,10 +76,10 @@ struct TimerLogSheet: View {
                         Text("Saves as today's completion. If you already logged a session today, it will be replaced. Setting it to 0 clears it.")
                     }
                 }
-                .listRowBackground(Color.kadoBackgroundSecondary)
+                .listRowBackground(appAppearance.backgroundSecondary)
             }
             .scrollContentBackground(.hidden)
-            .background(Color.kadoBackground.ignoresSafeArea())
+            .background(appAppearance.background.ignoresSafeArea())
             .navigationTitle(Text("Log session"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

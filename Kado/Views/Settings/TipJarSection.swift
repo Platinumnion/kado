@@ -5,6 +5,7 @@ import KadoCore
 /// row that pushes ``TipJarView``. Kept apart from the Feedback section
 /// so supporting Kadō carries its own visual weight.
 struct TipJarSection: View {
+    @Environment(\.appAppearance) private var appAppearance
     var body: some View {
         Section {
             SupporterPackRow()
@@ -14,15 +15,15 @@ struct TipJarSection: View {
                 Label("Leave a tip", systemImage: "heart")
                     // Match the accent tint the Link rows get; a plain
                     // NavigationLink label would render primary/black.
-                    .foregroundStyle(Color.kadoAccent)
+                    .foregroundStyle(appAppearance.accent)
             }
-            .listRowBackground(Color.kadoBackgroundSecondary)
+            .listRowBackground(appAppearance.backgroundSecondary)
         } header: {
             Text("Support Kadō")
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
         } footer: {
             Text("The Supporter pack is a one-time purchase for cosmetic extras. Tips unlock nothing. Everything else in Kadō stays free.")
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
         }
     }
 }

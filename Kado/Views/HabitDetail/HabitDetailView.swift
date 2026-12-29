@@ -36,6 +36,7 @@ import KadoCore
 /// resolved from in the mutation, is `OverviewView`'s and `TodayView`'s
 /// shape and holds on both runtimes; don't add a query here.
 struct HabitDetailView: View {
+    @Environment(\.appAppearance) private var appAppearance
     let habit: Habit
     let completions: [Completion]
 
@@ -147,7 +148,7 @@ struct HabitDetailView: View {
             .padding()
         }
         .scrollContentBackground(.hidden)
-        .background(Color.kadoBackground.ignoresSafeArea())
+        .background(appAppearance.background.ignoresSafeArea())
         .quickLogFeedback(quickLog)
         .onAppear { if displayedMonth == nil { displayedMonth = today } }
         .navigationTitle("")
@@ -302,9 +303,9 @@ struct HabitDetailView: View {
                     .padding()
                     .background(
                         RoundedRectangle(cornerRadius: 12)
-                            .fill(Color.accentColor.opacity(0.15))
+                            .fill(appAppearance.controlAccent.opacity(0.15))
                     )
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(appAppearance.controlAccent)
             }
             .buttonStyle(.plain)
             .disabled(isArchived)
@@ -419,18 +420,18 @@ struct HabitDetailView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(habit.name)
-                .kadoDisplay(size: 34)
+                .kadoDisplay(size: 34, appearance: appAppearance)
             HStack(spacing: 12) {
                 Label(frequencyLabel, systemImage: frequencyIcon)
                 Label(typeLabel, systemImage: typeIcon)
             }
             .font(.subheadline)
-            .foregroundStyle(Color.kadoForegroundSecondary)
+            .foregroundStyle(appAppearance.foregroundSecondary)
 
             if let trackingSince = trackingSinceLabel {
                 Label(trackingSince, systemImage: "calendar")
                     .font(.caption)
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .foregroundStyle(appAppearance.foregroundSecondary)
                     .padding(.top, 2)
             }
 
@@ -440,9 +441,9 @@ struct HabitDetailView: View {
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(
-                        Capsule().fill(Color.kadoHairline)
+                        Capsule().fill(appAppearance.hairline)
                     )
-                    .foregroundStyle(Color.kadoForegroundSecondary)
+                    .foregroundStyle(appAppearance.foregroundSecondary)
                     .padding(.top, 4)
             }
         }
@@ -482,10 +483,10 @@ struct HabitDetailView: View {
                 HStack(spacing: 4) {
                     Label("Score", systemImage: "chart.line.uptrend.xyaxis")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(Color.kadoForegroundSecondary)
+                        .foregroundStyle(appAppearance.foregroundSecondary)
                     Image(systemName: "info.circle")
                         .font(.caption)
-                        .foregroundStyle(Color.kadoForegroundSecondary)
+                        .foregroundStyle(appAppearance.foregroundSecondary)
                         .accessibilityHidden(true)
                 }
                 Text(scorePercent)
@@ -496,7 +497,7 @@ struct HabitDetailView: View {
             .padding()
             .background(
                 RoundedRectangle(cornerRadius: KadoRadius.card)
-                    .fill(Color.kadoBackgroundSecondary)
+                    .fill(appAppearance.backgroundSecondary)
             )
         }
         .buttonStyle(.plain)
@@ -513,7 +514,7 @@ struct HabitDetailView: View {
         VStack(alignment: .leading, spacing: 6) {
             Label(title, systemImage: systemImage)
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(Color.kadoForegroundSecondary)
+                .foregroundStyle(appAppearance.foregroundSecondary)
             Text(value)
                 .font(.title2.weight(.bold))
                 .foregroundStyle(.primary)
@@ -529,7 +530,7 @@ struct HabitDetailView: View {
         .padding()
         .background(
             RoundedRectangle(cornerRadius: KadoRadius.card)
-                .fill(Color.kadoBackgroundSecondary)
+                .fill(appAppearance.backgroundSecondary)
         )
     }
 

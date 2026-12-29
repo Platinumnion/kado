@@ -21,6 +21,7 @@ import KadoCore
 /// (`splitLayout`), rather than a phone list stretched across the
 /// whole screen with its detail pushed over it (issue #140).
 struct TodayView: View {
+    @Environment(\.appAppearance) private var appAppearance
     @Environment(\.modelContext) private var modelContext
     @Environment(\.frequencyEvaluator) private var frequencyEvaluator
     @Environment(\.streakCalculator) private var streakCalculator
@@ -184,7 +185,7 @@ struct TodayView: View {
     private var todayColumn: some View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.kadoBackground.ignoresSafeArea())
+            .background(appAppearance.background.ignoresSafeArea())
             .navigationTitle(Text("Today"))
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
@@ -303,7 +304,7 @@ struct TodayView: View {
                             .onMove { moveHabits(due, from: $0, to: $1) }
                     } header: {
                         Text("Scheduled")
-                            .foregroundStyle(Color.kadoForegroundSecondary)
+                            .foregroundStyle(appAppearance.foregroundSecondary)
                     }
                 }
                 if !other.isEmpty {
@@ -312,10 +313,10 @@ struct TodayView: View {
                             .onMove { moveHabits(other, from: $0, to: $1) }
                     } header: {
                         Text("Not scheduled today")
-                            .foregroundStyle(Color.kadoForegroundSecondary)
+                            .foregroundStyle(appAppearance.foregroundSecondary)
                     } footer: {
                         Text("Tap to open detail, or long-press to edit or archive.")
-                            .foregroundStyle(Color.kadoForegroundSecondary)
+                            .foregroundStyle(appAppearance.foregroundSecondary)
                     }
                 }
                 switch card {
@@ -325,7 +326,7 @@ struct TodayView: View {
                             onOpen: { sheet = .appearance },
                             onHide: hideAppearanceAnnouncement
                         )
-                        .todayNoticeCardRow()
+                        .todayNoticeCardRow(appearance: appAppearance)
                     }
                 case .tipNudge:
                     Section {
@@ -333,7 +334,7 @@ struct TodayView: View {
                             onTip: { sheet = .tipJar },
                             onHide: hideTipNudge
                         )
-                        .todayNoticeCardRow()
+                        .todayNoticeCardRow(appearance: appAppearance)
                     }
                 case nil:
                     EmptyView()
@@ -341,7 +342,7 @@ struct TodayView: View {
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
-            .background(Color.kadoBackground.ignoresSafeArea())
+            .background(appAppearance.background.ignoresSafeArea())
             .quickLogFeedback(quickLog)
             .refreshable {
                 try? await Task.sleep(for: .seconds(1))
@@ -394,7 +395,7 @@ struct TodayView: View {
         }
         // A custom row fill replaces the system's selection highlight,
         // so the selected row has to draw its own.
-        .listRowBackground(isSelected ? Color.kadoAccentTint : Color.kadoBackgroundSecondary)
+        .listRowBackground(isSelected ? appAppearance.accentTint : appAppearance.backgroundSecondary)
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
             if !item.habit.isPaused(on: today, calendar: calendar), canSwipeUndo(item, state: state) {
                 Button(role: .destructive) {
