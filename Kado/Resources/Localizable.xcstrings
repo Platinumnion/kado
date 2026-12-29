@@ -16,6 +16,12 @@
             "state" : "translated",
             "value" : ", a une note"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "，有备注"
+          }
         }
       }
     },
@@ -25,6 +31,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler la pause prévue"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取消计划暂停"
           }
         }
       }
@@ -36,6 +48,12 @@
             "state" : "translated",
             "value" : "Fermez puis rouvrez les réglages de la pause pour réessayer."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "关闭并重新打开暂停设置后再试。"
+          }
         }
       }
     },
@@ -45,6 +63,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible d’enregistrer la pause"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法保存暂停设置"
           }
         }
       }
@@ -63,6 +87,12 @@
             "state" : "translated",
             "value" : "Fais de Kadō le tien : Réglages › Apparence propose des thèmes de couleurs pour tes habitudes et, avec le Pack de soutien, d'autres icônes d'app."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "让 Kadō 更适合你：在“设置 › 外观”中可以为习惯选择配色主题，购买支持者礼包后还可更换 App 图标。"
+          }
         }
       }
     },
@@ -72,6 +102,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gérer la pause"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "管理暂停"
           }
         }
       }
@@ -90,6 +126,12 @@
             "state" : "translated",
             "value" : "Ouvrir Apparence"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打开外观设置"
+          }
         }
       }
     },
@@ -99,6 +141,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mettre en pause"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "暂停习惯"
           }
         }
       }
@@ -110,6 +158,12 @@
             "state" : "translated",
             "value" : "Début de la pause"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "暂停开始日期"
+          }
         }
       }
     },
@@ -119,6 +173,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "en pause"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已暂停"
           }
         }
       }
@@ -130,6 +190,12 @@
             "state" : "translated",
             "value" : "En pause"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已暂停"
+          }
         }
       }
     },
@@ -139,6 +205,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les jours de pause ne modifient pas votre score. L’habitude reprend à la date choisie."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "暂停期间不影响评分。习惯将从恢复日期起重新按计划执行。"
           }
         }
       }
@@ -150,6 +222,12 @@
             "state" : "translated",
             "value" : "Pause à partir du %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "将于 %@ 暂停"
+          }
         }
       }
     },
@@ -159,6 +237,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reprendre automatiquement"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "自动恢复"
           }
         }
       }
@@ -170,6 +254,12 @@
             "state" : "translated",
             "value" : "Date de reprise"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "恢复日期"
+          }
         }
       }
     },
@@ -179,6 +269,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reprendre aujourd’hui"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天恢复"
           }
         }
       }
@@ -190,6 +286,12 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "·"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "·"
           }
         }
@@ -204,6 +306,12 @@
             "state" : "translated",
             "value" : "%@ n'accepte pas ce type de valeur."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 不接受此类数值。"
+          }
         }
       }
     },
@@ -215,6 +323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ est une habitude oui/non — dis plutôt « Valide %2$@ »."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 是是非型习惯，请改为说“完成 %@”。"
           }
         }
       }
@@ -228,6 +342,12 @@
             "state" : "translated",
             "value" : "%@ n'est pas dans Kadō — ouvre l'app pour la configurer."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kadō 中没有 %@，请先打开 App 进行设置。"
+          }
         }
       }
     },
@@ -239,6 +359,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ a besoin d'une valeur — j'ouvre Kadō."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 需要输入数值，正在打开 Kadō。"
           }
         }
       }
@@ -257,6 +383,12 @@
             "state" : "translated",
             "value" : "%1$@, %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@，%2$@"
+          }
         }
       }
     },
@@ -273,6 +405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, compteur, objectif %2$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@，计数型，目标 %2$lld"
           }
         }
       }
@@ -291,6 +429,12 @@
             "state" : "translated",
             "value" : "%@, jour non prévu"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@（计划外）"
+          }
         }
       }
     },
@@ -307,6 +451,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, score %2$lld pour cent"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@，评分百分之 %2$lld"
           }
         }
       }
@@ -325,6 +475,12 @@
             "state" : "translated",
             "value" : "%1$@, série %2$lld, score %3$lld pour cent"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@，连续 %2$lld 天，评分百分之 %3$lld"
+          }
         }
       }
     },
@@ -342,6 +498,12 @@
             "state" : "translated",
             "value" : "%1$@, minuteur, objectif %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@，计时型，目标 %2$@"
+          }
         }
       }
     },
@@ -353,6 +515,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ : série de %2$lld jours, score %3$lld %%. Pas encore fait aujourd'hui."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@：已连续 %lld 天，评分 %lld%%。今天尚未完成。"
           }
         }
       }
@@ -366,6 +534,12 @@
             "state" : "translated",
             "value" : "%1$@ : série de %2$lld jours, score %3$lld %%. Fait aujourd'hui."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@：已连续 %lld 天，评分 %lld%%。今天已完成。"
+          }
         }
       }
     },
@@ -377,6 +551,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ : pas de série en cours. Score %2$lld %%."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@：暂无连续记录。评分 %lld%%。"
           }
         }
       }
@@ -394,6 +574,12 @@
             "state" : "translated",
             "value" : "%1$@. %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@。%2$@"
+          }
         }
       }
     },
@@ -404,6 +590,12 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "%lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "%lld"
           }
         }
@@ -423,6 +615,12 @@
             "state" : "translated",
             "value" : "%1$lld (%2$lld nouveaux, %3$lld modifiés)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld 项（新增 %2$lld 项，更新 %3$lld 项）"
+          }
         }
       }
     },
@@ -441,6 +639,12 @@
             "state" : "translated",
             "value" : "%1$lld / %2$lld faites"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已完成 %1$lld / %2$lld"
+          }
         }
       }
     },
@@ -457,6 +661,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld / meilleure %2$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld 天 / 最长 %2$lld 天"
           }
         }
       }
@@ -495,6 +705,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld complétions"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld 次完成记录"
                 }
               }
             }
@@ -540,6 +762,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld 天前"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -559,6 +793,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld jours chaque semaine"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "每周 %lld 天"
                 }
               }
             }
@@ -604,6 +850,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "每周 %lld 天"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -620,6 +878,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld sur %2$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "目标 %2$lld，已完成 %1$lld"
           }
         }
       }
@@ -639,6 +903,12 @@
             "state" : "translated",
             "value" : "%1$lld sur %2$lld faites aujourd'hui"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天已完成 %1$lld / %2$lld 项"
+          }
         }
       }
     },
@@ -657,6 +927,12 @@
             "state" : "translated",
             "value" : "%1$lld habitudes sur %2$lld faites aujourd'hui"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天已完成 %1$lld / %2$lld 项习惯"
+          }
         }
       }
     },
@@ -674,6 +950,12 @@
             "state" : "translated",
             "value" : "%1$lld sur %2$lld min"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld / %2$lld 分钟"
+          }
         }
       }
     },
@@ -690,6 +972,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld sur %2$lld minutes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已记录 %1$lld 分钟，目标 %2$lld 分钟"
           }
         }
       }
@@ -709,6 +997,12 @@
             "state" : "translated",
             "value" : "%1$lld/%2$lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld/%2$lld"
+          }
         }
       }
     },
@@ -720,6 +1014,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld %%"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld%%"
           }
         }
       }
@@ -737,6 +1037,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld %% accompli"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已完成 %lld%%"
           }
         }
       }
@@ -756,6 +1062,12 @@
             "state" : "translated",
             "value" : "%lldj"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld 天"
+          }
         }
       }
     },
@@ -773,6 +1085,12 @@
             "state" : "translated",
             "value" : "%lld min"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld 分钟"
+          }
         }
       }
     },
@@ -783,6 +1101,12 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "•"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "•"
           }
         }
@@ -802,6 +1126,12 @@
             "state" : "translated",
             "value" : "+5 min"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "+5 分钟"
+          }
         }
       }
     },
@@ -818,6 +1148,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quelques fois par semaine"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "每周几次"
           }
         }
       }
@@ -836,6 +1172,12 @@
             "state" : "translated",
             "value" : "Un petit plus, une fois pour toutes"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一次支持，一点额外心意"
+          }
         }
       }
     },
@@ -852,6 +1194,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un achat unique qui soutient Kadō et ajoute quelques extras cosmétiques. Toutes les fonctionnalités restent gratuites : le pack ne change que l'apparence de Kadō."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一次性购买即可支持 Kadō，并解锁一些外观选项。所有功能始终免费，礼包只改变 Kadō 的外观。"
           }
         }
       }
@@ -870,6 +1218,12 @@
             "state" : "translated",
             "value" : "À propos de ce score"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "关于评分"
+          }
         }
       }
     },
@@ -887,6 +1241,12 @@
             "state" : "translated",
             "value" : "Ajouter 5 minutes"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "增加 5 分钟"
+          }
         }
       }
     },
@@ -903,6 +1263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter une note…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "添加备注…"
           }
         }
       }
@@ -922,6 +1288,12 @@
             "state" : "translated",
             "value" : "Tout est fait"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "全部完成"
+          }
         }
       }
     },
@@ -939,6 +1311,12 @@
             "state" : "translated",
             "value" : "Tout est fait pour aujourd'hui"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天已全部完成"
+          }
         }
       }
     },
@@ -955,6 +1333,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Icônes d'app alternatives"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "备用 App 图标"
           }
         }
       }
@@ -974,6 +1358,12 @@
             "state" : "translated",
             "value" : "Icône de l'app"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "App 图标"
+          }
         }
       }
     },
@@ -990,6 +1380,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apparence"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "外观"
           }
         }
       }
@@ -1008,6 +1404,12 @@
             "state" : "translated",
             "value" : "Archiver"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "归档"
+          }
         }
       }
     },
@@ -1024,6 +1426,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Archiver cette habitude ?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "归档此习惯？"
           }
         }
       }
@@ -1042,6 +1450,12 @@
             "state" : "translated",
             "value" : "Archivée"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已归档"
+          }
         }
       }
     },
@@ -1058,6 +1472,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Habitudes archivées"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已归档习惯"
           }
         }
       }
@@ -1076,6 +1496,12 @@
             "state" : "translated",
             "value" : "Les habitudes archivées quittent l'onglet Aujourd'hui mais gardent leur historique. Tu les retrouveras dans Réglages › Habitudes archivées."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "归档的习惯将不再出现在“今天”中，但仍保留历史记录。你可以在“设置 › 已归档习惯”中找到它们。"
+          }
         }
       }
     },
@@ -1092,6 +1518,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Archivée le %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "归档于 %@"
           }
         }
       }
@@ -1110,6 +1542,12 @@
             "state" : "translated",
             "value" : "Automatique (%@)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "自动（%@）"
+          }
         }
       }
     },
@@ -1126,6 +1564,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Automne"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "秋日"
           }
         }
       }
@@ -1145,6 +1589,12 @@
             "state" : "translated",
             "value" : "Érable d'automne"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "秋枫"
+          }
         }
       }
     },
@@ -1161,6 +1611,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "À éviter"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "戒除"
           }
         }
       }
@@ -1179,6 +1635,12 @@
             "state" : "translated",
             "value" : "Avant le début de cette habitude. Noter ce jour en fait sa nouvelle date de début."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "该日期早于习惯的开始日期。记录这一天将使其成为新的开始日期。"
+          }
         }
       }
     },
@@ -1195,6 +1657,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "avant le début du suivi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "开始记录前"
           }
         }
       }
@@ -1213,6 +1681,12 @@
             "state" : "translated",
             "value" : "Annuler"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取消"
+          }
         }
       }
     },
@@ -1224,6 +1698,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vérification iCloud…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在检查 iCloud…"
           }
         }
       }
@@ -1243,6 +1723,12 @@
             "state" : "translated",
             "value" : "Fleur de cerisier"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "樱花"
+          }
         }
       }
     },
@@ -1260,6 +1746,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisir des habitudes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "选择习惯"
           }
         }
       }
@@ -1279,6 +1771,12 @@
             "state" : "translated",
             "value" : "Choisis les habitudes affichées par ce widget. Laisse vide pour toutes les afficher."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "选择此小组件要显示的习惯。不选择则显示全部。"
+          }
         }
       }
     },
@@ -1295,6 +1793,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Classique"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "经典"
           }
         }
       }
@@ -1313,6 +1817,12 @@
             "state" : "translated",
             "value" : "Effacer"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "清除"
+          }
         }
       }
     },
@@ -1329,6 +1839,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fermer"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "关闭"
           }
         }
       }
@@ -1348,6 +1864,12 @@
             "state" : "translated",
             "value" : "Reviens demain, ou consulte le détail d'une habitude pour noter un jour passé."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "明天再来，或打开习惯详情补记过去的一天。"
+          }
         }
       }
     },
@@ -1360,6 +1882,12 @@
             "state" : "translated",
             "value" : "Terminer"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "完成"
+          }
         }
       }
     },
@@ -1370,6 +1898,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Valider une habitude"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "完成习惯"
           }
         }
       }
@@ -1388,6 +1922,12 @@
             "state" : "translated",
             "value" : "fait"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已完成"
+          }
         }
       }
     },
@@ -1404,6 +1944,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Complétions"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "完成记录"
           }
         }
       }
@@ -1423,6 +1969,12 @@
             "state" : "translated",
             "value" : "Impossible de changer l'icône"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法更换图标"
+          }
         }
       }
     },
@@ -1439,6 +1991,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fichier illisible"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法读取文件"
           }
         }
       }
@@ -1457,6 +2015,12 @@
             "state" : "translated",
             "value" : "Compteur"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "计数"
+          }
         }
       }
     },
@@ -1474,6 +2038,12 @@
             "state" : "translated",
             "value" : "Compteur · objectif %lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "计数 · 目标 %lld"
+          }
         }
       }
     },
@@ -1485,6 +2055,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Habitudes compteur : le nombre. Habitudes minuteur : les minutes."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "计数型习惯请输入次数，计时型习惯请输入分钟数。"
           }
         }
       }
@@ -1504,6 +2080,12 @@
             "state" : "translated",
             "value" : "Crée des habitudes depuis l'onglet Aujourd'hui pour les voir ici."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在“今天”标签页创建习惯后，它们就会显示在这里。"
+          }
         }
       }
     },
@@ -1521,6 +2103,12 @@
             "state" : "translated",
             "value" : "Créer ta première habitude"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "创建第一个习惯"
+          }
         }
       }
     },
@@ -1536,6 +2124,12 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "CSV"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "CSV"
           }
         }
@@ -1555,6 +2149,12 @@
             "state" : "translated",
             "value" : "Données"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "数据"
+          }
         }
       }
     },
@@ -1571,6 +2171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Journée"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "每日"
           }
         }
       }
@@ -1589,6 +2195,12 @@
             "state" : "translated",
             "value" : "La journée commence à"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一天开始于"
+          }
         }
       }
     },
@@ -1605,6 +2217,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diminuer"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "减少"
           }
         }
       }
@@ -1623,6 +2241,12 @@
             "state" : "translated",
             "value" : "Supprimer"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "删除"
+          }
         }
       }
     },
@@ -1639,6 +2263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer « %@ » ?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "删除“%@”？"
           }
         }
       }
@@ -1657,6 +2287,12 @@
             "state" : "translated",
             "value" : "Supprimer cette habitude ?"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "删除此习惯？"
+          }
         }
       }
     },
@@ -1669,6 +2305,12 @@
             "state" : "translated",
             "value" : "Mode développeur"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "开发者模式"
+          }
         }
       }
     },
@@ -1680,6 +2322,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Développeur"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "开发者"
           }
         }
       }
@@ -1698,6 +2346,12 @@
             "state" : "translated",
             "value" : "fait"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已完成"
+          }
         }
       }
     },
@@ -1714,6 +2368,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fait"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已完成"
           }
         }
       }
@@ -1732,6 +2392,12 @@
             "state" : "translated",
             "value" : "Appuyer deux fois pour modifier ce jour."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "轻点两下以编辑这一天。"
+          }
         }
       }
     },
@@ -1748,6 +2414,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modifier"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "编辑"
           }
         }
       }
@@ -1766,6 +2438,12 @@
             "state" : "translated",
             "value" : "Modifier l'habitude"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "编辑习惯"
+          }
         }
       }
     },
@@ -1777,6 +2455,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activer"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "启用"
           }
         }
       }
@@ -1790,6 +2474,12 @@
             "state" : "translated",
             "value" : "Activer le mode développeur ?"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "启用开发者模式？"
+          }
         }
       }
     },
@@ -1800,6 +2490,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Active les notifications dans Réglages pour recevoir ce rappel."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "请在系统设置中启用通知，以接收此提醒。"
           }
         }
       }
@@ -1817,6 +2513,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisis un nombre inférieur ou égal à %lld."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "请输入不超过 %lld 的数字。"
           }
         }
       }
@@ -1837,6 +2539,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "tous les %lld jours"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "每 %lld 天一次"
                 }
               }
             }
@@ -1882,6 +2596,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "每 %lld 天一次"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1892,6 +2618,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "chaque jour"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "每天"
           }
         }
       }
@@ -1910,6 +2642,12 @@
             "state" : "translated",
             "value" : "Chaque jour"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "每天"
+          }
         }
       }
     },
@@ -1926,6 +2664,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les N jours"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "每 N 天一次"
           }
         }
       }
@@ -1944,6 +2688,12 @@
             "state" : "translated",
             "value" : "Exporter les données"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "导出数据"
+          }
         }
       }
     },
@@ -1960,6 +2710,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Export échoué"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "导出失败"
           }
         }
       }
@@ -1978,6 +2734,12 @@
             "state" : "translated",
             "value" : "Des thèmes de couleurs supplémentaires pour tes habitudes, en plus des thèmes gratuits Kadō et Classique."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在免费 Kadō 和经典主题之外，为习惯提供额外配色主题。"
+          }
         }
       }
     },
@@ -1988,6 +2750,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Commentaires"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "反馈"
           }
         }
       }
@@ -2007,6 +2775,12 @@
             "state" : "translated",
             "value" : "Luciole"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "萤火虫"
+          }
         }
       }
     },
@@ -2017,6 +2791,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Programmé %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "提醒频率：%@"
           }
         }
       }
@@ -2035,6 +2815,12 @@
             "state" : "translated",
             "value" : "Fréquence"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "频率"
+          }
         }
       }
     },
@@ -2045,6 +2831,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Statistiques d'habitude"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "获取习惯统计"
           }
         }
       }
@@ -2063,6 +2855,12 @@
             "state" : "translated",
             "value" : "Obtenir le pack · %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "获取礼包 · %@"
+          }
         }
       }
     },
@@ -2080,6 +2878,12 @@
             "state" : "translated",
             "value" : "Obtenir le pack de soutien, %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "获取支持者礼包，%@"
+          }
         }
       }
     },
@@ -2091,6 +2895,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Habitude"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "习惯"
           }
         }
       }
@@ -2109,6 +2919,12 @@
             "state" : "translated",
             "value" : "Couleurs des habitudes"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "习惯配色"
+          }
         }
       }
     },
@@ -2125,6 +2941,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nom de l'habitude"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "习惯名称"
           }
         }
       }
@@ -2144,6 +2966,12 @@
             "state" : "translated",
             "value" : "Progression de l'habitude"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "习惯进度"
+          }
         }
       }
     },
@@ -2161,6 +2989,12 @@
             "state" : "translated",
             "value" : "Habitude indisponible"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "习惯不可用"
+          }
         }
       }
     },
@@ -2177,6 +3011,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Habitudes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "习惯"
           }
         }
       }
@@ -2196,6 +3036,12 @@
             "state" : "translated",
             "value" : "Habitudes prévues aujourd'hui avec un résumé de progression. Choisis-en jusqu'à 8."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "显示今天应做的习惯及完成情况。最多可选 8 项。"
+          }
         }
       }
     },
@@ -2212,6 +3058,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les habitudes que tu archives quittent Aujourd'hui mais gardent leur historique. Tu peux les désarchiver ou les supprimer d'ici."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "归档后，习惯将不再出现在“今天”中，但会保留历史记录。你可以在此取消归档或删除它们。"
           }
         }
       }
@@ -2230,6 +3082,12 @@
             "state" : "translated",
             "value" : "Les habitudes que tu crées apparaîtront ici."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你创建的习惯将显示在这里。"
+          }
         }
       }
     },
@@ -2246,6 +3104,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Habitudes : %1$lld (%2$lld nouvelles, %3$lld modifiées)\nComplétions : %4$lld (%5$lld nouvelles, %6$lld modifiées)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "习惯：%1$lld 项（新增 %2$lld 项，更新 %3$lld 项）\n完成记录：%4$lld 条（新增 %5$lld 条，更新 %6$lld 条）"
           }
         }
       }
@@ -2264,6 +3128,12 @@
             "state" : "translated",
             "value" : "Historique"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "历史记录"
+          }
         }
       }
     },
@@ -2281,6 +3151,12 @@
             "state" : "translated",
             "value" : "Mode de mesure"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "如何衡量？"
+          }
         }
       }
     },
@@ -2290,6 +3166,12 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "iCloud"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "iCloud"
           }
         }
@@ -2304,6 +3186,12 @@
             "state" : "translated",
             "value" : "iCloud est restreint sur cet appareil"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此设备上的 iCloud 受到限制"
+          }
         }
       }
     },
@@ -2316,6 +3204,12 @@
             "state" : "translated",
             "value" : "iCloud est temporairement indisponible"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iCloud 暂时不可用"
+          }
         }
       }
     },
@@ -2326,6 +3220,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La synchronisation iCloud ne fonctionne pas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iCloud 同步出现问题"
           }
         }
       }
@@ -2345,6 +3245,12 @@
             "state" : "translated",
             "value" : "Les icônes avec un cadenas font partie du pack de soutien."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "带锁图标包含在支持者礼包中。"
+          }
         }
       }
     },
@@ -2361,6 +3267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Si Kadō a trouvé sa place dans ta journée"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "如果 Kadō 已成为你日常生活的一部分"
           }
         }
       }
@@ -2379,6 +3291,12 @@
             "state" : "translated",
             "value" : "Importer"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "导入"
+          }
         }
       }
     },
@@ -2395,6 +3313,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Import terminé"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "导入完成"
           }
         }
       }
@@ -2413,6 +3337,12 @@
             "state" : "translated",
             "value" : "Importer les données"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "导入数据"
+          }
         }
       }
     },
@@ -2429,6 +3359,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importer une sauvegarde Kadō"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "导入 Kadō 备份"
           }
         }
       }
@@ -2447,6 +3383,12 @@
             "state" : "translated",
             "value" : "Les habitudes et complétions importées seront fusionnées avec tes données actuelles selon leur ID. Rien ne sera supprimé."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "导入的习惯和完成记录将根据匹配的 ID 与现有数据合并，不会删除任何数据。"
+          }
         }
       }
     },
@@ -2463,6 +3405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Augmenter"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "增加"
           }
         }
       }
@@ -2481,6 +3429,12 @@
             "state" : "translated",
             "value" : "Il reflète la force de ton habitude dans le temps, pas une série."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "评分反映习惯在一段时间内的养成程度，而不是连续天数。"
+          }
         }
       }
     },
@@ -2498,6 +3452,12 @@
             "state" : "translated",
             "value" : "Il commence à 0 % et grimpe lentement. Une habitude récente peut rester basse même sans aucune erreur — c'est voulu."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "评分从 0% 开始缓慢上升。新习惯即使每天都完成，评分也可能较低，这是设计如此。"
+          }
         }
       }
     },
@@ -2513,6 +3473,12 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "JSON"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "JSON"
           }
         }
@@ -2532,6 +3498,12 @@
             "state" : "translated",
             "value" : "Kadō"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kadō"
+          }
         }
       }
     },
@@ -2543,6 +3515,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kadō — en pratique"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kadō — 运行中"
           }
         }
       }
@@ -2561,6 +3539,12 @@
             "state" : "translated",
             "value" : "Kadō n'a pas pu joindre l'App Store. Vérifie ta connexion et réessaie."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kadō 无法连接 App Store。请检查网络连接后重试。"
+          }
         }
       }
     },
@@ -2572,6 +3556,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kadō vérifie ton statut iCloud."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kadō 正在检查你的 iCloud 状态。"
           }
         }
       }
@@ -2590,6 +3580,12 @@
             "state" : "translated",
             "value" : "Kadō est gratuite, open source, sans publicité, sans abonnement et sans suivi. Si tu veux aider à ce que ça reste ainsi, tu peux laisser un pourboire."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kadō 免费且开源，没有广告、订阅或追踪。如果你愿意帮助它保持这种状态，可以自愿打赏。"
+          }
         }
       }
     },
@@ -2606,6 +3602,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kadō est gratuite, sans publicité ni abonnement. Si elle a trouvé sa place dans ta journée, tu peux laisser un pourboire."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kadō 免费，没有广告或订阅。如果它已经融入你的日常生活，欢迎自愿打赏。"
           }
         }
       }
@@ -2625,6 +3627,12 @@
             "state" : "translated",
             "value" : "Kadō, inversé"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kadō 反色"
+          }
         }
       }
     },
@@ -2641,6 +3649,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dernier export : %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "上次导出：%@"
           }
         }
       }
@@ -2659,6 +3673,12 @@
             "state" : "translated",
             "value" : "Laisser un pourboire %@, %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打赏 %@，%@"
+          }
         }
       }
     },
@@ -2675,6 +3695,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Laisser un pourboire"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打赏支持"
           }
         }
       }
@@ -2693,6 +3719,12 @@
             "state" : "translated",
             "value" : "Laisser un autre pourboire"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "再次打赏"
+          }
         }
       }
     },
@@ -2709,6 +3741,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La ligne %lld n'a pas le nombre de colonnes attendu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "第 %lld 行的列数不符合预期。"
           }
         }
       }
@@ -2727,6 +3765,12 @@
             "state" : "translated",
             "value" : "Chargement des pourboires"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在载入打赏选项"
+          }
         }
       }
     },
@@ -2738,6 +3782,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistre une valeur numérique pour une habitude compteur ou minuteur."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "为计数型或计时型习惯记录数值。"
           }
         }
       }
@@ -2756,6 +3806,12 @@
             "state" : "translated",
             "value" : "Enregistrer une session"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "记录时长"
+          }
         }
       }
     },
@@ -2766,6 +3822,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistrer une valeur"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "记录习惯数值"
           }
         }
       }
@@ -2784,6 +3846,12 @@
             "state" : "translated",
             "value" : "Enregistrer une session"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "记录时长"
+          }
         }
       }
     },
@@ -2800,6 +3868,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisir une valeur…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "记录指定数值…"
           }
         }
       }
@@ -2818,6 +3892,12 @@
             "state" : "translated",
             "value" : "Saisir la valeur"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "记录数值"
+          }
         }
       }
     },
@@ -2830,6 +3910,12 @@
             "state" : "translated",
             "value" : "%1$@ enregistré pour %2$@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已记录 %@，习惯：%@。"
+          }
         }
       }
     },
@@ -2841,6 +3927,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld minutes enregistrées pour %2$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已记录 %lld 分钟，习惯：%@。"
           }
         }
       }
@@ -2859,6 +3951,12 @@
             "state" : "translated",
             "value" : "Maintiens une ligne pour la supprimer."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "长按一行即可删除。"
+          }
         }
       }
     },
@@ -2876,6 +3974,12 @@
             "state" : "translated",
             "value" : "Ligne mal formée"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "行格式无效"
+          }
         }
       }
     },
@@ -2887,6 +3991,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marque une habitude comme faite aujourd'hui, ou annule si elle est déjà faite."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "将习惯标为今天已完成；若已完成，则撤销。"
           }
         }
       }
@@ -2905,6 +4015,12 @@
             "state" : "translated",
             "value" : "Marquer comme fait"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "标为已完成"
+          }
         }
       }
     },
@@ -2921,6 +4037,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marquer comme non fait"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "标为未完成"
           }
         }
       }
@@ -2939,6 +4061,12 @@
             "state" : "translated",
             "value" : "Marquer comme non raté"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "标为未破戒"
+          }
         }
       }
     },
@@ -2956,6 +4084,12 @@
             "state" : "translated",
             "value" : "Marquer comme raté"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "标为已破戒"
+          }
         }
       }
     },
@@ -2967,6 +4101,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, c'est fait !"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已将 %@ 标为完成。"
           }
         }
       }
@@ -2985,6 +4125,12 @@
             "state" : "translated",
             "value" : "Minuit"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "午夜"
+          }
         }
       }
     },
@@ -3001,6 +4147,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "min"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "分钟"
           }
         }
       }
@@ -3019,6 +4171,12 @@
             "state" : "translated",
             "value" : "manqué"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未完成"
+          }
         }
       }
     },
@@ -3035,6 +4193,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sauge monochrome"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "鼠尾草绿单色"
           }
         }
       }
@@ -3053,6 +4217,12 @@
             "state" : "translated",
             "value" : "Plus de couleurs d'habitudes"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "更多习惯配色"
+          }
         }
       }
     },
@@ -3069,6 +4239,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Feutré"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "柔和"
           }
         }
       }
@@ -3087,6 +4263,12 @@
             "state" : "translated",
             "value" : "Nécessite le pack de soutien"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "需要支持者礼包"
+          }
         }
       }
     },
@@ -3103,6 +4285,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouvelle habitude"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "新建习惯"
           }
         }
       }
@@ -3121,6 +4309,12 @@
             "state" : "translated",
             "value" : "Nouvelle habitude"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "新建习惯"
+          }
         }
       }
     },
@@ -3137,6 +4331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Version de Kadō plus récente"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "备份来自更新版本的 Kadō"
           }
         }
       }
@@ -3155,6 +4355,12 @@
             "state" : "translated",
             "value" : "Mois suivant"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "下个月"
+          }
         }
       }
     },
@@ -3171,6 +4377,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune habitude archivée"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "没有已归档的习惯"
           }
         }
       }
@@ -3190,6 +4402,12 @@
             "state" : "translated",
             "value" : "Aucune habitude prévue aujourd'hui"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天没有安排习惯"
+          }
         }
       }
     },
@@ -3207,6 +4425,12 @@
             "state" : "translated",
             "value" : "Aucune habitude pour l'instant"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "还没有习惯"
+          }
         }
       }
     },
@@ -3223,6 +4447,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun historique pour l'instant."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "暂无历史记录。"
           }
         }
       }
@@ -3242,6 +4472,12 @@
             "state" : "translated",
             "value" : "Aucune habitude choisie à afficher"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "没有可显示的已选习惯"
+          }
         }
       }
     },
@@ -3258,6 +4494,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pas une sauvegarde Kadō"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "不是 Kadō 备份"
           }
         }
       }
@@ -3276,6 +4518,12 @@
             "state" : "translated",
             "value" : "Pas un export CSV Kadō"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "不是 Kadō 导出的 CSV 文件"
+          }
         }
       }
     },
@@ -3292,6 +4540,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "non fait"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未完成"
           }
         }
       }
@@ -3310,6 +4564,12 @@
             "state" : "translated",
             "value" : "Plus tard"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "暂不"
+          }
         }
       }
     },
@@ -3326,6 +4586,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "non prévu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未安排"
           }
         }
       }
@@ -3344,6 +4610,12 @@
             "state" : "translated",
             "value" : "Non prévu"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未安排"
+          }
         }
       }
     },
@@ -3361,6 +4633,12 @@
             "state" : "translated",
             "value" : "Non prévu aujourd'hui"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天未安排"
+          }
         }
       }
     },
@@ -3372,6 +4650,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non connecté à iCloud"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "尚未登录 iCloud"
           }
         }
       }
@@ -3391,6 +4675,12 @@
             "state" : "translated",
             "value" : "Pas aujourd'hui"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天未安排"
+          }
         }
       }
     },
@@ -3408,6 +4698,12 @@
             "state" : "translated",
             "value" : "Note"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "备注"
+          }
         }
       }
     },
@@ -3424,6 +4720,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Note : %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "备注：%@"
           }
         }
       }
@@ -3443,6 +4745,12 @@
             "state" : "translated",
             "value" : "Rien de prévu aujourd'hui"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天没有安排"
+          }
         }
       }
     },
@@ -3460,6 +4768,12 @@
             "state" : "translated",
             "value" : "Rien à restaurer"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "没有可恢复的购买项目"
+          }
         }
       }
     },
@@ -3470,6 +4784,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notifications"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "通知"
           }
         }
       }
@@ -3482,6 +4802,12 @@
             "state" : "translated",
             "value" : "Les notifications sont désactivées"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "通知已停用"
+          }
         }
       }
     },
@@ -3492,6 +4818,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Autorisation non demandée"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "尚未请求通知权限"
           }
         }
       }
@@ -3504,6 +4836,12 @@
             "state" : "translated",
             "value" : "Notifications désactivées"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "通知已关闭"
+          }
         }
       }
     },
@@ -3514,6 +4852,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notifications activées"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "通知已开启"
           }
         }
       }
@@ -3532,6 +4876,12 @@
             "state" : "translated",
             "value" : "sur %lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "目标 %lld"
+          }
         }
       }
     },
@@ -3548,6 +4898,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "好"
           }
         }
       }
@@ -3567,6 +4923,12 @@
             "state" : "translated",
             "value" : "Résumé en une ligne des habitudes du jour."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "用一行概览今天的习惯。"
+          }
         }
       }
     },
@@ -3583,6 +4945,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Achat unique, sans abonnement. Partagé avec ton groupe de partage familial."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一次性购买，无需订阅。可与“家人共享”群组共享。"
           }
         }
       }
@@ -3601,6 +4969,12 @@
             "state" : "translated",
             "value" : "Seuls les jours programmés comptent. Si ton habitude est programmée sur certains jours, les autres sont ignorés."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "仅计划内的日期计入评分。例如习惯安排在周一、周三、周五，其他日期会跳过。"
+          }
         }
       }
     },
@@ -3618,6 +4992,12 @@
             "state" : "translated",
             "value" : "Ouvrir le détail"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打开详情"
+          }
         }
       }
     },
@@ -3629,6 +5009,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir Réglages"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打开设置"
           }
         }
       }
@@ -3647,6 +5033,12 @@
             "state" : "translated",
             "value" : "Ouvre le pack de soutien."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打开支持者礼包页面。"
+          }
         }
       }
     },
@@ -3664,6 +5056,12 @@
             "state" : "translated",
             "value" : "Vue d'ensemble"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "概览"
+          }
         }
       }
     },
@@ -3680,6 +5078,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acheté"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已购买"
           }
         }
       }
@@ -3699,6 +5103,12 @@
             "state" : "translated",
             "value" : "Choisir une habitude"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "选择一项习惯"
+          }
         }
       }
     },
@@ -3717,6 +5127,12 @@
             "state" : "translated",
             "value" : "Choisir une habitude"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "选择习惯"
+          }
         }
       }
     },
@@ -3733,6 +5149,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisis l'icône de Kadō sur ton écran d'accueil."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "选择 Kadō 在主屏幕上显示的图标。"
           }
         }
       }
@@ -3752,6 +5174,12 @@
             "state" : "translated",
             "value" : "Choisis l'habitude affichée par ce widget."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "选择此小组件要显示的习惯。"
+          }
         }
       }
     },
@@ -3768,6 +5196,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mois précédent"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "上个月"
           }
         }
       }
@@ -3786,6 +5220,12 @@
             "state" : "translated",
             "value" : "Achat échoué"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "购买失败"
+          }
         }
       }
     },
@@ -3802,6 +5242,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Achat en attente"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "购买待批准"
           }
         }
       }
@@ -3821,6 +5267,12 @@
             "state" : "translated",
             "value" : "Valide rapidement les habitudes du jour d'un tap. Choisis-en jusqu'à 5."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "轻点即可快速完成今天的习惯。最多可选 5 项。"
+          }
         }
       }
     },
@@ -3837,6 +5289,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noter Kadō sur l’App Store"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 App Store 为 Kadō 评分"
           }
         }
       }
@@ -3855,6 +5313,12 @@
             "state" : "translated",
             "value" : "Les jours récents pèsent plus que les anciens. Un jour raté perd environ la moitié de son impact après deux semaines."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "近期日期的权重更高。一次未完成对评分的影响在两周后大约减半。"
+          }
         }
       }
     },
@@ -3872,6 +5336,12 @@
             "state" : "translated",
             "value" : "Recolore toutes les habitudes, ici et dans les widgets. Chaque habitude garde sa couleur ; le thème décide de son rendu."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "改变 App 和小组件中所有习惯的配色。每项习惯保留自己的颜色，主题决定其呈现方式。"
+          }
         }
       }
     },
@@ -3882,6 +5352,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Me rappeler"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "提醒我"
           }
         }
       }
@@ -3894,6 +5370,12 @@
             "state" : "translated",
             "value" : "Rappel"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "提醒"
+          }
         }
       }
     },
@@ -3905,6 +5387,12 @@
             "state" : "translated",
             "value" : "Les rappels sont envoyés à l'heure que tu définis sur chaque habitude."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "提醒将在各项习惯中设定的时间发送。"
+          }
         }
       }
     },
@@ -3915,6 +5403,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les rappels ne seront pas envoyés tant que tu n'auras pas réactivé les notifications dans Réglages."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在系统设置中重新启用通知前，提醒不会发送。"
           }
         }
       }
@@ -3933,6 +5427,12 @@
             "state" : "translated",
             "value" : "Répétition"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "重复"
+          }
         }
       }
     },
@@ -3944,6 +5444,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remplace tes données par un jeu de démonstration. Tes données réelles sont conservées et reviennent quand tu désactives ce mode. Les modifications faites en mode développeur sont effacées au prochain passage."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "使用演示数据替换当前数据。你的真实数据是安全的，关闭此模式后会恢复。开发者模式中的修改会在下次开启该模式时丢弃。"
           }
         }
       }
@@ -3962,6 +5468,12 @@
             "state" : "translated",
             "value" : "Échec de la restauration"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "恢复购买失败"
+          }
         }
       }
     },
@@ -3978,6 +5490,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restaurer les achats"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "恢复购买"
           }
         }
       }
@@ -3996,6 +5514,12 @@
             "state" : "translated",
             "value" : "Enregistrer"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "保存"
+          }
         }
       }
     },
@@ -4012,6 +5536,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistré comme complétion du jour. Si tu as déjà noté une session aujourd'hui, elle sera remplacée. Mettre à 0 l'efface."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "保存为今天的完成记录。如果今天已有记录，新记录将替换旧记录。设为 0 即可清除。"
           }
         }
       }
@@ -4030,6 +5560,12 @@
             "state" : "translated",
             "value" : "Enregistré comme complétion du jour. Mettre à 0 efface la progression du jour."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "保存为今天的完成记录。设为 0 即可清除今天的进度。"
+          }
         }
       }
     },
@@ -4046,6 +5582,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prévu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已安排"
           }
         }
       }
@@ -4064,6 +5606,12 @@
             "state" : "translated",
             "value" : "Score"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "评分"
+          }
         }
       }
     },
@@ -4081,6 +5629,12 @@
             "state" : "translated",
             "value" : "Score %lld pour cent"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "评分百分之 %lld"
+          }
         }
       }
     },
@@ -4092,6 +5646,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temps d'écran, un profil de gestion de l'appareil ou le contrôle parental empêche l'accès à iCloud."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "屏幕使用时间、设备管理描述文件或家长控制阻止了 iCloud 访问。"
           }
         }
       }
@@ -4111,6 +5671,12 @@
             "state" : "translated",
             "value" : "Mer"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "海洋"
+          }
         }
       }
     },
@@ -4127,6 +5693,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Habitude d'amorçage introuvable"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未找到预设习惯"
           }
         }
       }
@@ -4152,6 +5724,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "已选择 %lld 天"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -4168,6 +5752,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Envoyer un commentaire"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "发送反馈"
           }
         }
       }
@@ -4186,6 +5776,12 @@
             "state" : "translated",
             "value" : "Durée de la session"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "记录时长"
+          }
         }
       }
     },
@@ -4203,6 +5799,12 @@
             "state" : "translated",
             "value" : "Détermine où commence une semaine : le calendrier d'une habitude, l'ordre des sélecteurs de jours, et les jours qui comptent ensemble pour une habitude mesurée en jours par semaine. Automatique suit ta région."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "设定一周的开始日期，影响习惯详情中的日历、日期选择器顺序，以及按每周天数衡量的习惯在哪些日期归为同一周。自动模式跟随所在地区的设置。"
+          }
         }
       }
     },
@@ -4219,6 +5821,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Réglages"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "设置"
           }
         }
       }
@@ -4238,6 +5846,12 @@
             "state" : "translated",
             "value" : "Affiche une habitude sur l'écran verrouillé."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在锁定屏幕显示一项习惯。"
+          }
         }
       }
     },
@@ -4255,6 +5869,12 @@
             "state" : "translated",
             "value" : "Montre comment le score est calculé."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "查看评分的计算方式。"
+          }
         }
       }
     },
@@ -4267,6 +5887,12 @@
             "state" : "translated",
             "value" : "Connecte-toi à iCloud depuis les Réglages iOS pour synchroniser tes habitudes entre appareils."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 iOS 设置中登录 iCloud，即可在设备之间同步习惯。"
+          }
         }
       }
     },
@@ -4278,6 +5904,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Passer"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "跳过"
           }
         }
       }
@@ -4296,6 +5928,12 @@
             "state" : "translated",
             "value" : "Raté"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已破戒"
+          }
         }
       }
     },
@@ -4307,6 +5945,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lit la série en cours, le score et le statut du jour pour une habitude."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "朗读一项习惯的当前连续天数、评分和今天的状态。"
           }
         }
       }
@@ -4325,6 +5969,12 @@
             "state" : "translated",
             "value" : "Jours précis"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "指定星期几"
+          }
         }
       }
     },
@@ -4341,6 +5991,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toujours %@ · nouvelle journée à %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "仍为 %@ · %@ 开始新的一天"
           }
         }
       }
@@ -4359,6 +6015,12 @@
             "state" : "translated",
             "value" : "Série"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "连续天数"
+          }
         }
       }
     },
@@ -4375,6 +6037,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Série %1$lld, score %2$lld pour cent"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "连续 %1$lld 天，评分百分之 %2$lld"
           }
         }
       }
@@ -4394,6 +6062,12 @@
             "state" : "translated",
             "value" : "Coucher de soleil"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "晚霞"
+          }
         }
       }
     },
@@ -4410,6 +6084,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Soutenir Kadō"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "支持 Kadō"
           }
         }
       }
@@ -4428,6 +6108,12 @@
             "state" : "translated",
             "value" : "Pack de soutien"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "支持者礼包"
+          }
         }
       }
     },
@@ -4445,6 +6131,12 @@
             "state" : "translated",
             "value" : "Balaie ou maintiens une habitude pour la désarchiver ou la supprimer."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "轻扫或长按习惯，可取消归档或删除。"
+          }
         }
       }
     },
@@ -4457,6 +6149,12 @@
             "state" : "translated",
             "value" : "Synchronisation suspendue en mode développeur"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "开发者模式开启期间已暂停同步"
+          }
         }
       }
     },
@@ -4468,6 +6166,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Synchronisation iCloud"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在与 iCloud 同步"
           }
         }
       }
@@ -4485,6 +6189,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Appuie pour ouvrir le détail, ou maintiens pour modifier ou archiver."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "轻点打开详情，或长按进行编辑或归档。"
           }
         }
       }
@@ -4504,6 +6214,12 @@
             "state" : "translated",
             "value" : "Touche pour choisir une habitude"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "轻点选择习惯"
+          }
         }
       }
     },
@@ -4520,6 +6236,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Objectif : %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "目标：%lld"
           }
         }
       }
@@ -4538,6 +6260,12 @@
             "state" : "translated",
             "value" : "Objectif : %lld min"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "目标：%lld 分钟"
+          }
         }
       }
     },
@@ -4554,6 +6282,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Merci"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "谢谢"
           }
         }
       }
@@ -4572,6 +6306,12 @@
             "state" : "translated",
             "value" : "Merci — vraiment."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "由衷感谢你。"
+          }
         }
       }
     },
@@ -4588,6 +6328,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Merci de soutenir Kadō. Tes extras sont débloqués sur tous les appareils connectés à ce compte Apple."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "感谢你支持 Kadō。使用此 Apple 账户登录的所有设备均可解锁额外外观选项。"
           }
         }
       }
@@ -4606,6 +6352,12 @@
             "state" : "translated",
             "value" : "La journée change à minuit. Choisis une autre heure si la tienne ne commence pas là : au petit matin si tu veilles après minuit, ou l'après-midi si tu travailles de nuit."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "默认在午夜开启新的一天。如果你的作息并非如此，可选择其他时间。例如经常熬夜可设在凌晨，夜班工作可设在下午。"
+          }
         }
       }
     },
@@ -4622,6 +6374,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce fichier n'a pas pu être décodé comme une sauvegarde Kadō."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法将文件解码为 Kadō 备份。"
           }
         }
       }
@@ -4640,6 +6398,12 @@
             "state" : "translated",
             "value" : "Le fichier n'a pas pu être lu comme un export CSV Kadō. Vérifie que sa ligne d'en-tête est intacte."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法将文件识别为 Kadō 导出的 CSV 文件。请检查标题行是否完整。"
+          }
         }
       }
     },
@@ -4656,6 +6420,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce fichier n'a pas pu être lu. Essaie un autre fichier."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法读取文件。请尝试其他文件。"
           }
         }
       }
@@ -4675,6 +6445,12 @@
             "state" : "translated",
             "value" : "L'icône de ton écran d'accueil. Chacune suit les modes Clair, Sombre et Teinté."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "主屏幕上的图标。每个图标都支持浅色、深色和色调样式。"
+          }
         }
       }
     },
@@ -4693,6 +6469,12 @@
             "state" : "translated",
             "value" : "L'original"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "原版"
+          }
         }
       }
     },
@@ -4709,6 +6491,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L'achat n'a pas abouti. Aucun montant n'a été débité."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "购买未成功，未收取费用。"
           }
         }
       }
@@ -4727,6 +6515,12 @@
             "state" : "translated",
             "value" : "Le pack de soutien est un achat unique pour des extras cosmétiques. Les pourboires ne débloquent rien. Tout le reste de Kadō reste gratuit."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "支持者礼包是一次性购买的额外外观选项。打赏不会解锁任何内容。Kadō 的其他所有内容仍免费。"
+          }
         }
       }
     },
@@ -4743,6 +6537,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le pack de soutien n'est pas disponible pour le moment. Vérifie ta connexion et réessaie."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "支持者礼包暂时不可用。请检查网络连接后重试。"
           }
         }
       }
@@ -4761,6 +6561,12 @@
             "state" : "translated",
             "value" : "Les thèmes avec un cadenas font partie du pack de soutien."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "带锁主题包含在支持者礼包中。"
+          }
         }
       }
     },
@@ -4777,6 +6583,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce compte Apple n'a pas encore acheté le pack de soutien."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此 Apple 账户尚未购买支持者礼包。"
           }
         }
       }
@@ -4795,6 +6607,12 @@
             "state" : "translated",
             "value" : "Cette sauvegarde a été créée par une version plus récente de Kadō. Mets Kadō à jour pour l'importer."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此备份由更新版本的 Kadō 创建。请更新 Kadō 后再导入。"
+          }
         }
       }
     },
@@ -4806,6 +6624,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette habitude est archivée."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此习惯已归档。"
           }
         }
       }
@@ -4824,6 +6648,12 @@
             "state" : "translated",
             "value" : "Cette habitude n'est plus disponible."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此习惯已不可用。"
+          }
         }
       }
     },
@@ -4835,6 +6665,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette habitude n'existe plus."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此习惯已不存在。"
           }
         }
       }
@@ -4852,6 +6688,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L'habitude et tout son historique seront supprimés définitivement. Cette action est irréversible."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此操作将永久删除该习惯及其所有历史记录，且无法撤销。"
           }
         }
       }
@@ -4871,6 +6713,12 @@
             "state" : "translated",
             "value" : "Cette semaine"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本周"
+          }
         }
       }
     },
@@ -4889,6 +6737,12 @@
             "state" : "translated",
             "value" : "Cette semaine"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本周"
+          }
         }
       }
     },
@@ -4899,6 +6753,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Heure"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "时间"
           }
         }
       }
@@ -4917,6 +6777,12 @@
             "state" : "translated",
             "value" : "Minuteur"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "计时"
+          }
         }
       }
     },
@@ -4933,6 +6799,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minuteur · objectif %lld min"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "计时 · 目标 %lld 分钟"
           }
         }
       }
@@ -4951,6 +6823,12 @@
             "state" : "translated",
             "value" : "Pourboire en attente"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打赏待批准"
+          }
         }
       }
     },
@@ -4967,6 +6845,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les pourboires sont facultatifs et ne débloquent rien — tu as déjà toute l'application. Ils soutiennent simplement le temps consacré à Kadō. Merci d'être là."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打赏完全自愿，不会解锁任何内容，因为你已经拥有完整的 App。打赏仅用于支持 Kadō 的开发时间。谢谢你的陪伴。"
           }
         }
       }
@@ -4985,6 +6869,12 @@
             "state" : "translated",
             "value" : "Les pourboires ne sont pas disponibles pour le moment. Vérifie ta connexion et réessaie."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打赏选项暂时不可用。请检查网络连接后重试。"
+          }
         }
       }
     },
@@ -5001,6 +6891,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd'hui"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天"
           }
         }
       }
@@ -5020,6 +6916,12 @@
             "state" : "translated",
             "value" : "Aujourd'hui · Progression"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天 · 进度"
+          }
         }
       }
     },
@@ -5037,6 +6939,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Résumé du jour"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今日概览"
           }
         }
       }
@@ -5056,6 +6964,12 @@
             "state" : "translated",
             "value" : "Progression d'une habitude du jour en anneau."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "以圆环显示一项习惯今天的进度。"
+          }
         }
       }
     },
@@ -5072,6 +6986,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Valeur du jour"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天的数值"
           }
         }
       }
@@ -5090,6 +7010,12 @@
             "state" : "translated",
             "value" : "Suivi depuis le %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "自 %@ 起记录"
+          }
         }
       }
     },
@@ -5106,6 +7032,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Réessayer"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "重试"
           }
         }
       }
@@ -5124,6 +7056,12 @@
             "state" : "translated",
             "value" : "Type"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "类型"
+          }
         }
       }
     },
@@ -5140,6 +7078,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Désarchiver"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取消归档"
           }
         }
       }
@@ -5158,6 +7102,12 @@
             "state" : "translated",
             "value" : "Annuler"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "撤销"
+          }
         }
       }
     },
@@ -5169,6 +7119,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ : décoché."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已取消 %@ 的完成标记。"
           }
         }
       }
@@ -5187,6 +7143,12 @@
             "state" : "translated",
             "value" : "Jusqu'à cette heure, Aujourd'hui affiche encore la journée précédente : ce que tu notes avant se range au bon endroit. Les rappels gardent leurs propres horaires, et modifier ce réglage ne déplace jamais une complétion déjà enregistrée."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在此时间前，“今天”仍显示前一天，方便将记录添加到预期日期。提醒时间不变，调整此设置也不会移动已有的完成记录。"
+          }
         }
       }
     },
@@ -5204,6 +7166,12 @@
             "state" : "translated",
             "value" : "à venir"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "尚未到来"
+          }
         }
       }
     },
@@ -5216,6 +7184,12 @@
             "state" : "translated",
             "value" : "Utilise un jeu de démonstration à la place de tes données."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "使用演示数据集代替你自己的数据。"
+          }
         }
       }
     },
@@ -5227,6 +7201,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Valeur"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "数值"
           }
         }
       }
@@ -5245,6 +7225,12 @@
             "state" : "translated",
             "value" : "Vif"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "鲜艳"
+          }
         }
       }
     },
@@ -5262,6 +7248,12 @@
             "state" : "translated",
             "value" : "Semaine"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "每周"
+          }
         }
       }
     },
@@ -5278,6 +7270,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La semaine commence le"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一周开始于"
           }
         }
       }
@@ -5297,6 +7295,12 @@
             "state" : "translated",
             "value" : "Glycine"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "紫藤"
+          }
         }
       }
     },
@@ -5313,6 +7317,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oui / non"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "是 / 否"
           }
         }
       }
@@ -5331,6 +7341,12 @@
             "state" : "translated",
             "value" : "Hier"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "昨天"
+          }
         }
       }
     },
@@ -5348,6 +7364,12 @@
             "state" : "translated",
             "value" : "Tu as le pack de soutien"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你已拥有支持者礼包"
+          }
         }
       }
     },
@@ -5358,6 +7380,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La demande d'autorisation apparaîtra la première fois que tu enregistreras une habitude avec un rappel."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "首次保存带提醒的习惯时，系统会询问是否允许通知。"
           }
         }
       }
@@ -5370,6 +7398,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ton compte est connecté mais iCloud est injoignable pour le moment. Réessaie dans quelques minutes."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的账户已登录，但暂时无法访问 iCloud。请几分钟后重试。"
           }
         }
       }
@@ -5389,6 +7423,12 @@
             "state" : "translated",
             "value" : "Ta grille d'habitudes sur les sept derniers jours. Choisis-en jusqu'à 5."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "显示最近七天的习惯网格。最多可选 5 项。"
+          }
         }
       }
     },
@@ -5399,6 +7439,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tes habitudes sont en sécurité sur cet appareil, mais les modifications récentes n'atteignent pas iCloud."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的习惯已安全保存在此设备上，但最近的更改尚未同步到 iCloud。"
           }
         }
       }
@@ -5412,6 +7458,12 @@
             "state" : "translated",
             "value" : "Tes habitudes restent synchronisées sur tous tes appareils connectés avec le même identifiant Apple."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在登录同一 Apple 账户的所有设备上保持习惯同步。"
+          }
         }
       }
     },
@@ -5423,6 +7475,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tes habitudes seront remplacées par un jeu de démonstration pendant le mode développeur. Tes vraies habitudes sont en sécurité et reviendront dès que tu le désactives."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "开启开发者模式后，你的习惯将暂时由演示数据替代。你的真实习惯仍然安全，关闭该模式后即会恢复。"
           }
         }
       }
@@ -5441,6 +7499,12 @@
             "state" : "translated",
             "value" : "Ton achat attend une approbation. Le pack se débloquera dès qu'il sera approuvé."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的购买正在等待批准，批准后即解锁礼包。"
+          }
         }
       }
     },
@@ -5452,6 +7516,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tes vraies habitudes sont en sécurité dans iCloud. Désactive le mode développeur pour reprendre la synchronisation."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的真实习惯已安全保存在 iCloud 中。关闭开发者模式即可恢复同步。"
           }
         }
       }
@@ -5470,6 +7540,12 @@
             "state" : "translated",
             "value" : "Ton soutien permet à Kadō de rester gratuite et indépendante. Ça compte beaucoup."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的支持让 Kadō 保持免费与独立。这份心意对我意义重大。"
+          }
         }
       }
     },
@@ -5486,6 +7562,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ton pourboire est en attente d'approbation. Merci !"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的打赏正在等待批准。感谢！"
           }
         }
       }
