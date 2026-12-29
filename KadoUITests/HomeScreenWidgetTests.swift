@@ -75,6 +75,43 @@ final class HomeScreenWidgetTests: KadoUITestCase {
         try placePickAndCheck(.large)
     }
 
+    /// The authored screenshot seed has Morning meditation done,
+    /// Read unlogged and Drink water partially complete today. Use it
+    /// rather than relying on the simulator's day of the week.
+    @MainActor
+    func testMediumWidgetOutstandingOnlyHonorsPick() throws {
+        let app = launchApp(seedProduction: true, seedForScreenshots: true)
+        waitForTodayRows(in: app)
+        goHome()
+        removeKadoWidgets()
+        placeWidget(.medium)
+        let tile = try placedTile(.medium)
+
+        // Existing widget default is unchanged: completed and partial
+        // rows are present before enabling the new setting.
+        XCTAssertTrue(waitFor(tile, toShow: "Morning meditation"))
+        XCTAssertTrue(waitFor(tile, toShow: "Read"))
+        XCTAssertTrue(waitFor(tile, toShow: "Drink water"))
+
+        editWidget(tile)
+        pick(["Read", "Morning meditation", "Drink water"])
+        let toggle = springboard.switches["Outstanding only"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 20), "The Today widget's outstanding-only control is missing.")
+        XCTAssertEqual(toggle.value as? String, "0", "Existing widgets default to the old behavior.")
+        toggle.tap()
+        XCTAssertEqual(toggle.value as? String, "1")
+        commitEdit()
+
+        let configured = try placedTile(.medium)
+        XCTAssertTrue(waitFor(configured, toHide: "Morning meditation", timeout: 30))
+        XCTAssertTrue(waitFor(configured, toShow: "Read"))
+        XCTAssertTrue(waitFor(configured, toShow: "Drink water"), "A partial counter is still outstanding.")
+        let visible = habitNames(on: configured).filter { ["Read", "Morning meditation", "Drink water"].contains($0) }
+        XCTAssertEqual(visible, ["Read", "Drink water"])
+        capture(springboard, "outstanding only medium")
+        removeKadoWidgets()
+    }
+
     // MARK: - The scenario
 
     @MainActor

@@ -22,7 +22,7 @@ struct TodayProgressMediumWidget: Widget {
                 .widgetURL(URL(string: "kado://today"))
         }
         .configurationDisplayName(Text("Today · Progress"))
-        .description(Text("Habits due today with a completion summary. Pick up to 8."))
+        .description(Text("Habits due today with a completion summary. Shows up to 8 at a time."))
         .supportedFamilies([.systemMedium])
     }
 }
@@ -63,4 +63,19 @@ struct TodayProgressMediumWidget: Widget {
     TodayProgressMediumWidget()
 } timeline: {
     SelectedSnapshotEntry(date: .now, snapshot: .empty, habitIDs: [])
+}
+
+#Preview("Outstanding only", as: .systemMedium) {
+    TodayProgressMediumWidget()
+} timeline: {
+    SelectedSnapshotEntry(date: .now, snapshot: PreviewSnapshots.outstandingDemo,
+                          habitIDs: [], outstandingOnly: true)
+}
+
+#Preview("Outstanding pick, all done", as: .systemMedium) {
+    TodayProgressMediumWidget()
+} timeline: {
+    SelectedSnapshotEntry(date: .now, snapshot: PreviewSnapshots.populated,
+                          habitIDs: Array(PreviewSnapshots.populated.today.prefix(2)).map(\.habit.id),
+                          outstandingOnly: true)
 }

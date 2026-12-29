@@ -59,6 +59,12 @@ struct WidgetIntentManifestTests {
         #expect(entity["fullyQualifiedTypeName"] as? String == "KadoCore.HabitEntity")
     }
 
+    @Test("The outstanding-only configuration parameter is in the widget manifest")
+    func outstandingOnlyIsInManifest() throws {
+        let parameter = try Self.parameter(named: "outstandingOnly", of: "SelectHabitsIntent")
+        #expect(Self.value(at: ["title", "key"], in: parameter) as? String == "Outstanding only")
+    }
+
     // MARK: - PickHabitIntent (lock widgets)
 
     @Test("The lock widgets' single pick is an optional HabitEntity")

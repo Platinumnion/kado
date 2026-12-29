@@ -23,13 +23,17 @@ public struct SelectedSnapshotProvider: AppIntentTimelineProvider {
         SelectedSnapshotEntry(
             date: .now,
             snapshot: WidgetSnapshotStore.read(),
-            habitIDs: configuration.habitIDs
+            habitIDs: configuration.habitIDs,
+            outstandingOnly: configuration.outstandingOnly
+                && (context.family == .systemSmall || context.family == .systemMedium)
         )
     }
 
     public func timeline(for configuration: SelectHabitsIntent, in context: Context) async -> Timeline<SelectedSnapshotEntry> {
         let plan = WidgetTimelinePlan.make(series: WidgetSnapshotStore.readSeries())
         let habitIDs = configuration.habitIDs
+        let outstandingOnly = configuration.outstandingOnly
+            && (context.family == .systemSmall || context.family == .systemMedium)
         // See `PickedSnapshotProvider.timeline` for why this is logged, and
         // how to read it. `paramNil` separates "the decode failed" from
         // "the user cleared the pick" — the two arrive as the same empty
@@ -37,12 +41,14 @@ public struct SelectedSnapshotProvider: AppIntentTimelineProvider {
         Logger(subsystem: "dev.scastiel.kado", category: "widget")
             .debug("""
                 timeline family=\(String(describing: context.family), privacy: .public) \
-                picked=\(habitIDs.count, privacy: .public) \
+                picked=\(habitIDs.count, privacy: .public) outstandingOnly=\(outstandingOnly, privacy: .public) \
                 paramNil=\(configuration.habits == nil, privacy: .public) \
                 snapshotHabits=\(plan.slots.first?.snapshot.habits.count ?? 0, privacy: .public)
                 """)
         let entries = plan.slots.map {
-            SelectedSnapshotEntry(date: $0.date, snapshot: $0.snapshot, habitIDs: habitIDs)
+            SelectedSnapshotEntry(
+                date: $0.date, snapshot: $0.snapshot, habitIDs: habitIDs, outstandingOnly: outstandingOnly
+            )
         }
         return Timeline(entries: entries, policy: .after(plan.reloadAfter))
     }
