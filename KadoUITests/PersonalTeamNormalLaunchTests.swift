@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import XCTest
 
 /// QA-only, staged Personal Team app. Never call launchApp(): that
@@ -56,9 +57,70 @@ final class PersonalTeamNormalLaunchTests: XCTestCase {
         add(attachment)
     }
 
+    // Write only the fixed synthetic QA string, directly from the disposable
+    // iOS test runner, not from the host or into the app's model. Expire it
+    // automatically and exclude it from Handoff.
+    @MainActor
+    private func seedSyntheticPasteboard(_ value: String) -> Int? {
+#if targetEnvironment(simulator)
+        let board = UIPasteboard.general
+        board.setItems([["public.utf8-plain-text": value as NSString]], options: [
+            .localOnly: NSNumber(value: true),
+            .expirationDate: Date().addingTimeInterval(600),
+        ])
+        let revision = board.changeCount
+        guard board.string == value && board.changeCount == revision else {
+            XCTFail("Simulator runner synthetic pasteboard write/readback did not match.")
+            return nil
+        }
+        print("Simulator runner synthetic pasteboard write/readback matched.")
+        return revision
+#else
+        XCTFail("Synthetic pasteboard input is permitted only on the disposable simulator.")
+        return nil
+#endif
+    }
+
+    // Before the actual user-facing Paste tap, verify that another process
+    // has not replaced the clipboard, without reading any changed clipboard.
+    @MainActor
+    private func verifySyntheticPasteboard(_ value: String, revision: Int) -> Bool {
+#if targetEnvironment(simulator)
+        let board = UIPasteboard.general
+        guard board.changeCount == revision,
+              board.string == value,
+              board.changeCount == revision else {
+            XCTFail("Synthetic pasteboard changed or did not match immediately before Paste.")
+            return false
+        }
+        print("Simulator runner synthetic pasteboard reverified immediately before Paste.")
+        return true
+#else
+        XCTFail("Synthetic pasteboard input is permitted only on the disposable simulator.")
+        return false
+#endif
+    }
+
+    // Permit only an actual, explicitly identified iOS privacy alert for this
+    // disposable app and the synthetic simulator clipboard seeded by its runner.
+    @MainActor
+    private func allowSyntheticPasteIfPrompted(in owner: XCUIApplication) -> Bool {
+        let title = NSPredicate(format: "label CONTAINS[cd] %@ AND label CONTAINS[c] %@",
+                                "Kadō QA", "would like to paste")
+        let matchingAlerts = owner.alerts.containing(title)
+        guard matchingAlerts.count == 1 else { return false }
+        let alert = matchingAlerts.firstMatch
+        let allow = alert.buttons["Allow Paste"].firstMatch
+        let deny = alert.buttons["Don't Allow Paste"].firstMatch
+        guard allow.exists && allow.isHittable && deny.exists else { return false }
+        print("Accepting the identified simulator synthetic-data paste prompt.")
+        allow.tap()
+        return true
+    }
+
     @MainActor
     func testColdLocalLaunchEditAndReopenRealStore() {
-        // Cold launch and real store reopen need a longer per-case allowance.
+        // Intel CI cold launch and real store reopen need a longer per-case allowance.
         executionTimeAllowance = 600
         let app = XCUIApplication(bundleIdentifier: "io.github.platinumnion.kado.personalteam")
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
@@ -85,30 +147,66 @@ final class PersonalTeamNormalLaunchTests: XCTestCase {
 
         // Editing an empty optional description avoids unreliable selection
         // and deletion of typed text, while still exercising a real update.
-        let description = app.descendants(matching: .any)
-            .matching(identifier: AccessibilityID.NewHabit.descriptionField).firstMatch
+        // Prior native logs on iPhone 17/iOS 26.5 resolve this exact control as TextField.
+        let description = app.textFields[AccessibilityID.NewHabit.descriptionField].firstMatch
         XCTAssertTrue(description.waitForExistence(timeout: 10))
+        // A button fallback must be newly presented by the editing gesture,
+        // never an unrelated pre-existing app control.
+        let pasteButtons = app.buttons.matching(NSPredicate(format: "label == %@", "Paste"))
+        let hadPasteButton = pasteButtons.firstMatch.exists
         description.tap()
         let savedDescription = "Saved in the local QA store"
-        description.typeText(savedDescription)
+        // In the prior Paste run, the simulator clipboard was checked about
+        // twenty minutes before the tap. Remove the stale-clipboard variable:
+        // write/read back the fixed synthetic text here, then verify once more
+        // immediately before the genuine user-facing menu action.
+        guard let revision = seedSyntheticPasteboard(savedDescription) else { return }
+        description.press(forDuration: 1.0)
+        let menuItems = app.menuItems.matching(NSPredicate(format: "label == %@", "Paste"))
+        let menuItem = menuItems.firstMatch
+        if menuItem.waitForExistence(timeout: 5) {
+            guard menuItems.count == 1 && menuItem.isHittable else {
+                capture(app, "local-normal-launch-paste-menu-unavailable")
+                XCTFail("Expected a single hittable system Paste menu item.")
+                return
+            }
+            guard verifySyntheticPasteboard(savedDescription, revision: revision) else { return }
+            menuItem.tap()
+        } else {
+            // UIKit may expose its edit-menu action as a button in this
+            // runtime. Accept only the unique visible, exactly named action.
+            let pasteButton = pasteButtons.firstMatch
+            guard !hadPasteButton, pasteButton.waitForExistence(timeout: 10),
+                  pasteButtons.count == 1, pasteButton.isHittable else {
+                capture(app, "local-normal-launch-paste-menu-unavailable")
+                XCTFail("No unambiguous system Paste action appeared after the editor long press.")
+                return
+            }
+            guard verifySyntheticPasteboard(savedDescription, revision: revision) else { return }
+            pasteButton.tap()
+        }
+
         let fullDescription = NSPredicate(format: "value == %@", savedDescription)
         let entered = XCTNSPredicateExpectation(predicate: fullDescription, object: description)
-        if XCTWaiter.wait(for: [entered], timeout: 10) != .completed {
-            let observed = description.value as? String ?? ""
-            if observed != savedDescription {
-                // A slow simulator may deliver only an initial prefix of
-                // typeText's keystrokes. Record it before one bounded,
-                // user-like attempt to enter exactly the missing suffix.
-                print("Local QA description input was incomplete before Save: \(String(reflecting: observed))")
-                capture(app, "local-normal-launch-incomplete-description-input")
-                guard !observed.isEmpty, savedDescription.hasPrefix(observed) else {
-                    XCTFail("Unexpected description input before Save: \(String(reflecting: observed))")
-                    return
-                }
-                description.typeText(String(savedDescription.dropFirst(observed.count)))
-                let remainingEntered = XCTNSPredicateExpectation(predicate: fullDescription, object: description)
-                XCTAssertEqual(XCTWaiter.wait(for: [remainingEntered], timeout: 10), .completed,
-                               "The complete description must be present in the field before Save.")
+        if XCTWaiter.wait(for: [entered], timeout: 15) != .completed,
+           description.value as? String != savedDescription {
+            // A real user-initiated Paste should normally avoid an alert.
+            // If an explicit paste permission sheet appears, recognize only
+            // this app's matching title and both expected choices.
+            // Log only the synthetic edit field, never an unknown clipboard.
+            print("Local QA description field after Paste: \(String(reflecting: description.value as? String ?? ""))")
+            let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+            guard allowSyntheticPasteIfPrompted(in: app) || allowSyntheticPasteIfPrompted(in: springboard) else {
+                capture(app, "local-normal-launch-paste-input-incomplete")
+                XCTFail("The full description was not pasted and no matching paste permission prompt was present.")
+                return
+            }
+            let afterPermission = XCTNSPredicateExpectation(predicate: fullDescription, object: description)
+            guard XCTWaiter.wait(for: [afterPermission], timeout: 20) == .completed else {
+                print("Local QA description field after paste permission: \(String(reflecting: description.value as? String ?? ""))")
+                capture(app, "local-normal-launch-paste-input-incomplete")
+                XCTFail("The complete description must be present in the field before Save.")
+                return
             }
         }
         XCTAssertEqual(description.value as? String, savedDescription,
