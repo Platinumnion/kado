@@ -1,0 +1,298 @@
+name: Publish already verified Kadō Personal Team QA draft
+on:
+  push:
+    branches: [qa/personalteam-publish-ade2e30b68ea]
+
+permissions: {}
+concurrency:
+  group: personalteam-publish-ade2e30b68ea
+  cancel-in-progress: false
+
+jobs:
+  publish_verified_draft:
+    if: github.repository == 'Platinumnion/kado' && github.ref_name == 'qa/personalteam-publish-ade2e30b68ea' && github.event_name == 'push'
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      TARGET: ade2e30b68eaafe6334de1bcb4137e772c39ff40
+      TREE: e91f9d4187fc5a357156881a39a7a9c93a017ee8
+      TAG: personalteam-qa-ade2e30b68ea
+      DRAFT_URL: https://github.com/Platinumnion/kado/releases/tag/untagged-e32885d8a73326cbec63
+      PUBLIC_URL: https://github.com/Platinumnion/kado/releases/tag/personalteam-qa-ade2e30b68ea
+    steps:
+      - name: Checkout the verified original source, not publication code
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ade2e30b68eaafe6334de1bcb4137e772c39ff40
+          persist-credentials: false
+
+      - name: Pin verification environment and existing device verifier
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = Platinumnion/kado
+          test "$GITHUB_REF_NAME" = qa/personalteam-publish-ade2e30b68ea
+          test "$RUNNER_ARCH" = X64
+          test "$(git rev-parse HEAD)" = "$TARGET"
+          test "$(git rev-parse HEAD^{tree})" = "$TREE"
+          test "$(git hash-object Scripts/verify-personal-ipa.py)" = eadbc31c7f648d2a9a10398d0ccc1d35cd988e02
+          sudo xcode-select --switch /Applications/Xcode_26.5.app/Contents/Developer
+          test "$(xcodebuild -version | head -1)" = 'Xcode 26.5'
+
+      - name: Read and re-download only the existing exact draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --json isDraft,isPrerelease,targetCommitish,tagName,assets,url,body > "$RUNNER_TEMP/pinned-draft.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          t = Path(os.environ["RUNNER_TEMP"])
+          r = json.loads((t/"pinned-draft.json").read_text())
+          p = "Kado-QA-ade2e30b68ea-"
+          expected = {p+v+s for v in ("local-unsigned", "widgets-adhoc-resign")
+                      for s in (".ipa", ".package.json", ".stage.json")}
+          expected |= {lane+"."+suffix for lane in ("local-normal", "all14-unit", "all14-ui")
+                       for suffix in ("summary.json", "tests.json", "provenance.json", "SHA256SUMS")}
+          expected |= {"LICENSE", "OFL-Fraunces.txt", "THIRD_PARTY_NOTICES.md",
+                       "native-counts.json", "provenance.txt", "release-notes.md", "SHA256SUMS"}
+          assert len(expected) == 25
+          assert r["isDraft"] is True and r["isPrerelease"] is True
+          assert r["targetCommitish"] == os.environ["TARGET"] and r["tagName"] == os.environ["TAG"]
+          assert r["url"] == os.environ["DRAFT_URL"]
+          sizes = {a["name"]: a["size"] for a in r["assets"]}
+          assert len(r["assets"]) == len(sizes) == len(expected) and set(sizes) == expected
+          assert sizes[p+"local-unsigned.ipa"] == 3492344
+          assert sizes[p+"widgets-adhoc-resign.ipa"] == 4828766
+          assert all(type(v) is int and 0 < v < 10000000 for v in sizes.values())
+          print("Exact pinned draft: 25 assets, target, flags and IPA sizes verified.")
+          PY
+          mkdir "$RUNNER_TEMP/pinned-dist"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/pinned-dist" --pattern '*'
+
+      - name: Verify all checksums, exact native evidence, isolation and notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, re, stat, zipfile
+          from pathlib import Path, PurePosixPath
+          t = Path(os.environ["RUNNER_TEMP"])
+          d = t/"pinned-dist"
+          r = json.loads((t/"pinned-draft.json").read_text())
+          sizes = {a["name"]: a["size"] for a in r["assets"]}
+          assert {p.name for p in d.iterdir()} == set(sizes)
+          assert all(p.is_file() and not p.is_symlink() and p.stat().st_size == sizes[p.name] for p in d.iterdir())
+          def digest(path):
+              return hashlib.sha256(path.read_bytes()).hexdigest()
+          def read_manifest(path, expected):
+              records = {}
+              for line in path.read_text().splitlines():
+                  m = re.fullmatch(r"([0-9a-f]{64})  (?:\./)?([A-Za-z0-9_.-]+)", line)
+                  assert m, "Malformed checksum manifest"
+                  h, n = m.groups()
+                  assert n not in records, "Duplicate checksum entry"
+                  records[n] = h
+              assert set(records) == expected
+              assert all(digest(d/n) == h for n,h in records.items())
+              return records
+          read_manifest(d/"SHA256SUMS", set(sizes)-{"SHA256SUMS"})
+          # Independent pins from job 163003159274, not supplied by draft assets.
+          pins = {
+              "Kado-QA-ade2e30b68ea-local-unsigned.ipa": "b69c9ec90a8208b2cb56a0fdecd485aaaf7303ae987b6702ebacdfe4998c5f9b",
+              "Kado-QA-ade2e30b68ea-widgets-adhoc-resign.ipa": "8471f6fa5449f0afe67fc96078286335ca88fa2caf1cf7839774faa6b181b04b",
+              "Kado-QA-ade2e30b68ea-local-unsigned.stage.json": "a999eea05f8182c59faa1a59fd6e93c38268e64a1617ae19a46ee2d7ddbc9ccb",
+              "Kado-QA-ade2e30b68ea-widgets-adhoc-resign.stage.json": "7ecfb9754114f4755086c6e4953da58039da71b5f7a64772f14c1a80d9a8ae57",
+              "local-normal.summary.json": "b2d6ebc8442b8fe4b589efcd118f313bb9ae653014165806476d3530def2efc9",
+              "local-normal.provenance.json": "78a444bf2841052511c605e0c7099ecdc0480b8597cff7f17221d56cd94d632b",
+              "local-normal.tests.json": "9e5d1fe08d2ca7de997b5fbeb44d96eaa7a6d1a06697e9c46d10ab26f51486fc",
+              "local-normal.SHA256SUMS": "8dda3b0ce3b18f3d5feee9f3953672b8ae43d4fc81a4304427b29aedd9fd638f",
+              "all14-unit.summary.json": "4d06f777b2c019d8fa4c259908b7b49d159dfe5382fcff64cc4407a054c19600",
+              "all14-unit.provenance.json": "06aa777a56197aab5c0c4623826bcf7f6bc5d5b441519816252793d90afc3386",
+              "all14-unit.tests.json": "c07f3aa978584a8628f964755b6fd2138b87853623489bbfd44334d54228fcf8",
+              "all14-unit.SHA256SUMS": "c8a99549697e578366fadfd099b5490c55df1ad4c567f5e9c7a37d85c921a880",
+              "all14-ui.summary.json": "420a6c2d88843a9530d18fd1055f96547be678b34697c9ccdf016b617549c340",
+              "all14-ui.provenance.json": "711c9715ab44ba0c7715a37db2a5979dfd4a500bd7110dff8d824be0785c0c87",
+              "all14-ui.tests.json": "ba17ae32a3d67e305b244f8502f105e8a835afbc21a2344599f40cbf6b957db9",
+              "all14-ui.SHA256SUMS": "ba1c1e799f3d2a207528a7e378194684275abdaf418c06522af5f38980f9e963",
+          }
+          assert all(digest(d/n) == h for n,h in pins.items())
+          keys = ("totalTestCount","passedTests","failedTests","skippedTests","expectedFailures")
+          counts = json.loads((d/"native-counts.json").read_text())
+          for lane, values in {"local-normal": (2,2,0,0,0), "all14-unit": (340,340,0,0,0), "all14-ui": (1,0,1,0,0)}.items():
+              read_manifest(d/(lane+".SHA256SUMS"), {lane+"."+s for s in ("summary.json","tests.json","provenance.json")})
+              summary = json.loads((d/(lane+".summary.json")).read_text())
+              assert tuple(summary[k] for k in keys) == tuple(counts[lane][k] for k in keys) == values
+              p = json.loads((d/(lane+".provenance.json")).read_text())
+              assert p["lane"] == lane and p["source"] == os.environ["TARGET"] and p["tree"] == os.environ["TREE"]
+              assert p["run"] == "52667001176" and p["attempt"] == "1"
+              assert p["runner_arch"] == "X64" and p["xcode"] == "Xcode 26.5"
+              assert p["stepOutcome"] == ("failure" if lane == "all14-ui" else "success")
+              if lane == "local-normal":
+                  assert p["sqlite_and_no_appex_passed"] is True
+          assert counts["all14-ui"]["expectedSelectedTests"] == 10 and counts["all14-ui"]["completePass"] is False
+          assert counts["all14-ui"]["stepOutcome"] == "failure"
+          def passed_urls(n):
+              if isinstance(n, dict):
+                  if n.get("nodeType") == "Test Case" and n.get("result") == "Passed":
+                      yield n.get("nodeIdentifierURL", "")
+                  for v in n.values():
+                      yield from passed_urls(v)
+              elif isinstance(n, list):
+                  for v in n:
+                      yield from passed_urls(v)
+          local = list(passed_urls(json.loads((d/"local-normal.tests.json").read_text())))
+          for n in ("testColdLocalLaunchEditAndReopenRealStore", "testHistoricalBinaryLogSurvivesNormalRelaunch"):
+              assert any("/KadoUITests/PersonalTeamNormalLaunchTests/"+n in u for u in local)
+          unit = list(passed_urls(json.loads((d/"all14-unit.tests.json").read_text())))
+          suites = "OverviewMatrixTests HabitColorTests WidgetPaletteTests HabitThemeDefaultsTests KadoSchemaTests CloudKitShapeTests HabitDescriptionValueTests NewHabitFormModelTests BackupImporterTests BackupExporterTests BackupRoundTripTests CSVBackupCoderTests CSVRoundTripTests HabitPauseTests CounterHistorySeriesTests CompleteHabitIntentTests LogicalDaySurfacesTests WidgetHabitSelectionTests WidgetIntentManifestTests WidgetTimelinePlanTests WidgetSnapshotBuilderTests LocalizationCoverageTests CompactTodayProgressTests MonthlyCalendarDayStateTests DefaultNotificationSchedulerTests NotificationManagerRoutingTests HabitLifecycleTests HabitIconTests HabitIconRenderingTests AppAppearanceDefaultsTests AppAppearancePaletteTests PersonalTeamBuildFlavorTests SharedStoreTests".split()
+          assert len(suites) == 33 and all(any("/KadoTests/"+s+"/" in u for u in unit) for s in suites)
+          assert any("/KadoTests/KadoSchemaTests/v5ToV6Migration" in u for u in unit)
+          for n in "completeWithValidID completeWithoutID completeWithBadID skipRoute defaultTapRoute dismissRoute unknownRoute".split():
+              assert any("/KadoTests/NotificationManagerRoutingTests/"+n in u for u in unit)
+          notes = (d/"release-notes.md").read_text()
+          assert r["body"].strip() == notes.strip()
+          for phrase in ("not an App Store release", "or a directly installable signed IPA", "For LiveContainer, use the app-only IPA in a fresh separate guest data container", "for direct SideStore installation, not LiveContainer", "physical device installation have not been verified", "failed/skipped UI checks are not verified features", "iCloud sync and purchases are disabled"):
+              assert phrase in notes, phrase
+          for n, source in {"LICENSE":"LICENSE", "OFL-Fraunces.txt":"Scripts/OFL-Fraunces.txt", "THIRD_PARTY_NOTICES.md":"Scripts/THIRD_PARTY_NOTICES.md"}.items():
+              assert (d/n).read_bytes() == Path(source).read_bytes()
+          for variant, suffix, size, bundle, group, expected_binaries in (
+              ("local", "local-unsigned", 3492344, "io.github.platinumnion.kado.personalteam", None,
+               {"": ("a0c84c7bedb4879a98e2a438082ecf4c2d704d9500b5160ac4ca476604cab7df", "bc15192b83c05e0e27381e2c889e94750a989ae89fa58f70044c5d2a89b7dcad")}),
+              ("widgets", "widgets-adhoc-resign", 4828766, "io.github.platinumnion.kado.personalwidgets", "group.io.github.platinumnion.kado.personalwidgets",
+               {"": ("fdfbcbb60d3e5b95d5288298d41e8b38b3cd425efbbc6ae5390fba582c1674ca", "51ee6be146ff85ac91a306ec6bb6e5a4d4301cc28763bf8bedf035bf4252ae4a"),
+                "PlugIns/KadoWidgetsExtension.appex/": ("03cd780a71e4a431afd528eb0945e48ee969bcf51f40946f816cc0d3447001c3", "f8081d4c7fa7b4656a22fadd69713805f173baeb327268eed9b9565ce5ec0d63")})
+          ):
+              name = "Kado-QA-ade2e30b68ea-"+suffix
+              stage = json.loads((d/(name+".stage.json")).read_text())
+              assert stage["sourceCommit"] == os.environ["TARGET"] and stage["sourceTree"] == os.environ["TREE"]
+              assert stage["variant"] == variant and stage["bundleID"] == bundle and stage["requestedAppGroup"] == group
+              assert stage["storage"] == "app-private SwiftData, CloudKit .none"
+              report = json.loads((d/(name+".package.json")).read_text())
+              assert report["variant"] == variant and report["ipa"] == name+".ipa"
+              assert report["ipaBytes"] == size and report["ipaSHA256"] == pins[name+".ipa"]
+              assert report["userReSigningRequired"] is True and report["physicalInstallTested"] is False
+              assert set(report["deviceBundles"]) == set(expected_binaries)
+              for relative, hashes in expected_binaries.items():
+                  b = report["deviceBundles"][relative]
+                  assert b["id"] == (bundle+".KadoWidgets" if relative else bundle)
+                  assert b["architectures"] == ["arm64"] and b["version"] == ["1.14","25"]
+                  assert b["entitlements"] == ({"com.apple.security.application-groups":[group]} if group else {})
+                  assert (b["executableSHA256"], b["infoSHA256"]) == hashes
+              # Strict bounded path scan before extraction; do not extract unknown paths.
+              with zipfile.ZipFile(d/(name+".ipa")) as z:
+                  entries = z.infolist()
+                  assert len(entries) < 10000 and sum(e.file_size for e in entries) < 256*1024*1024
+                  assert len({e.filename for e in entries}) == len(entries)
+                  for e in entries:
+                      n = e.filename
+                      path = PurePosixPath(n)
+                      assert not path.is_absolute() and ".." not in path.parts and "\\" not in n
+                      assert all(ord(c) >= 32 for c in n) and (n == "Payload/" or n.startswith("Payload/Kado.app/"))
+                      assert not stat.S_ISLNK(e.external_attr >> 16)
+                      assert not n.lower().endswith((".mobileprovision",".p12",".p8",".pem",".key",".cer"))
+                  assert z.testzip() is None
+                  for n in ("LICENSE","OFL-Fraunces.txt","THIRD_PARTY_NOTICES.md"):
+                      assert z.read("Payload/Kado.app/"+n) == (d/n).read_bytes()
+          print("All 25 draft assets verified against manifest; 16 exact independent pins, actual 340+2 native passes, optional UI failure and isolation/notes confirmed.")
+          PY
+          dist="$RUNNER_TEMP/pinned-dist"
+          for variant in local widgets; do
+            if [[ "$variant" = local ]]; then suffix=local-unsigned; else suffix=widgets-adhoc-resign; fi
+            name="Kado-QA-ade2e30b68ea-$suffix"
+            extract="$RUNNER_TEMP/pinned-$variant"
+            mkdir "$extract"
+            ditto -x -k --norsrc "$dist/$name.ipa" "$extract"
+            python3 Scripts/verify-personal-ipa.py package \
+              --app "$extract/Payload/Kado.app" --ipa "$dist/$name.ipa" --variant "$variant" \
+              --output "$RUNNER_TEMP/$variant-reverified.json"
+            cmp "$RUNNER_TEMP/$variant-reverified.json" "$dist/$name.package.json"
+          done
+
+      - name: Publish only this unchanged independently verified draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = Platinumnion/kado
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --json isDraft,isPrerelease,targetCommitish,tagName,assets,url,body > "$RUNNER_TEMP/pinned-draft-now.json"
+          git ls-remote --tags https://github.com/Platinumnion/kado.git "refs/tags/$TAG" "refs/tags/$TAG^{}" > "$RUNNER_TEMP/tag-before.txt"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          t = Path(os.environ["RUNNER_TEMP"])
+          a,b = [json.loads((t/n).read_text()) for n in ("pinned-draft.json","pinned-draft-now.json")]
+          for x in (a,b):
+              x["assets"] = sorted(({k:v for k,v in asset.items() if k != "downloadCount"} for asset in x["assets"]),key=lambda asset:asset["name"])
+          assert a == b, "Draft metadata or asset inventory changed"
+          refs = dict(line.split()[::-1] for line in (t/"tag-before.txt").read_text().splitlines())
+          tag = "refs/tags/"+os.environ["TAG"]
+          assert set(refs) <= {tag,tag+"^{}"}
+          if refs:
+              assert refs.get(tag+"^{}",refs.get(tag)) == os.environ["TARGET"], "Tag collision"
+          PY
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease --latest=false
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --json isDraft,isPrerelease,targetCommitish,tagName,assets,url,body > "$RUNNER_TEMP/published.json"
+          git ls-remote --tags https://github.com/Platinumnion/kado.git "refs/tags/$TAG" "refs/tags/$TAG^{}" > "$RUNNER_TEMP/tag-after.txt"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          t = Path(os.environ["RUNNER_TEMP"])
+          a,b = [json.loads((t/n).read_text()) for n in ("pinned-draft.json","published.json")]
+          assert b["isDraft"] is False and b["isPrerelease"] is True
+          assert b["targetCommitish"] == os.environ["TARGET"] and b["tagName"] == os.environ["TAG"]
+          assert b["url"] == os.environ["PUBLIC_URL"] and a["body"] == b["body"]
+          assert len(a["assets"]) == len(b["assets"]) == 25
+          # Asset URLs may become public after draft publication; stable names/sizes/IDs must not change.
+          def inventory(x):
+              return {v["name"]:(v["size"],v.get("id"),v.get("digest")) for v in x["assets"]}
+          assert inventory(a) == inventory(b)
+          refs = dict(line.split()[::-1] for line in (t/"tag-after.txt").read_text().splitlines())
+          tag = "refs/tags/"+os.environ["TAG"]
+          assert refs.get(tag+"^{}",refs.get(tag)) == os.environ["TARGET"]
+          print("Published exact fork-only pre-release and verified tag target:", b["url"])
+          PY
+
+      - name: Verify public anonymous download of both exact device IPAs
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset GH_TOKEN GITHUB_TOKEN
+          mkdir "$RUNNER_TEMP/pinned-public"
+          curl -q --fail --silent --show-error --location --retry 5 --retry-all-errors --proto '=https' --proto-redir '=https' \
+            "https://api.github.com/repos/Platinumnion/kado/releases/tags/$TAG" > "$RUNNER_TEMP/pinned-public.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          t = Path(os.environ["RUNNER_TEMP"])
+          r = json.loads((t/"pinned-public.json").read_text())
+          a = json.loads((t/"published.json").read_text())
+          assert r["draft"] is False and r["prerelease"] is True
+          assert r["tag_name"] == os.environ["TAG"] and r["target_commitish"] == os.environ["TARGET"]
+          assert r["html_url"] == os.environ["PUBLIC_URL"] and r["body"] == a["body"]
+          expected = {v["name"]:v["size"] for v in a["assets"]}
+          assert {v["name"]:v["size"] for v in r["assets"]} == expected
+          for v in r["assets"]:
+              assert v["browser_download_url"] == "https://github.com/Platinumnion/kado/releases/download/"+os.environ["TAG"]+"/"+v["name"]
+          print("Anonymous public API confirms exact release metadata and all 25 assets.")
+          PY
+          dist="$RUNNER_TEMP/pinned-dist"
+          dest="$RUNNER_TEMP/pinned-public"
+          for name in Kado-QA-ade2e30b68ea-local-unsigned.ipa Kado-QA-ade2e30b68ea-widgets-adhoc-resign.ipa SHA256SUMS; do
+            curl -q --fail --silent --show-error --location --retry 5 --retry-all-errors --proto '=https' --proto-redir '=https' \
+              "https://github.com/Platinumnion/kado/releases/download/$TAG/$name" --output "$dest/$name"
+            cmp "$dist/$name" "$dest/$name"
+          done
+          cd "$dest"
+          shasum -a 256 ./*.ipa
+          test "$(stat -f%z Kado-QA-ade2e30b68ea-local-unsigned.ipa)" = 3492344
+          test "$(stat -f%z Kado-QA-ade2e30b68ea-widgets-adhoc-resign.ipa)" = 4828766
+          echo "Anonymous public IPA downloads byte-identical to independently verified draft assets."
