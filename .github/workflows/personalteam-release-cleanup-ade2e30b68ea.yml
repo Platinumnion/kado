@@ -1,0 +1,51 @@
+name: Simplify exact Personal Team release
+on:
+  push:
+    branches:
+      - qa/personalteam-release-cleanup-ade2e30b68ea
+    paths:
+      - .github/workflows/personalteam-release-cleanup-ade2e30b68ea.yml
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    if: github.repository == 'Platinumnion/kado'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Shorten notes and remove only backed-up non-IPA files
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, subprocess
+          base = 'repos/Platinumnion/kado'
+          release = base + '/releases/503380858'
+          keep = json.loads("{\"969173437\":[\"Kado-QA-ade2e30b68ea-local-unsigned.ipa\",3492344,\"sha256:b69c9ec90a8208b2cb56a0fdecd485aaaf7303ae987b6702ebacdfe4998c5f9b\"],\"969173479\":[\"Kado-QA-ade2e30b68ea-widgets-adhoc-resign.ipa\",4828766,\"sha256:8471f6fa5449f0afe67fc96078286335ca88fa2caf1cf7839774faa6b181b04b\"]}")
+          remove = json.loads("{\"969173370\":\"all14-unit.provenance.json\",\"969173371\":\"all14-ui.tests.json\",\"969173372\":\"all14-ui.summary.json\",\"969173373\":\"all14-ui.provenance.json\",\"969173374\":\"all14-ui.SHA256SUMS\",\"969173421\":\"all14-unit.SHA256SUMS\",\"969173434\":\"all14-unit.summary.json\",\"969173435\":\"all14-unit.tests.json\",\"969173456\":\"Kado-QA-ade2e30b68ea-local-unsigned.package.json\",\"969173473\":\"Kado-QA-ade2e30b68ea-local-unsigned.stage.json\",\"969173512\":\"Kado-QA-ade2e30b68ea-widgets-adhoc-resign.package.json\",\"969173531\":\"Kado-QA-ade2e30b68ea-widgets-adhoc-resign.stage.json\",\"969173533\":\"LICENSE\",\"969173560\":\"local-normal.provenance.json\",\"969173586\":\"local-normal.SHA256SUMS\",\"969173609\":\"local-normal.summary.json\",\"969173618\":\"local-normal.tests.json\",\"969173626\":\"native-counts.json\",\"969173629\":\"OFL-Fraunces.txt\",\"969173634\":\"provenance.txt\",\"969173670\":\"release-notes.md\",\"969173678\":\"SHA256SUMS\",\"969173683\":\"THIRD_PARTY_NOTICES.md\"}")
+          body = "## Kadō – Personal Team test build\n\n14 integrated changes, built for iOS devices.\n\n- **App-only IPA:** recommended for SideStore + LiveContainer (fresh, separate test container).\n- **Widget IPA:** direct SideStore only; not supported in LiveContainer.\n\nRe-sign with your own free Apple Developer account. Free provisioning requires refreshing every seven days. Use synthetic test data; iCloud sync and purchases are disabled.\n\n**QA:** 340/340 unit and migration tests and 2/2 local persistence tests passed. Optional UI tests, live widgets and physical device installation are not fully verified. [Build and test results](https://github.com/Platinumnion/kado/actions/runs/52667001176).\n\nUnofficial pre-release; license notices are included in both IPAs."
+          def api(path, *args):
+              return subprocess.check_output(['gh', 'api', path, *args], text=True)
+          def read():
+              r = json.loads(api(release))
+              assert r['tag_name'] == 'personalteam-qa-ade2e30b68ea'
+              assert r['target_commitish'] == 'ade2e30b68eaafe6334de1bcb4137e772c39ff40'
+              assert r['prerelease'] and not r['draft']
+              items = {str(a['id']): a for a in r['assets']}
+              assert all([items[k]['name'],items[k]['size'],items[k]['digest']] == v for k,v in keep.items())
+              return r, items
+          r, items = read()
+          assert set(items) == set(keep) | set(remove)
+          assert all(items[k]['name'] == v and not v.endswith('.ipa') for k,v in remove.items())
+          print('Pinned exact published prerelease and 25 original assets; 23 non-IPA files already backed up and verified.')
+          api(release, '--method', 'PATCH', '-f', 'body='+body)
+          assert read()[0]['body'] == body
+          for asset_id, name in remove.items():
+              api(base+'/releases/assets/'+asset_id, '--method','DELETE')
+              print('Removed',name,flush=True)
+          r, items = read()
+          assert set(items) == set(keep)
+          assert r['body'] == body
+          print('Verified only two original IPA assets remain, unchanged digests and sizes; release notes shortened.')
+          PY
