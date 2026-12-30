@@ -1,0 +1,135 @@
+name: PR 172 counter comparison Intel fallback
+on:
+  push:
+    branches: [qa/172-counter-fallback-20261230]
+    paths: [.github/workflows/pr172-counter-fallback.yml]
+permissions:
+  contents: read
+jobs:
+  native:
+    if: github.repository == 'Platinumnion/kado'
+    name: Native ${{ matrix.label }}
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: upstream-merge-base
+            source: ed90650ecbbef3925e6edcfaadd5a6f26917e743
+          - label: pr172-exact-head
+            source: 824766703bb1df4a28b70d93293d6f57701029c0
+    env:
+      SOURCE: ${{ matrix.source }}
+      LABEL: ${{ matrix.label }}
+      PHONE_NAME: iPhone 17
+      PAD_NAME: iPad Air 11-inch (M4)
+    steps:
+      - name: Checkout pinned source (not workflow branch)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ matrix.source }}
+          persist-credentials: false
+      - name: Pin native Xcode and disposable simulator environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$RUNNER_ARCH" = X64
+          echo "Source $(git rev-parse HEAD) tree $(git rev-parse HEAD^{tree})"
+          sw_vers
+          sudo xcode-select --switch /Applications/Xcode_26.5.app/Contents/Developer
+          xcodebuild -version
+          test "$(xcodebuild -version | head -1)" = "Xcode 26.5"
+          xcrun simctl list -j runtimes > "$RUNNER_TEMP/runtimes.json"
+          xcrun simctl list -j devicetypes > "$RUNNER_TEMP/devicetypes.json"
+          cat "$RUNNER_TEMP/runtimes.json"
+          python3 - <<'PY' >> "$GITHUB_ENV"
+          import json, os, subprocess
+          from pathlib import Path
+          tmp=Path(os.environ["RUNNER_TEMP"])
+          runtimes=json.loads((tmp/"runtimes.json").read_text())["runtimes"]
+          runtime=[r for r in runtimes if r.get("isAvailable") and r["identifier"]=="com.apple.CoreSimulator.SimRuntime.iOS-26-5"]
+          assert len(runtime)==1,runtime
+          print("SIM_RUNTIME="+runtime[0]["identifier"])
+          types=json.loads((tmp/"devicetypes.json").read_text())["devicetypes"]
+          for key in ("PHONE","PAD"):
+              matches=[d for d in types if d["name"]==os.environ[key+"_NAME"]]
+              assert len(matches)==1,(key,matches)
+              print(key+"_TYPE="+matches[0]["identifier"])
+          PY
+          make deployment-check
+      - name: Build once, compare original counter on both devices
+        id: native_tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/pr172-evidence"
+          mkdir -p "$evidence"
+          echo "source=$SOURCE" > "$evidence/provenance.txt"
+          git rev-parse HEAD^{tree} >> "$evidence/provenance.txt"
+          xcodebuild -version >> "$evidence/provenance.txt"
+          echo "arch=$RUNNER_ARCH run=$GITHUB_RUN_ID attempt=$GITHUB_RUN_ATTEMPT" >> "$evidence/provenance.txt"
+          phone="$(xcrun simctl create "PR172 ${LABEL} phone" "$PHONE_TYPE" "$SIM_RUNTIME")"
+          pad="$(xcrun simctl create "PR172 ${LABEL} pad" "$PAD_TYPE" "$SIM_RUNTIME")"
+          echo "phone=$phone pad=$pad runtime=$SIM_RUNTIME" | tee -a "$evidence/provenance.txt"
+          derived="$RUNNER_TEMP/pr172-derived"
+          xcodebuild build-for-testing -project Kado.xcodeproj -scheme Kado \
+            -destination "platform=iOS Simulator,id=$phone" -derivedDataPath "$derived" \
+            2>&1 | tee "$evidence/build.log"
+          app="$(python3 - "$derived" <<'PY'
+          import sys
+          from pathlib import Path
+          apps=list((Path(sys.argv[1])/"Build/Products/Debug-iphonesimulator").glob("Kado.app"))
+          assert len(apps)==1,apps
+          print(apps[0])
+          PY
+          )"
+          # Keep the normal signed simulator app with its original entitlements.
+          codesign -dv --verbose=2 "$app" 2>&1 | tee -a "$evidence/resign.log"
+          counter="KadoUITests/LogValueSheetTests/testTypingACounterValueReplacesThePrefill"
+          run_case() {
+            local device="$1" udid="$2" lane="$3" allowance="$4" selector="$5"
+            local name="$device-$lane" result="$evidence/$device-$lane.xcresult"
+            echo "=== CASE $name selector=$selector allowance=$allowance UDID=$udid ==="
+            set +e
+            xcodebuild test-without-building -project Kado.xcodeproj -scheme Kado -derivedDataPath "$derived" \
+              -destination "platform=iOS Simulator,id=$udid" \
+              -resultBundlePath "$result" -parallel-testing-enabled NO \
+              -test-timeouts-enabled YES -default-test-execution-time-allowance "$allowance" \
+              -maximum-test-execution-time-allowance "$allowance" \
+              -only-testing:"$selector" 2>&1 | tee "$evidence/$name.log"
+            local status=${PIPESTATUS[0]}
+            set -e
+            printf '%s\t%s\t%s\n' "$name" "$allowance" "$status" | tee -a "$evidence/cases.tsv"
+            if [[ -d "$result" ]]; then
+              xcrun xcresulttool get test-results summary --path "$result" > "$evidence/$name.summary.json" || true
+              xcrun xcresulttool get test-results tests --path "$result" > "$evidence/$name.tests.json" || true
+              cat "$evidence/$name.summary.json" "$evidence/$name.tests.json"
+            else
+              echo "No xcresult: host/build/runner obstruction, not a passed test."
+            fi
+            LAST_STATUS="$status"
+          }
+          for device in phone pad; do
+            case "$device" in phone) udid="$phone";; pad) udid="$pad";; esac
+            xcrun simctl boot "$udid" || xcrun simctl bootstatus "$udid" -b
+            xcrun simctl bootstatus "$udid" -b
+            run_case "$device" "$udid" counter-180 180 "$counter"
+            if [[ "$LAST_STATUS" != 0 ]] && grep -Eiq 'exceed(ed|s)?.*(time allowance|execution time|180 seconds)|test execution time allowance.*exceed|test.*timed out after 180' "$evidence/$device-counter-180.log" "$evidence/$device-counter-180.summary.json" 2>/dev/null; then
+              echo "Detected reported test watchdog; repeat unchanged test with separately labeled 480s allowance."
+              run_case "$device" "$udid" counter-480 480 "$counter"
+            fi
+            xcrun simctl shutdown "$udid" || true
+          done
+          git diff --exit-code
+          cat "$evidence/cases.tsv"
+          echo "Tests may fail; actual xcresult outcomes, not job status, govern conclusions."
+      - name: Retain native test evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pr172-intel-counter-${{ matrix.label }}
+          path: ${{ runner.temp }}/pr172-evidence
+          if-no-files-found: warn
+          retention-days: 10
