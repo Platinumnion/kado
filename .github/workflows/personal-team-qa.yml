@@ -256,7 +256,7 @@ jobs:
             -only-testing:KadoTests/CompactTodayProgressTests \
             -only-testing:KadoTests/MonthlyCalendarDayStateTests \
             -only-testing:KadoTests/DefaultNotificationSchedulerTests \
-            -only-testing:KadoTests/NotificationManagerTests \
+            -only-testing:KadoTests/NotificationManagerRoutingTests \
             -only-testing:KadoTests/HabitLifecycleTests \
             -only-testing:KadoTests/HabitIconTests \
             -only-testing:KadoTests/HabitIconRenderingTests \
@@ -300,7 +300,7 @@ jobs:
           lane = "all14-unit"
           d = json.loads(Path(f"{lane}.summary.json").read_text())
           assert d["failedTests"] == 0, d
-          assert d["passedTests"] >= 33, d
+          assert d["totalTestCount"] == d["passedTests"] == 340 and d["skippedTests"] == d["expectedFailures"] == 0, d
           provenance = {"lane": lane, "source": os.environ["GITHUB_SHA"],
                         "tree": subprocess.check_output(["git", "-C", os.environ["GITHUB_WORKSPACE"], "rev-parse", "HEAD^{tree}"], text=True).strip(),
                         "run": os.environ["GITHUB_RUN_ID"], "attempt": os.environ["GITHUB_RUN_ATTEMPT"],
@@ -584,14 +584,11 @@ jobs:
           temp = Path(os.environ["RUNNER_TEMP"])
           counts = {}
           keys = ("totalTestCount", "passedTests", "failedTests", "skippedTests", "expectedFailures")
-          for lane, expected in (("local-normal", 2), ("all14-unit", None)):
+          for lane, expected in (("local-normal", 2), ("all14-unit", 340)):
               data = json.loads((temp/f"{lane}.summary.json").read_text())
               assert data["failedTests"] == 0, (lane, data)
-              if expected is not None:
-                  assert data["totalTestCount"] == expected and data["passedTests"] == expected, (lane, data)
-                  assert data["skippedTests"] == 0 and data["expectedFailures"] == 0, (lane, data)
-              else:
-                  assert data["passedTests"] >= 33, (lane, "missing or unexpectedly few unit tests", data)
+              assert data["totalTestCount"] == expected and data["passedTests"] == expected, (lane, data)
+              assert data["skippedTests"] == 0 and data["expectedFailures"] == 0, (lane, data)
               counts[lane] = {k: data[k] for k in keys}
               print(lane, counts[lane])
           def passed_urls(node):
@@ -610,10 +607,14 @@ jobs:
                   for name in names:
                       assert any("/KadoUITests/PersonalTeamNormalLaunchTests/" + name in u for u in urls), (lane, name)
               else:
-                  suites = ["OverviewMatrixTests","HabitColorTests","WidgetPaletteTests","HabitThemeDefaultsTests","KadoSchemaTests","CloudKitShapeTests","HabitDescriptionValueTests","NewHabitFormModelTests","BackupImporterTests","BackupExporterTests","BackupRoundTripTests","CSVBackupCoderTests","CSVRoundTripTests","HabitPauseTests","CounterHistorySeriesTests","CompleteHabitIntentTests","LogicalDaySurfacesTests","WidgetHabitSelectionTests","WidgetIntentManifestTests","WidgetTimelinePlanTests","WidgetSnapshotBuilderTests","LocalizationCoverageTests","CompactTodayProgressTests","MonthlyCalendarDayStateTests","DefaultNotificationSchedulerTests","NotificationManagerTests","HabitLifecycleTests","HabitIconTests","HabitIconRenderingTests","AppAppearanceDefaultsTests","AppAppearancePaletteTests","PersonalTeamBuildFlavorTests","SharedStoreTests"]
+                  suites = ["OverviewMatrixTests","HabitColorTests","WidgetPaletteTests","HabitThemeDefaultsTests","KadoSchemaTests","CloudKitShapeTests","HabitDescriptionValueTests","NewHabitFormModelTests","BackupImporterTests","BackupExporterTests","BackupRoundTripTests","CSVBackupCoderTests","CSVRoundTripTests","HabitPauseTests","CounterHistorySeriesTests","CompleteHabitIntentTests","LogicalDaySurfacesTests","WidgetHabitSelectionTests","WidgetIntentManifestTests","WidgetTimelinePlanTests","WidgetSnapshotBuilderTests","LocalizationCoverageTests","CompactTodayProgressTests","MonthlyCalendarDayStateTests","DefaultNotificationSchedulerTests","NotificationManagerRoutingTests","HabitLifecycleTests","HabitIconTests","HabitIconRenderingTests","AppAppearanceDefaultsTests","AppAppearancePaletteTests","PersonalTeamBuildFlavorTests","SharedStoreTests"]
                   for suite in suites:
                       assert any("/KadoTests/" + suite + "/" in u for u in urls), (lane, "missing passed suite", suite)
                   assert any("/KadoTests/KadoSchemaTests/v5ToV6Migration" in u for u in urls), "Missing V5-to-V6 migration pass"
+                  routing_cases = ("completeWithValidID", "completeWithoutID", "completeWithBadID", "skipRoute", "defaultTapRoute", "dismissRoute", "unknownRoute")
+                  routing_prefix = "test://com.apple.xcode/Kado/KadoTests/NotificationManagerRoutingTests/"
+                  for case in routing_cases:
+                      assert any(u in (routing_prefix + case, routing_prefix + case + "()") for u in urls), (lane, "missing passed notification routing case", case)
           ui = {"stepOutcome": os.environ["ALL14_UI_OUTCOME"], "expectedSelectedTests": 10}
           try:
               data = json.loads((temp/"all14-ui.summary.json").read_text())
