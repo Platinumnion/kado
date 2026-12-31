@@ -1,3 +1,31 @@
+# Kadō Preview | Unofficial sideload builds
+
+[**⬇ Download the preview IPAs from Releases**](https://github.com/Platinumnion/kado/releases/tag/personalteam-qa-ade2e30b68ea)
+
+This independent fork of [Kadō by Sébastien Castiel](https://github.com/scastiel/kado) packages **14 experimental changes** in a single iOS 18+ / iPadOS 18+ test build. It is not the official App Store release.
+
+### What's different in the preview?
+
+- Delete active habits directly, add habit descriptions, and optionally sort the Overview by score.
+- Explore additional history charts, counter target indicators, pastel accents and system appearance settings.
+- Try a compact Today widget and revised daily-progress widgets in the widget-enabled build.
+- Test improvements to reminder scheduling and Shortcut handling, plus a draft Simplified Chinese localization.
+
+### Pick your IPA
+
+| Build | Recommended for |
+| --- | --- |
+| [App-only IPA](https://github.com/Platinumnion/kado/releases/download/personalteam-qa-ade2e30b68ea/Kado-QA-ade2e30b68ea-local-unsigned.ipa) | SideStore + LiveContainer (no widgets) |
+| [Widget IPA](https://github.com/Platinumnion/kado/releases/download/personalteam-qa-ade2e30b68ea/Kado-QA-ade2e30b68ea-widgets-adhoc-resign.ipa) | Direct SideStore install; widget provisioning is experimental |
+
+Sign with your own Apple Developer account. Both builds are designed for free Personal Team signing (refresh every seven days); iCloud sync and purchases are disabled. Use fresh test data, not your primary habit history. Device installation and live widgets are not fully verified.
+
+**Test evidence:** 340/340 unit and migration tests and 2/2 local persistence tests passed. [Build results](https://github.com/Platinumnion/kado/actions/runs/52667001176).
+
+The IPAs contain a separate development snapshot, not every later upstream change. The original project's documentation and credits are preserved below.
+
+---
+
 <div align="center">
   <a href="https://getkado.app/"><img src="branding/kado-wordmark.svg" alt="Kadō" width="320" /></a>
 
