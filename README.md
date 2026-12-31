@@ -1,6 +1,6 @@
 # Kadō Preview | Unofficial sideload builds
 
-[**⬇ Download the preview IPAs from Releases**](https://github.com/Platinumnion/kado/releases/tag/personalteam-qa-ade2e30b68ea)
+[**⬇ Download the preview IPAs (SideStore / LiveContainer)**](https://github.com/Platinumnion/kado/releases/tag/personalteam-qa-ade2e30b68ea)
 
 This independent fork of [Kadō by Sébastien Castiel](https://github.com/scastiel/kado) packages **14 experimental changes** in a single iOS 18+ / iPadOS 18+ test build. It is not the official App Store release.
 
@@ -27,7 +27,7 @@ The IPAs contain a separate development snapshot, not every later upstream chang
 ---
 
 <div align="center">
-  <a href="https://getkado.app/"><img src="branding/kado-wordmark.svg" alt="Kadō" width="320" /></a>
+  <a href="https://getkado.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="branding/kado-wordmark-dark.svg" /><img src="branding/kado-wordmark.svg" alt="Kadō" width="320" /></picture></a>
 
   <p><strong>A privacy-first habit tracker for iPhone, iPhone Duo and iPad.</strong></p>
   <p>
